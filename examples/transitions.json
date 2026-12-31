@@ -1,0 +1,24 @@
+{
+  "intent": "allowed-transitions",
+  "fields": {
+    "from": "before",
+    "to": "after",
+    "label": "trigger"
+  },
+  "facts": [
+    "states",
+    "authoritative-rules"
+  ],
+  "rows": [
+    {
+      "before": "reserved",
+      "after": "checked out",
+      "trigger": "pickup"
+    },
+    {
+      "before": "reserved",
+      "after": "available",
+      "trigger": "reservation expired"
+    }
+  ]
+}

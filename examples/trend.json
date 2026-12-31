@@ -1,0 +1,13 @@
+{
+  "intent": "trend",
+  "fields": {
+    "time": "week",
+    "series": "branch",
+    "value": "visits"
+  },
+  "profile": {
+    "timeCount": 12,
+    "seriesCount": 8,
+    "hasMissing": true
+  }
+}

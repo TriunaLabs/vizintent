@@ -1,0 +1,17 @@
+{
+  "intent": "compare",
+  "rows": [
+    {
+      "branch": "Waterfront",
+      "loans": 108
+    },
+    {
+      "branch": "West campus extension",
+      "loans": 84
+    },
+    {
+      "branch": "North",
+      "loans": 143
+    }
+  ]
+}

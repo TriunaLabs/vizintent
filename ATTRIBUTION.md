@@ -1,0 +1,42 @@
+# Credits and provenance
+
+## Chart selection
+
+[From Data to Viz](https://www.data-to-viz.com/about.html), created by **Yan Holtz and Conor Healy**, informed how data structure narrows the choice of charts. Their [caveats collection](https://www.data-to-viz.com/caveats.html) informed the guidance on ordering categories, crowded charts, area comparisons, missing context and distribution summaries. The [repository](https://github.com/holtzy/data_to_viz) publishes an [MIT license](https://github.com/holtzy/data_to_viz/blob/master/LICENSE).
+
+The [D3 Graph Gallery](https://d3-graph-gallery.com/) by **Yan Holtz** informed the range of chart families considered. VizIntent does not bundle gallery code or examples.
+
+## Diagram selection
+
+[Diagram Design](https://github.com/cathrynlavery/diagram-design) by **Cathryn Lavery** informed the distinction between reader intent and layout, including when to choose sequences, state diagrams, swimlanes and simpler text. See its [visual type guide](https://github.com/cathrynlavery/diagram-design/blob/main/skills/diagram-design/references/visual-type-guide.md) and [MIT license](https://github.com/cathrynlavery/diagram-design/blob/main/LICENSE).
+
+VizIntent is independent. It supplies its own rules, examples and selector. It includes no upstream rendering templates, posters, visual assets, icons or fonts. Consult the [third-party notices](https://github.com/cathrynlavery/diagram-design/blob/main/THIRD_PARTY_LICENSES.md) if adding assets from Diagram Design.
+
+## Related work and conventions
+
+[Vega CompassQL](https://github.com/vega/compassql) is prior work on generating and ranking visualization candidates. The skill uses the [Agent Skills format](https://agentskills.io/specification). These references do not imply endorsement.
+
+## License notices
+
+The following MIT notices are retained for the upstream projects acknowledged above. They apply to the respective upstream materials. VizIntent's own work is covered by [its license](LICENSE).
+
+- From Data to Viz repository — Copyright (c) 2017 Holtz Yan
+- Diagram Design — Copyright (c) 2025 Cathryn Lavery
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

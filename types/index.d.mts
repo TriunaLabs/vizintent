@@ -1,0 +1,80 @@
+import { facts, ids, intents, roles } from './catalog.mjs';
+import type { derived } from './catalog.mjs';
+export type Intent = typeof intents[number];
+export type Role = typeof roles[number];
+export type Fact = typeof facts[number];
+export type Visual = typeof ids[number];
+export type Family = 'charts' | 'diagrams' | 'alternatives';
+export type Fields = Partial<Record<Role, string>>;
+export type Row = Readonly<Record<string, unknown>>;
+type Signal = Fact | typeof derived[number];
+export interface Rule {
+    id: Visual;
+    family: Family;
+    title: string;
+    why: string;
+    caution: string;
+    alternative: string;
+    path: string;
+    intents: Partial<Record<Intent, number>>;
+    mapping: Record<string, Role | `${Role}?`>;
+    requires?: readonly Signal[];
+    byIntent?: Partial<Record<Intent, readonly Signal[]>>;
+    exclude?: Partial<Record<Signal, string>>;
+    adjust?: readonly (readonly [Signal, number, string])[];
+}
+export interface Profile {
+    categoryCount?: number;
+    seriesCount?: number;
+    timeCount?: number;
+    maxLabelLength?: number;
+    hasNegative?: boolean;
+    hasMissing?: boolean;
+}
+export interface Request {
+    intent?: Intent;
+    fields?: Fields;
+    facts?: readonly Fact[];
+    rows?: readonly Row[];
+    profile?: Profile;
+    prefer?: Visual;
+    limit?: number;
+}
+export interface Candidate {
+    id: Visual;
+    family: Family;
+    title: string;
+    score: number;
+    reasons: {
+        points: number;
+        reason: string;
+    }[];
+    mapping: Record<string, string>;
+    caution: string;
+    alternative: string;
+    rule: string;
+}
+export interface Result {
+    version: string;
+    status: 'recommended' | 'needs-input';
+    intent: Intent | null;
+    fields: Fields;
+    profile: Profile;
+    warnings: string[];
+    question?: string;
+    recommendation: Candidate | null;
+    alternatives: Candidate[];
+    exclusions: {
+        id: Visual;
+        reasons: string[];
+    }[];
+}
+export declare const catalog: () => readonly Rule[];
+export declare const vocabulary: () => {
+    intents: ("lookup" | "dependencies" | "change" | "summary" | "sequence" | "allowed-transitions" | "architecture" | "causes" | "chronology" | "compare" | "composition" | "connections" | "data-flow" | "decisions" | "distribution" | "flow" | "handoffs" | "hierarchy" | "journey" | "matrix" | "observed-transitions" | "prioritize" | "process" | "rank" | "relationship" | "reporting" | "schedule" | "schema" | "trend")[];
+    roles: ("time" | "end" | "start" | "order" | "x" | "y" | "value" | "label" | "size" | "category" | "series" | "from" | "to" | "step" | "owner")[];
+    facts: ("absolute" | "handoffs" | "parts" | "additive" | "hierarchical" | "observations" | "deltas" | "measured-flow" | "observed-events" | "branching" | "messages" | "states" | "authoritative-rules" | "prerequisites" | "reporting-lines" | "components" | "payloads" | "entities" | "thresholds" | "single-effect" | "experience" | "records" | "single-fact")[];
+    visuals: ("timeline" | "network" | "area" | "table" | "line" | "sequence" | "sentence" | "architecture" | "data-flow" | "journey" | "process" | "bar" | "box-plot" | "bubble" | "column" | "donut" | "grouped-bar" | "heatmap" | "histogram" | "lollipop" | "percent-bar" | "sankey" | "scatter" | "slope" | "small-multiples" | "stacked-area" | "stacked-bar" | "treemap" | "waterfall" | "dependency" | "er" | "fishbone" | "flowchart" | "gantt" | "org-chart" | "quadrant" | "state-diagram" | "swimlane" | "tree")[];
+};
+export declare function recommend(input: Request): Result;
+export {};

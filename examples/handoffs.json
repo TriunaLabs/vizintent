@@ -1,0 +1,28 @@
+{
+  "intent": "handoffs",
+  "fields": {
+    "step": "action",
+    "owner": "team",
+    "order": "position"
+  },
+  "facts": [
+    "handoffs"
+  ],
+  "rows": [
+    {
+      "position": 1,
+      "team": "Front desk",
+      "action": "Log the return"
+    },
+    {
+      "position": 2,
+      "team": "Collections",
+      "action": "Inspect the item"
+    },
+    {
+      "position": 3,
+      "team": "Shelving",
+      "action": "Return to shelf"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "VizIntent"
+  short_description: "Choose charts and diagrams with evidence and tradeoffs"
+  default_prompt: "Use $vizintent to choose a visual for my question and explain the strongest alternative."

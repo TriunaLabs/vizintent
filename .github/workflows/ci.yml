@@ -1,0 +1,30 @@
+name: Verify VizIntent
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: git diff --exit-code -- skills types
+      - run: npm pack --ignore-scripts
+      - name: Verify installed package
+        run: |
+          tarball="$PWD/$(ls vizintent-*.tgz)"
+          cd "$(mktemp -d)"
+          npm init -y
+          npm install --ignore-scripts --no-audit --no-fund "$tarball"
+          node --input-type=module -e "import {recommend} from 'vizintent'; if (recommend({intent:'lookup',facts:['records']}).recommendation.id !== 'table') process.exit(1)"
+          ./node_modules/.bin/vizintent node_modules/vizintent/examples/transitions.json

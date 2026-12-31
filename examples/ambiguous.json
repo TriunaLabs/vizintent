@@ -1,0 +1,11 @@
+{
+  "intent": "allowed-transitions",
+  "fields": {
+    "from": "before",
+    "to": "after"
+  },
+  "facts": [
+    "states",
+    "observed-events"
+  ]
+}

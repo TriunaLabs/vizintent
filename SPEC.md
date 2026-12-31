@@ -1,0 +1,104 @@
+# VizIntent selection specification
+
+**Version 0.1.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## 1. Scope
+
+A recommendation connects a question to a supported visual form and a plan for its elements. The caller supplies the meaning of the data. The selector ranks choices for one question at a time. The renderer receives a plan, never permission to invent facts.
+
+An application can call the selector before a query using field metadata. It can call it again with result rows to replace estimates with observed counts. An agent can first resolve the intent from prose. Only the structured selection step is deterministic.
+
+## 2. Public interface
+
+The package exports `recommend(request)`, `catalog()` and `vocabulary()`. The latter two return independent copies. TypeScript users can import `Request`, `Result`, `Candidate`, `Intent`, `Role`, `Fields`, `Profile`, `Fact`, `Family`, `Visual`, `Row` and `Rule` as types.
+
+| Request member | Meaning |
+| --- | --- |
+| `intent` | One [reader goal](skills/vizintent/references/contract.md). Omission returns a clarification. |
+| `fields` | Map semantic roles to nonempty source names, for instance `{"time":"week","value":"visits"}`. |
+| `facts` | Array of supported evidence tokens. Absence of a fact means it is unconfirmed. |
+| `rows` | Nonempty array of record objects. Supply prepared data at the desired grain. |
+| `profile` | Summary information when raw rows are unavailable. Mutually exclusive with rows. |
+| `prefer` | Visual ID to use if eligible. The original point total remains visible. |
+| `limit` | Positive integer counting the winner and alternatives. Defaults to three. |
+
+Do not include data in this call that you would not expose to your application. The selector runs in memory, makes no requests, and returns field names and profile statistics rather than rows. When using a hosted agent, its own handling of input is separate.
+
+### Profiling
+
+With explicit fields, validate each mapped column against supplied rows. Nulls, empty strings and absent keys count as missing. Every mapped field needs at least one usable value. Numeric roles require finite numbers. Use ISO dates, timestamps with an explicit offset, or one consistent numeric unit for temporal positions. Supply a unique row per plotted cell or aggregate it upstream. The selector does not join, count events, bin, normalize, sort or resample the data.
+
+Without explicit fields, inference is limited to at most two columns and the intents compare, rank, composition, trend, change and distribution. A single numeric column is a value. An unambiguous second string column becomes a category or ISO time. Multiple numeric columns, numeric identifiers and multi-column datasets deserve explicit roles. Inspect the returned fields before drawing.
+
+Metadata profiles can specify positive integer counts `categoryCount`, `seriesCount`, `timeCount`, a nonnegative integer `maxLabelLength`, and booleans `hasNegative` and `hasMissing`. A profile cannot prove that paths are acyclic, task dates are ordered, flows are balanced or parts cover an entire population. With multiple reported series, requests for trend, comparison, composition, rank, matrix or change must identify the series field.
+
+## 3. Rules as Markdown
+
+Each [chart](skills/vizintent/references/charts), [diagram](skills/vizintent/references/diagrams) or [text option](skills/vizintent/references/alternatives) has one Markdown file. Its opening paragraph describes the fit. The next sections give an example, caveat, alternative and a JSON rule. Example entries include [line](skills/vizintent/references/charts/line.md), [state diagram](skills/vizintent/references/diagrams/state-diagram.md) and [table](skills/vizintent/references/alternatives/table.md).
+
+| Rule member | Interpretation |
+| --- | --- |
+| `id` | Stable identifier matching the filename stem. The directory determines the family. |
+| `intents` | A base score per supported intent. Omitted intents are outside this rule. |
+| `mapping` | Output channel to field role. A trailing question mark makes a role optional. |
+| `requires` | Evidence required for every supported intent. |
+| `byIntent` | Extra evidence required for a particular question. |
+| `exclude` | Signal to reason. A matching signal prevents selection. |
+| `adjust` | Ordered triples of signal, signed points and explanation. |
+
+Several channels may share the same role. Two different roles mapped to the same source field within one candidate are rejected. Incomplete or contradictory evidence cannot be repaired by a high score.
+
+## 4. Selection and scoring
+
+1. Validate the input and build the set of facts and derived signals.
+2. Evaluate every rule for the intent and any requested preference. Collect all missing roles, missing facts and disqualifications for each rejected option.
+3. For each eligible candidate, start with the intent's base points and add every matching adjustment once. The returned contributions sum to its score. The current rules use a 0–100 preference scale. These are design heuristics without statistical calibration.
+4. Sort by descending score and then by ascending identifier. Honor an eligible explicit preference even when it scores lower. Warn on a tied winner or an ineligible preference.
+5. Return the winner and at most `limit - 1` other eligible options. Exclusions are independent of that limit. If nothing qualifies, return a question and a null recommendation.
+
+### Signals
+
+| Signal | Trigger |
+| --- | --- |
+| grouped, records | A category is mapped, or records are available, respectively. Rows or named fields imply records. |
+| singleCategory, fewCategories | One distinct category, or one through five, respectively. |
+| tooManySlices, manyCategories | More than six categories, or more than twelve, respectively. |
+| longLabels | Longest category label exceeds 16 Unicode code points. |
+| multipleSeries, manySeries | A series field with unknown count or more than one series, or a known count above five, respectively. |
+| singleTime, twoTimes | One or two distinct time positions, respectively. |
+| negative, zeroTotal | A negative value exists, or all measured values are zero. Negative values also revoke the parts assumption. |
+| emptyGroup, invalidSize | A group has no positive component for normalization, or a bubble size is nonpositive. |
+| notTree | A directed cycle or more than one parent for a child. |
+| reversedDates | A task ends before it begins. |
+
+An unknown statistic does not activate a threshold. The one conservative exception is a mapped series with no count. Preserve its split. Missing values trigger a gap warning. Entirely absent periods, causal claims, sample representativeness and the truth of caller assertions need independent review.
+
+### Worked ranking
+
+For [weekly counts at eight branches](examples/trend.json), the small-multiples rule earns 80 base points and 17 for separating many series. The line rule earns 92 and loses 18 for crowding. The area options require additional evidence. The winner maps week to x, visits to y and branch to panel. Filtering the data down to three branches switches the winner to line.
+
+For [permitted transitions](examples/transitions.json), a state diagram needs both `states` and `authoritative-rules`. Replacing the latter with `observed-events` [removes the recommendation](examples/ambiguous.json). Changing the question to `observed-transitions` then permits a diagram labelled with the scope of the log.
+
+## 5. Result and renderer handoff
+
+| Result member | Meaning |
+| --- | --- |
+| `version`, `status`, `intent` | Rule version, `recommended` or `needs-input`, and the requested goal or null. |
+| `fields`, `profile` | Mappings and available statistics used to select. |
+| `recommendation`, `alternatives` | The chosen candidate or null, plus other eligible candidates in rank order. |
+| `exclusions` | Array of visual IDs with reasons for rejection within the evaluated set. |
+| `warnings`, `question` | Caveats and, when needed, a clarification prompt. |
+
+A candidate has `id`, `title`, `family`, `score`, `reasons`, `mapping`, `caution`, `alternative` and `rule`. Reasons contain signed points and explanations. The singular alternative is editorial guidance and can mention an option outside the catalog. The plural alternatives are scored outputs. Resolve the rule path relative to the skill's references directory.
+
+A renderer should label units, retain source order where meaningful, distinguish missing observations, and provide a text equivalent. For diagrams, include the arrow meaning and mark ambiguous, hypothesized or observed relationships. Never rely on color alone. Verify the rendered result at its intended size.
+
+Malformed requests throw `TypeError`. The CLI reads a single UTF-8 JSON object from a file or stdin. It emits JSON and exits successfully for either result status. Input or file errors produce a diagnostic on stderr and exit code 1.
+
+## 6. Contributing
+
+Edit the Markdown card, then add a representative decision and an exclusion case in [the tests](https://github.com/TriunaLabs/vizintent/blob/main/test/selection.test.mjs). New input tokens require updates to [the vocabulary](https://github.com/TriunaLabs/vizintent/blob/main/tools/catalog.mjs) and [the input guide](skills/vizintent/references/contract.md). Add derived checks in [the engine](https://github.com/TriunaLabs/vizintent/blob/main/src/index.mts). Record sources and explain why the proposed default is useful.
+
+Run `npm ci`, `npm run check` and `npm pack`. The build generates the Markdown index and an intermediate module, then compiles the runtime and declarations. Commit updated files under `skills/vizintent` and `types`. The intermediate `src/catalog.mts` is ignored. The standalone skill needs only its own directory.
+
+See [credits](ATTRIBUTION.md) for design influences and license notices.
