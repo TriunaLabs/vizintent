@@ -1,0 +1,121 @@
+import {csvFormat,csvParse,tsvParse} from 'd3'
+import {catalog,recommend} from '../skills/vizintent/scripts/index.mjs'
+
+const $=s=>document.querySelector(s)
+const goals={
+  charts:['trend','compare','composition','rank','change','matrix','relationship','distribution','flow','lookup'],
+  diagrams:['process','handoffs','sequence','decisions','architecture','connections','data-flow','dependencies','allowed-transitions','observed-transitions','hierarchy','reporting','schema','schedule','chronology','journey','causes','lookup']
+}
+const explanations={
+  parts:'Values are nonnegative parts of a whole',additive:'Values can be added',absolute:'Absolute totals matter',
+  'measured-flow':'Values measure link volumes',observations:'Rows are individual observations',deltas:'Values are signed changes',
+  'authoritative-rules':'A policy defines the permitted transitions',states:'Links represent state transitions',
+  'observed-events':'The source is an event log',handoffs:'The owner changes across steps',messages:'Each row is a message',
+  components:'Nodes are system components',payloads:'Labels identify transferred data',branching:'The process has conditional paths',
+  prerequisites:'Links represent prerequisites','reporting-lines':'Edges show who reports to whom',hierarchical:'Links describe a hierarchy',
+  entities:'Nodes are data entities',experience:'The source records user experiences','single-effect':'All causes relate to one effect'
+}
+function parse(raw,kind){
+  const text=raw.trim()
+  if(!text||text.length>300000)throw Error('Enter up to 300,000 characters of data.')
+  let data
+  if(kind==='steps')data=text.split(/\r?\n/).filter(s=>s.trim()).map((s,i)=>{
+    const fields=s.split(':')
+    return fields.length<2?{Order:i+1,Stage:s.trim()}:{Order:i+1,Team:fields.shift().trim(),Stage:fields.join(':').trim()}
+  })
+  else if(text.startsWith('['))data=JSON.parse(text)
+  else{
+    const parseRows=text.split('\n')[0].includes('\t')?tsvParse:csvParse
+    data=parseRows(text)
+    if(new Set(data.columns).size!==data.columns.length)throw Error('Give each column a unique name.')
+    for(const row of data)for(const k of data.columns){
+      const val=row[k].trim()
+      row[k]=val===''?null:/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(val)?Number(val):val
+    }
+  }
+  if(!data.length||data.length>500)throw Error('Use 1 to 500 rows with a header or a JSON array of objects.')
+  for(const r of data){
+    if(!r||Array.isArray(r)||typeof r!=='object'||Object.values(r).some(v=>v!==null&&typeof v==='object'))throw Error('Each row must be a flat object.')
+    if(Object.keys(r).some(k=>!k.trim()||['constructor','__proto__','prototype'].includes(k)))throw Error('Choose simple, nonempty column names.')
+  }
+  return Array.from(data)
+}
+function guess(keys,rows,role){
+  const aliases={time:'date|month|week|year|timestamp',series:'channel|group|region',category:'name|product|type|branch',owner:'team|person',order:'position|step|index',step:'stage|task|action',label:'message|event|action|payload',from:'source|sender|before|parent',to:'target|after|child|recipient',end:'finish'}
+  if (role==='step' && keys.includes('Stage'))return 'Stage'
+  const match=keys.find(k=>new RegExp('^('+role+'|'+(aliases[role]||role)+')$','i').test(k))
+  if(match)return match
+  const nums=keys.filter(k=>typeof rows[0][k]==='number')
+  if(role==='value'&&nums.length===1)return nums[0]
+  if(['x','y','size'].includes(role))return nums[['x','y','size'].indexOf(role)]
+  if(role==='category'&&keys.length===2)return keys.find(k=>!nums.includes(k))
+}
+const title=s=>s[0].toUpperCase()+s.slice(1).replaceAll('-',' ')
+export function editor({family,source,view,edit,dialog,esc,options,apply}){
+  const diagram=family==='diagrams'
+  const raw=edit?csvFormat(source.rows):''
+  const list=goals[family]
+  const defaultGoal=edit?view.intent:diagram?'process':'compare'
+  dialog(edit?'View & edit data':'Import your data',
+    '<p>Paste CSV with headers or a JSON array of rows. Up to 500 rows, processed in this tab.</p>'+
+    (diagram?'<label>Input format<select id="format"><option value="data">CSV or JSON</option><option value="steps">Process description · one step per line</option></select></label>':'')+
+    '<input type="file" id="file" aria-label="Choose local data file" accept=".csv,.tsv,.txt,.json"><label for="raw">Source data</label><textarea id="raw" spellcheck="false"></textarea>'+
+    '<label>Question<select id="goal">'+options(list.map(title),Math.max(0,list.indexOf(defaultGoal)))+'</select></label>'+
+    '<div id="map"></div><p id="error" role="alert"></p><button class="primary" id="apply">Apply data</button>')
+  const input=$('#raw')
+  input.value=raw
+  input.placeholder=diagram?'Step,Stage,Team\n1,Receive,Desk\n2,Inspect,Stock':'Product,Orders\nHeadphones,70\nSpeakers,35'
+  function error(e){$('#error').textContent=e.message}
+  const goal=()=>list[+$('#goal').value]
+  const read=()=>parse(input.value,$('#format')?.value)
+  function refresh(){
+    $('#map').replaceChildren()
+    $('#error').textContent=''
+    if(!input.value.trim())return
+    try{
+      const data=read(), keys=Array.from(new Set(data.flatMap(r=>Object.keys(r))))
+      const rules=catalog().filter(c=>Object.hasOwn(c.intents,goal())&&c.family!=='alternatives')
+      const roles=Array.from(new Set(rules.flatMap(c=>Object.values(c.mapping).map(k=>k.replace('?','')))))
+      const facts=Array.from(new Set(rules.flatMap(c=>[...c.requires??[],...c.byIntent?.[goal()]??[],...(c.adjust??[]).map(x=>x[0])]))).filter(f=>explanations[f])
+      const preset=edit&&view.intent===goal()&&!view.prepare
+      $('#map').innerHTML='<h3>'+data.length+' rows · '+keys.length+' fields</h3>'+(roles.length?'<p>Match relevant fields. Leave unused roles blank.</p>':'')+
+        '<div class="fields">'+roles.map(k=>{
+          const match=preset&&keys.includes(view.fields[k])?view.fields[k]:guess(keys,data,k)
+          return '<label>'+title(k)+'<select data-role="'+k+'">'+options(['Unused',...keys],keys.indexOf(match)+1)+'</select></label>'
+        }).join('')+'</div><div class="checks">'+facts.map(f=>'<label><input type="checkbox" value="'+f+'" '+(preset&&view.facts.includes(f)?'checked':'')+'> '+esc(explanations[f])+'</label>').join('')+'</div>'
+    }catch(e){error(e)}
+  }
+  input.oninput=refresh
+  $('#goal').onchange=refresh
+  if(diagram)$('#format').onchange=()=>{
+    if($('#format').value==='steps'){$('#goal').value=list.indexOf('process');input.placeholder='Sales: Receive order\nWarehouse: Pack order\nShipping: Dispatch'}
+    refresh()
+  }
+  $('#file').onchange=async e=>{
+    const f=e.target.files[0]
+    if(!f)return
+    if(f.size>1200000)return error(Error('Select a smaller file.'))
+    try{input.value=await f.text();refresh()}catch(e){error(e)}
+  }
+  $('#apply').onclick=()=>{
+    try{
+      const rows=read(), keys=Array.from(new Set(rows.flatMap(r=>Object.keys(r))))
+      const fields=Object.fromEntries(Array.from(document.querySelectorAll('[data-role]')).filter(el=>+el.value).map(el=>[el.dataset.role,keys[+el.value-1]]))
+      const facts=Array.from(document.querySelectorAll('.checks :checked'),el=>el.value)
+      const v={intent:goal(),fields,facts,label:title(goal()),title:'Custom '+title(goal()).toLowerCase()}
+      const res=recommend({intent:goal(),fields,rows,facts})
+      if (!res.recommendation) {
+        const best=[...res.exclusions].sort((a,b)=>a.reasons.length-b.reasons.length)[0]
+        throw Error((best?title(best.id)+' — '+best.reasons.join(' '):res.question))
+      }
+      const views=[v]
+      for(const intent of list){
+        if(intent===goal())continue
+        const alt=recommend({intent,fields,rows,facts}).recommendation
+        if(alt&&(alt.family!=='alternatives'||intent==='lookup'))views.push({...v,intent,label:title(intent),title:'Custom '+title(intent).toLowerCase()})
+      }
+      apply({custom:true,id:'custom',name:'Custom data',rows,views})
+    }catch(e){error(e)}
+  }
+  refresh()
+}

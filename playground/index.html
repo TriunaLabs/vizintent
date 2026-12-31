@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VizIntent — Chart & diagram playground</title>
+  <meta name="description" content="Try the same data with a different question. Compare charts and diagrams, explore scores, and export a visual.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><img src="./mark.svg" alt="" width="34" height="34">VizIntent <span>Playground</span></div>
+  <nav aria-label="Visual family">
+    <button id="charts"><i data-icon="chart"></i>Charts</button>
+    <button id="diagrams"><i data-icon="nodes"></i>Diagrams</button>
+  </nav>
+  <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
+    <a href="https://github.com/TriunaLabs/vizintent" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span><i data-icon="out"></i></a>
+  </div>
+</div></header>
+<main>
+  <h1 class="sr">VizIntent playground</h1>
+  <aside>
+    <section>
+      <div class="row"><label for="sample">Data source</label><button class="link" id="import"><i data-icon="upload"></i>Import</button></div>
+      <select id="sample"></select>
+      <div id="dataPeek"></div>
+      <button id="edit" class="wide"><i data-icon="edit"></i><span>View &amp; edit data</span><span id="rowCount"></span></button>
+    </section>
+    <section class="intent">
+      <h2>What do you want to show?</h2>
+      <div id="views"></div>
+      <select id="mobileView" aria-label="Question to answer"></select>
+    </section>
+    <div class="privacy"><i data-icon="lock"></i>Data stays in your browser</div>
+  </aside>
+  <article>
+    <div class="canvas" id="canvas">
+      <div class="row canvasHead">
+        <div><p class="kicker" id="kicker"></p><h2 id="title"></h2></div>
+        <div class="actions">
+          <button id="full" class="square" aria-label="Expand visual" title="Expand visual"><i data-icon="expand"></i></button>
+          <button class="primary" id="export"><i data-icon="download"></i>Export<i data-icon="down"></i></button>
+        </div>
+      </div>
+      <div id="graphic"></div>
+      <div id="explanation"></div>
+    </div>
+    <div class="row compare"><h2>Recommendations</h2><button class="link" id="details"><i data-icon="sliders"></i>Scoring details</button></div>
+    <div id="choices"></div>
+    <p id="status" role="status" class="sr"></p>
+  </article>
+</main>
+<footer><span>VizIntent by <a href="https://github.com/TriunaLabs">Triuna Labs</a></span>
+  <a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md">Specification ↗</a>
+  <a href="https://github.com/TriunaLabs/vizintent/blob/main/ATTRIBUTION.md">Credits ↗</a>
+</footer>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="row modalHead"><h2 id="modalTitle"></h2><button id="close" class="square" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="tooltip" hidden></div>
+<noscript>Enable JavaScript to run VizIntent locally.</noscript>
+</body></html>

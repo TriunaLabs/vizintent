@@ -1,0 +1,243 @@
+import '@fontsource-variable/dm-sans/index.css'
+import './style.css'
+import { recommend } from '../skills/vizintent/scripts/index.mjs'
+import { sets } from './samples.mjs'
+import { draw, date } from './charts.mjs'
+import { editor } from './editor.mjs'
+
+const $=s=>document.querySelector(s)
+const shapes={
+ chart:'M4 3v17h17 M8 15v-4m5 4V5m5 10V8', nodes:'M9 3h6v5H9z M12 8v5 M5 16v-3h14v3 M2 16h6v5H2z M16 16h6v5h-6z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01',
+ github:'M12 2a10 10 0 0 0-3 19.5v-3c-2.8.8-3.4-1-3.4-1s-.5-1.2-1.2-1.5M15 21.5v-3a3 3 0 0 0-.7-2.3c2.8-.3 5.1-1.4 5.1-5.4 0-1.1-.4-2.2-1.2-3 .4-1.1.3-2.3-.1-3.3-1 0-2.5.6-3.5 1.4a13 13 0 0 0-5.2 0c-1-.8-2.5-1.4-3.5-1.4-.4 1-.5 2.2-.1 3.3-.8.8-1.2 1.9-1.2 3 0 4 2.3 5.1 5.1 5.4A3 3 0 0 0 9 18.5M12 2a10 10 0 0 1 3 19.5',
+ out:'M6 18 18 6M7 6h11v11',down:'m6 9 6 6 6-6',close:'M5 5l14 14M19 5 5 19',
+ upload:'M4 16v4h16v-4M12 16V4m-6 6 6-6 6 6',download:'M4 16v4h16v-4M12 3v12m-6-6 6 6 6-6',
+ edit:'M13 5H4v15h15v-9 M10 14v-3l8-8 3 3-8 8z',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+ lock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3m-4 5v2',
+ sliders:'M3 8h5m4 0h9M3 16h10m4 0h4 M8 6h4v4H8zm5 8h4v4h-4z',
+ trend:'m3 17 6-7 4 4 8-10m-6 0h6v6',compare:'M4 19V9h4v10zm6 0V4h4v15zm6 0v-7h4v7z',
+ composition:'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a10 10 0 0 0-8-8Z',rank:'M4 5h16v3H4zm0 6h11v3H4zm0 6h6v3H4z',
+ change:'m3 8 4-4m-4 4 4 4M4 8h16m1 8-4-4m4 4-4 4M4 16h16',matrix:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+ handoffs:'M4 4h16v16H4zM4 12h16M7 8h4m2 8h4',process:'M2 9h6v6H2zm14 0h6v6h-6zM8 12h8m-3-3 3 3-3 3',check:'m5 12 4 4L19 6',
+ spark:'M10 3q0 9 9 9-9 0-9 9 0-9-8-9 8 0 8-9ZM19 1v6m-3-3h6',
+ arrow:'m9 6 6 6-6 6',code:'m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',
+}
+const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(shapes[k]||shapes.nodes)+'"/></svg>'
+const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
+$('#guide').setAttribute('aria-label','How it works')
+const modal=$('#modal')
+function dialog(title,body){
+  $('#modalTitle').textContent=title
+  $('#content').innerHTML=body
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=0
+}
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal){
+  const r=modal.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
+}}
+const state={charts:[0,0],diagrams:[0,0]}
+let family,source,view,req,result,choices,current,visual
+const options=(list,i)=>list.map((name,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>'+esc(name)+'</option>').join('')
+function preview(rows){
+  const names=Object.keys(rows[0]).slice(0,3)
+  const cell=v=>typeof v==='number'?v.toLocaleString('en-US'):typeof v==='string'&&/^\d{4}-\d\d-01$/.test(v)?date(v).replace(' 1,',''):date(v??'—')
+  return '<table><thead><tr>'+names.map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.slice(0,4).map(r=>'<tr>'+names.map(n=>'<td title="'+esc(cell(r[n]))+'">'+esc(cell(r[n]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function setMode(mode,ds=state[mode][0],vi=state[mode][1]){
+  family=mode
+  state[mode]=[ds,vi]
+  source=sets[mode][ds]
+  view=source.views[vi]
+  const {intent,fields,facts,prepare}=view
+  req={intent,fields,facts,rows:prepare?prepare(source.rows):source.rows}
+  for(const f of Object.keys(sets))$('#'+f).setAttribute('aria-pressed',String(f===mode))
+  $('#sample').innerHTML=options(sets[mode].map(s=>s.name),ds)
+  $('#rowCount').textContent=source.rows.length+' rows'
+  $('#dataPeek').innerHTML=preview(source.rows)
+  const labels=source.views.map(v=>v.label)
+  $('#views').innerHTML=labels.map((s,i)=>'<button aria-pressed="'+(i===vi)+'" data-view="'+i+'">'+icon(shapes[source.views[i].intent]?source.views[i].intent:family==='charts'?'chart':(['hierarchy','architecture','reporting','connections'].includes(source.views[i].intent)?'nodes':'process'))+esc(s)+'<span class="radio">'+(vi===i?icon('check'):'')+'</span></button>').join('')
+  $('#mobileView').innerHTML=options(labels,vi)
+  $('#mobileView').disabled=labels.length===1
+  result=recommend(req)
+  choices=[result.recommendation,...result.alternatives].filter(Boolean)
+  history.replaceState(null,'','#'+family+(source.custom?'':'/'+source.id+'/'+vi))
+  choose(0)
+}
+function replot(){
+  const target=$('#graphic')
+  visual=null
+  target.replaceChildren()
+  if(!current){
+    target.innerHTML='<div class="empty">'+icon('help')+'<h3>'+esc(result.question)+'</h3><p>'+esc(result.exclusions[0]?.reasons.join(' ')??'Check the field mappings.')+'</p></div>'
+    return
+  }
+  try{
+    visual=draw(current,req,target.clientWidth,source.unit)
+    target.append(visual)
+  }catch(err){
+    target.innerHTML='<div class="empty"><h3>Preview unavailable</h3><p>'+esc(err.message==='duplicate key'?'Aggregate duplicate observations to one row per point.':err.message)+'</p><p>Check the data or select another recommendation.</p></div>'
+  }
+}
+function thumbnail(id){
+  const a='#277d68',b='#9389da',c='#f3a164'
+  let html=''
+  if(['bar','lollipop','gantt'].includes(id)){
+    html=[57,44,33,20].map((w,i)=>'<rect x="'+(id==='gantt'?i*13:2)+'" y="'+(3+i*9)+'" width="'+(id==='gantt'?23:w)+'" height="5" rx="2" fill="'+[a,b,c,a][i]+'"/>').join('')
+  }else if(id==='swimlane'||id==='process'||id==='journey'){
+    const ys=id==='swimlane'?[3,16,28]:[14,14,14]
+    html='<path d="M10 '+(ys[0]+5)+'H23V21H46V'+(ys[2]+5)+'H58" stroke="#54776c" stroke-width="2" fill="none"/>'+ys.map((y,i)=>'<rect x="'+(2+i*24)+'" y="'+y+'" width="18" height="11" rx="3" fill="'+[a,b,c][i]+'"/>').join('')
+  }else if(['table','heatmap','treemap'].includes(id)){
+    html=Array.from({length:12},(_,i)=>'<rect x="'+(2+i%4*17)+'" y="'+(3+Math.floor(i/4)*12)+'" width="15" height="10" rx="1" fill="'+a+'" opacity="'+(id==='table'?(i<4?1:.3):(.25+i*7%10*.08))+'"/>').join('')
+  }else if(['scatter','bubble'].includes(id)){
+    html=Array.from({length:9},(_,i)=>'<circle cx="'+(7+i*7)+'" cy="'+(31-i*2.6+Math.sin(i*2)*6)+'" r="'+(id==='bubble'?i%4+3:2.7)+'" fill="'+[a,b,c][i%3]+'"/>').join('')
+  }else if(id==='sankey'){
+    html='<path d="M5 10C40 10 30 28 64 28" stroke="'+a+'" stroke-width="10" fill="none"/><path d="M5 30C40 30 30 10 64 10" stroke="'+b+'" stroke-width="7" fill="none"/>'
+  }else if(id==='data-flow'||id==='sequence'){
+    html='<path d="M4 7H55l-5-4m-46 16H62m0 12H4l5 4" stroke="'+a+'" stroke-width="3" fill="none"/><path d="M20 1V38M44 1V38" stroke="'+b+'" stroke-width="3"/>'
+  }else if(['line','slope','area','stacked-area'].includes(id)){
+    const lines=['M2 30 16 24 29 27 43 16 53 19 68 9','M2 24 16 16 29 20 43 9 53 13 68 3','M2 34 16 31 29 32 43 24 53 26 68 18']
+    for(const i of [1,0,2]){
+      const fill=[b,c,a][i]
+      html+=id==='line'||id==='slope'?'<path d="'+lines[i]+'" stroke="'+fill+'" stroke-width="2.8" fill="none"/>':'<path d="'+lines[i]+'V37H2Z" fill="'+fill+'"/>'
+    }
+  }else if(id==='small-multiples'){
+    for(const [i,k] of [a,b,c].entries())html+='<path transform="translate('+i*24+' 2)" d="M0 30V22L6 14L11 19L19 4V30Z" fill="'+k+'"/>'
+  }else if(['donut','treemap'].includes(id))html='<circle cx="35" cy="20" r="14" fill="none" stroke="'+a+'" stroke-width="10"/><path d="M35 6A14 14 0 0 1 49 20" fill="none" stroke="'+c+'" stroke-width="10"/>'
+  else if(['network','flowchart','state-diagram','org-chart','architecture','tree','er','dependency'].includes(id)){
+    html='<path d="M10 19H30V8H53M30 19V32H53" fill="none" stroke="#7c918d" stroke-width="2"/>'+[[2,13,a],[48,2,b],[48,25,c]].map(([x,y,f])=>'<rect x="'+x+'" y="'+y+'" width="20" height="13" rx="3" fill="'+f+'"/>').join('')
+  }else for(let i=0;i<6;i++)html+='<rect x="'+(2+i*11)+'" y="'+[12,20,6,16,4,9][i]+'" width="8" height="'+(36-[12,20,6,16,4,9][i])+'" fill="'+[a,b,c][i%3]+'" rx="2"/>'
+  return '<svg aria-hidden="true" class="thumb" viewBox="0 0 70 40">'+html+'</svg>'
+}
+function choose(i){
+  current=choices[i]
+  $('#full').hidden=!current
+  $('#title').textContent=view.title
+  $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')
+  $('#choices').innerHTML=choices.map((c,j)=>'<button data-choice="'+j+'" aria-pressed="'+(i===j)+'">'+thumbnail(c.id)+'<span>'+esc(c.title)+'<small><b>'+c.score+'</b> / 100</small></span>'+(j===0?'<span class="top" title="Top recommendation" aria-label="Top recommendation">'+icon('spark')+'</span>':'')+'</button>').join('')||'<p>Review the exclusions for this question.</p>'
+  $('#explanation').innerHTML=icon('spark')+'<div><strong>'+(current?i===0?'Why this works':'Why consider it':'Evidence matters')+'</strong> '+esc(current?.reasons[0].reason??'A log tells you what happened. The policy tells you what was allowed.')+'</div>'
+  $('#status').textContent=current?current.title+' selected. Score '+current.score+' out of 100.':result.question
+  replot()
+}
+$('#sample').onchange=e=>setMode(family,+e.target.value,0)
+$('#views').onclick=e=>{
+  const b=e.target.closest('button')
+  if(b){setMode(family,state[family][0],+b.dataset.view);$('#views [aria-pressed=true]').focus({preventScroll:true})}
+}
+$('#mobileView').onchange=e=>setMode(family,state[family][0],+e.target.value)
+$('#choices').onclick=e=>{
+  const b=e.target.closest('button')
+  if(b){choose(+b.dataset.choice);$('#choices [aria-pressed=true]').focus({preventScroll:true})}
+}
+for(const f of Object.keys(sets))$('#'+f).onclick=()=>setMode(f)
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart or diagram sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#details').onclick=()=>{
+  const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
+  dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
+    (result.warnings.length?'<ul>'+li(result.warnings)+'</ul>':'')+
+    choices.map(c=>'<section><h3>'+esc(c.title)+' · '+c.score+'/100</h3>'+
+      c.reasons.map(r=>'<div class="term"><b>'+(r.points>=0?'+':'')+r.points+'</b>'+esc(r.reason)+'</div>').join('')+
+      '<p><strong>Watch for</strong> '+esc(c.caution)+'</p>'+
+      '<div class="maps">'+Object.entries(c.mapping).map(([k,v])=>'<code>'+esc(k)+' → '+esc(v)+'</code>').join('')+'</div>'+
+      '<a target="_blank" rel="noopener" href="https://github.com/TriunaLabs/vizintent/blob/main/skills/vizintent/references/'+c.rule+'">Read rule ↗</a></section>').join('')+
+    (result.exclusions.length?'<h3>Excluded options</h3>'+result.exclusions.map(e=>'<strong>'+esc(e.id)+'</strong><ul>'+li(e.reasons)+'</ul>').join(''):'')+
+    '<details><summary>Selector input</summary><pre>'+esc(JSON.stringify(req,null,2))+'</pre></details>')
+}
+function exportSVG(){
+  const v=visual.cloneNode(true),w=+v.getAttribute('width'),h=+v.getAttribute('height')
+  v.removeAttribute('style')
+  const page=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  page.setAttribute('width',w+52)
+  page.setAttribute('height',h+108)
+  page.setAttribute('viewBox','0 0 '+(w+52)+' '+(h+108))
+  page.innerHTML='<rect width="100%" height="100%" fill="white"/><text x="26" y="34" fill="#152f2a" font-family="Arial,sans-serif" font-weight="bold" font-size="18">'+esc(view.title)+'</text><text x="26" y="56" fill="#4c645d" font-size="13" font-family="Arial,sans-serif">'+esc($('#kicker').textContent)+'</text>'
+  v.setAttribute('x',26);v.setAttribute('y',75)
+  page.append(v)
+  return new XMLSerializer().serializeToString(page)
+}
+function save(blob,suffix){
+  const a=document.createElement('a')
+  a.download='vizintent-'+(current?.id??'request')+'.'+suffix
+  a.href=URL.createObjectURL(blob)
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+async function download(type){
+  const data=JSON.stringify(req,null,2)
+  const text={
+    json:data,
+    mjs:"import { recommend } from 'vizintent'\n\nconst input = JSON.parse("+JSON.stringify(data)+")\nconsole.log(recommend(input))\n",
+    md:['# '+view.title,'Goal — '+view.intent,...choices.map(c=>'## '+c.title+' ('+c.score+'/100)\n\n'+c.reasons.map(r=>r.reason).join(' ')+'\n\n'+c.caution+'\n\n'+JSON.stringify(c.mapping).replaceAll('<','&lt;')),...result.warnings,...result.exclusions.map(e=>e.id+' — '+e.reasons.join(' ')),result.question].filter(Boolean).join('\n\n')
+  }
+  if(text[type]) save(new Blob([text[type]],{type:'text/plain;charset=utf-8'}),type)
+  else{
+    const blob=new Blob([exportSVG()],{type:'image/svg+xml;charset=utf-8'})
+    if(type==='svg')save(blob,type)
+    else{
+      const img=new Image()
+      img.src=URL.createObjectURL(blob)
+      try{
+        await img.decode()
+        const canvas=document.createElement('canvas')
+        const scale=Math.min(2,8000/Math.max(img.width,img.height))
+        canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale)
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+        const out=await new Promise(ok=>canvas.toBlob(ok))
+        if(!out)throw Error('PNG is too large.')
+        save(out,'png')
+      }finally{URL.revokeObjectURL(img.src)}
+    }
+  }
+  modal.close()
+}
+$('#export').onclick=()=>{
+  dialog('Export','<p>Downloads are generated on this device. JSON and JavaScript include your prepared rows.</p>'+
+    Object.entries({...(visual?{svg:'SVG · editable vector',png:'PNG · high resolution'}:{}),md:'Markdown · recommendation report',json:'JSON · selector input',mjs:'JavaScript · run with vizintent'}).map(([k,v])=>'<button class="file" data-download="'+k+'">'+icon('download')+v+'</button>').join('')+'<p id="error" role="alert"></p>')
+  document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>download(b.dataset.download).catch(e=>$('#error').textContent=e.message))
+}
+$('#full').onclick=()=>{
+  if(!current)return
+  dialog(view.title,'<div id="large"></div>')
+  modal.classList.add('expanded')
+  try{$('#large').append(draw(current,req,$('#large').clientWidth,source.unit))}catch{$('#large').textContent='Check the source fields and try again.'}
+}
+modal.onclose=()=>modal.classList.remove('expanded')
+const tooltip=$('#tooltip')
+function hover(e){
+  const node=e.target.closest('[data-tip]')
+  tooltip.hidden=!node
+  if(!node)return
+  tooltip.textContent=node.dataset.tip
+  tooltip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tooltip.offsetWidth-10))+'px'
+  tooltip.style.top=Math.max(8,e.clientY-tooltip.offsetHeight-12)+'px'
+}
+$('#graphic').onpointermove=hover
+$('#graphic').onpointerdown=hover
+$('#graphic').onpointerleave=()=>tooltip.hidden=true
+document.addEventListener('scroll',()=>tooltip.hidden=true,true)
+function start(edit){
+  editor({family,source,view,edit,dialog,esc,options,apply:custom=>{
+    const items=sets[family]
+    if(items.at(-1).custom)items.pop()
+    items.push(custom)
+    modal.close()
+    setMode(family,items.length-1,0)
+  }})
+}
+$('#import').onclick=()=>start(false)
+$('#edit').onclick=()=>start(true)
+function route(){
+  const [mode,sourceId,num]=location.hash.slice(1).split('/')
+  const f=mode==='diagrams'?'diagrams':'charts'
+  const ds=Math.max(0,sets[f].findIndex(s=>s.id===sourceId))
+  setMode(f,ds,Number.isInteger(+num)&&sets[f][ds].views[+num]?+num:0)
+}
+window.addEventListener('hashchange',route)
+route()
+let width
+new ResizeObserver(([entry])=>{
+  if(width!==entry.contentRect.width){width=entry.contentRect.width; replot()}
+}).observe($('#graphic'))

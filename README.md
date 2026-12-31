@@ -2,6 +2,18 @@
 
 **Choose a chart or diagram from the reader's question and the evidence you actually have.**
 
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/)
+
+[**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
+
+[![VizIntent playground showing monthly revenue and three scored recommendations](docs/playground.png)](https://triunalabs.github.io/vizintent/)
+
+- **Charts** — Switch store revenue from *Trend over time* to *Share of total* and watch the monthly series become annual totals. Select an alternative to compare it with the top pick.
+- **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
+- **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
+
+## Library and skill
+
 VizIntent is a small TypeScript library, CLI and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
 **20 charts · 17 diagrams · 2 text alternatives · 29 intents · zero runtime dependencies**
@@ -112,6 +124,17 @@ npm pack
 ```
 
 The [specification](SPEC.md) describes the input contract, scoring and contribution process. Commit the generated catalog, scripts and type declarations with rule changes so a copied skill is runnable. CI rebuilds them, exercises the package and checks for drift.
+
+### Run the playground locally
+
+```sh
+npm ci --prefix playground
+npm run dev --prefix playground
+```
+
+Open `http://127.0.0.1:4185/`. Run `npm run build --prefix playground` to build the static site under `playground/dist`. GitHub Actions deploys that folder to Pages after the library checks pass on main.
+
+The playground bundles [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey), [Dagre](https://github.com/dagrejs/dagre) and [DM Sans](https://github.com/googlefonts/dm-fonts). These dependencies are isolated from the library. View the [bundled licenses](https://triunalabs.github.io/vizintent/third-party.txt) and [font license](https://triunalabs.github.io/vizintent/dm-sans-license.txt).
 
 ## Credit
 

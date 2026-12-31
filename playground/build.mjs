@@ -1,0 +1,29 @@
+import './verify.mjs'
+import { context } from 'esbuild'
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+
+const ctx = await context({
+  entryPoints: ['app.mjs'], bundle: true, format: 'esm', target: 'es2022',
+  outdir: 'dist', minify: true, legalComments: 'linked',
+  loader: { '.woff2': 'file' }
+})
+await mkdir('dist', {recursive:true})
+for (const file of ['index.html','mark.svg']) await copyFile(file,'dist/'+file)
+await copyFile('node_modules/@fontsource-variable/dm-sans/LICENSE','dist/dm-sans-license.txt')
+// Keep the licenses of bundled visualization libraries alongside the published JS.
+const lock = JSON.parse(await readFile('package-lock.json','utf8'))
+const licenses = []
+for (const [folder, meta] of Object.entries(lock.packages)) {
+  if (!folder || folder.includes('esbuild') || folder.includes('@fontsource')) continue
+  const name = (await readdir(folder)).find(file=>/^licen[sc]e(\.md|\.txt)?$/i.test(file))
+  if (!name) throw Error('Check third-party notice for ' + folder)
+  licenses.push(folder.replace('node_modules/','') + ' ' + meta.version + '\n' + await readFile(folder+'/'+name,'utf8'))
+}
+await writeFile('dist/third-party.txt',licenses.join('\n\n'))
+if (process.argv.includes('--serve')) {
+  await ctx.watch()
+  console.log(await ctx.serve({host:'127.0.0.1',port:4185,servedir:'dist'}))
+} else {
+  await ctx.rebuild()
+  await ctx.dispose()
+}
