@@ -1,0 +1,13 @@
+{
+  "intent": "spark-deviation",
+  "fields": {"time": "day", "series": "store", "value": "orders", "target": "goal"},
+  "facts": ["additive"],
+  "rows": [
+    {"day": 1, "store": "North", "orders": 34, "goal": 40},
+    {"day": 2, "store": "North", "orders": 40, "goal": 40},
+    {"day": 3, "store": "North", "orders": 52, "goal": 40},
+    {"day": 1, "store": "West", "orders": 45, "goal": 50},
+    {"day": 2, "store": "West", "orders": null, "goal": 50},
+    {"day": 3, "store": "West", "orders": 47, "goal": 50}
+  ]
+}

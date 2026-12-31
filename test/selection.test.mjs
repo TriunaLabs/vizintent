@@ -7,6 +7,12 @@ import { catalog, recommend, vocabulary } from 'vizintent'
 const fields = names => Object.fromEntries(names.split(' ').filter(Boolean).map(key => [key, key]))
 const choose = input => recommend(input).recommendation?.id
 const fixtures = [
+  ['spark-trend','time series value','spark-line'],
+  ['spark-volume','time value','spark-column',['additive']],
+  ['spark-volume','time value','spark-area',['additive'],{timeCount:60}],
+  ['spark-target','time value target','spark-target-line'],
+  ['spark-deviation','time series value target','spark-deviation'],
+  ['spark-streak','time value target','spark-win-loss'],
   ['compare','category value','bar', [], { maxLabelLength: 19, categoryCount: 4 }],
   ['compare','category value','column', [], { categoryCount: 3 }],
   ['compare','category series value','grouped-bar'],
@@ -80,6 +86,39 @@ test('all rule cards are usable and the generated catalog agrees with the Markdo
   const items = catalog()
   items[0].title = 'modified'
   assert.notEqual(catalog()[0].title, items[0].title)
+})
+
+test('sparkline periods must be unique within a series, with two readings per row', () => {
+  const req = JSON.parse(readFileSync('examples/sparklines.json','utf8'))
+  const r = recommend(req)
+  assert.equal(r.recommendation.id,'spark-deviation')
+  assert.deepEqual(r.recommendation.mapping,{x:'day',y:'orders',row:'store',reference:'goal'})
+  assert.equal(r.profile.hasMissing,true)
+  assert.equal(choose({...req, rows:req.rows.toReversed()}), 'spark-deviation')
+  const withRow = extra => recommend({...req,rows:[...req.rows, extra]})
+  for (const row of [req.rows[0], {...req.rows[0], store:null}, {...req.rows[0],day:null},
+    {...req.rows[0],store:'New'}]) assert.equal(withRow(row).status, 'needs-input')
+  assert.equal(choose({...req,rows:req.rows.slice(0,-1)}), undefined)
+  assert.equal(recommend({...req,rows:req.rows.filter(r=>r.orders!==null)}).profile.hasMissing,true)
+  assert.equal(choose({intent:'spark-trend',fields:fields('time value'),profile:{seriesCount:2}}),undefined)
+  const dates=['2026-04-01','2026-04-01T03:00:00+03:00']
+  assert.equal(choose({intent:'spark-trend',rows:dates.map(time=>({time,value:2}))}),undefined)
+})
+
+test('target comparisons need explicit, paired numeric evidence, including zero', () => {
+  const rows = [{time:1,value:0,target:0},{time:2,value:-2,target:0}]
+  const input = {intent:'spark-streak',fields:fields('time value target'),rows}
+  assert.equal(choose(input),'spark-win-loss')
+  assert.equal(choose({...input, fields:fields('time value')}),undefined)
+  assert.equal(choose({...input, fields:{...input.fields,target:'value'}}),undefined)
+  const target = t => ({...input,rows:[rows[0],{...rows[1],target:t}]})
+  assert.throws(()=>recommend(target('0')),/numbers for target/)
+  assert.equal(choose(target(null)),undefined)
+  assert.equal(choose({...target(null),intent:'spark-trend'}),'spark-line')
+  const signed = recommend({...input,intent:'spark-volume',facts:['additive'],prefer:'spark-area'})
+  assert.equal(signed.recommendation.id,'spark-column')
+  assert.equal(signed.exclusions[0].id,'spark-area')
+  assert.equal(choose({intent:'spark-trend',rows:[{day:'2026-04-01',n:4},{day:'2026-04-02',n:0}]}),'spark-line')
 })
 
 test('a policy cannot be inferred from an observation, even with prefer', () => {

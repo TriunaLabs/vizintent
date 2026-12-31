@@ -1,8 +1,11 @@
 import {csvFormat,csvParse,tsvParse} from 'd3'
 import {catalog,recommend} from '../skills/vizintent/scripts/index.mjs'
 
+import {questions} from './spark-samples.mjs'
+
 const $=s=>document.querySelector(s)
 const goals={
+  sparklines:Object.keys(questions),
   charts:['trend','compare','composition','rank','change','matrix','relationship','distribution','flow','lookup'],
   diagrams:['process','handoffs','sequence','decisions','architecture','connections','data-flow','dependencies','allowed-transitions','observed-transitions','hierarchy','reporting','schema','schedule','chronology','journey','causes','lookup']
 }
@@ -40,31 +43,38 @@ function parse(raw,kind){
   }
   return Array.from(data)
 }
-function guess(keys,rows,role){
+function guess(keys,rows,role,spark){
   const aliases={time:'date|month|week|year|timestamp',series:'channel|group|region',category:'name|product|type|branch',owner:'team|person',order:'position|step|index',step:'stage|task|action',label:'message|event|action|payload',from:'source|sender|before|parent',to:'target|after|child|recipient',end:'finish'}
+  if(spark)Object.assign(aliases,{time:'date|week|month|year|day|match|period|timestamp',series:'store|channel|team|group|name|branch|region|product',target:'goal|threshold|benchmark|conceded'})
   if (role==='step' && keys.includes('Stage'))return 'Stage'
   const match=keys.find(k=>new RegExp('^('+role+'|'+(aliases[role]||role)+')$','i').test(k))
   if(match)return match
-  const nums=keys.filter(k=>typeof rows[0][k]==='number')
+  const nums=keys.filter(k=>rows.some(row=>typeof row[k]==='number'))
+  if(spark&&role==='value'){
+    const mapped=['time','series','target'].map(k=>guess(keys,rows,k,true))
+    const remaining=nums.filter(k=>!mapped.includes(k))
+    return remaining.length===1?remaining[0]:undefined
+  }
   if(role==='value'&&nums.length===1)return nums[0]
   if(['x','y','size'].includes(role))return nums[['x','y','size'].indexOf(role)]
   if(role==='category'&&keys.length===2)return keys.find(k=>!nums.includes(k))
 }
-const title=s=>s[0].toUpperCase()+s.slice(1).replaceAll('-',' ')
+const title=s=>questions[s]??s[0].toUpperCase()+s.slice(1).replaceAll('-',' ')
 export function editor({family,source,view,edit,dialog,esc,options,apply}){
-  const diagram=family==='diagrams'
+  const diagram=family==='diagrams', spark=family==='sparklines'
   const raw=edit?csvFormat(source.rows):''
   const list=goals[family]
-  const defaultGoal=edit?view.intent:diagram?'process':'compare'
+  const defaultGoal=edit?view.intent:spark?'spark-trend':diagram?'process':'compare'
   dialog(edit?'View & edit data':'Import your data',
     '<p>Paste CSV with headers or a JSON array of rows. Up to 500 rows, processed in this tab.</p>'+
+    (spark?'<p>Use one row per period and series. A numeric target is optional for trends and volume. Leave missing readings blank.</p>':'')+
     (diagram?'<label>Input format<select id="format"><option value="data">CSV or JSON</option><option value="steps">Process description · one step per line</option></select></label>':'')+
     '<input type="file" id="file" aria-label="Choose local data file" accept=".csv,.tsv,.txt,.json"><label for="raw">Source data</label><textarea id="raw" spellcheck="false"></textarea>'+
     '<label>Question<select id="goal">'+options(list.map(title),Math.max(0,list.indexOf(defaultGoal)))+'</select></label>'+
     '<div id="map"></div><p id="error" role="alert"></p><button class="primary" id="apply">Apply data</button>')
   const input=$('#raw')
   input.value=raw
-  input.placeholder=diagram?'Step,Stage,Team\n1,Receive,Desk\n2,Inspect,Stock':'Product,Orders\nHeadphones,70\nSpeakers,35'
+  input.placeholder=spark?'Day,Store,Orders,Goal\n1,North,40,45\n2,North,49,45':diagram?'Step,Stage,Team\n1,Receive,Desk\n2,Inspect,Stock':'Product,Orders\nHeadphones,70\nSpeakers,35'
   function error(e){$('#error').textContent=e.message}
   const goal=()=>list[+$('#goal').value]
   const read=()=>parse(input.value,$('#format')?.value)
@@ -74,13 +84,13 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
     if(!input.value.trim())return
     try{
       const data=read(), keys=Array.from(new Set(data.flatMap(r=>Object.keys(r))))
-      const rules=catalog().filter(c=>Object.hasOwn(c.intents,goal())&&c.family!=='alternatives')
+      const rules=catalog().filter(c=>spark?c.family==='sparklines':Object.hasOwn(c.intents,goal())&&c.family!=='alternatives')
       const roles=Array.from(new Set(rules.flatMap(c=>Object.values(c.mapping).map(k=>k.replace('?','')))))
       const facts=Array.from(new Set(rules.flatMap(c=>[...c.requires??[],...c.byIntent?.[goal()]??[],...(c.adjust??[]).map(x=>x[0])]))).filter(f=>explanations[f])
-      const preset=edit&&view.intent===goal()&&!view.prepare
+      const preset=edit&&(spark||view.intent===goal())&&!view.prepare
       $('#map').innerHTML='<h3>'+data.length+' rows · '+keys.length+' fields</h3>'+(roles.length?'<p>Match relevant fields. Leave unused roles blank.</p>':'')+
         '<div class="fields">'+roles.map(k=>{
-          const match=preset&&keys.includes(view.fields[k])?view.fields[k]:guess(keys,data,k)
+          const match=preset&&keys.includes(view.fields[k])?view.fields[k]:guess(keys,data,k,spark)
           return '<label>'+title(k)+'<select data-role="'+k+'">'+options(['Unused',...keys],keys.indexOf(match)+1)+'</select></label>'
         }).join('')+'</div><div class="checks">'+facts.map(f=>'<label><input type="checkbox" value="'+f+'" '+(preset&&view.facts.includes(f)?'checked':'')+'> '+esc(explanations[f])+'</label>').join('')+'</div>'
     }catch(e){error(e)}
@@ -102,7 +112,7 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
       const rows=read(), keys=Array.from(new Set(rows.flatMap(r=>Object.keys(r))))
       const fields=Object.fromEntries(Array.from(document.querySelectorAll('[data-role]')).filter(el=>+el.value).map(el=>[el.dataset.role,keys[+el.value-1]]))
       const facts=Array.from(document.querySelectorAll('.checks :checked'),el=>el.value)
-      const v={intent:goal(),fields,facts,label:title(goal()),title:'Custom '+title(goal()).toLowerCase()}
+      const v={intent:goal(),fields,facts,label:title(goal()),title:spark?title(goal())+' · '+(fields.value||'Values'):'Custom '+title(goal()).toLowerCase()}
       const res=recommend({intent:goal(),fields,rows,facts})
       if (!res.recommendation) {
         const best=[...res.exclusions].sort((a,b)=>a.reasons.length-b.reasons.length)[0]
@@ -112,7 +122,7 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
       for(const intent of list){
         if(intent===goal())continue
         const alt=recommend({intent,fields,rows,facts}).recommendation
-        if(alt&&(alt.family!=='alternatives'||intent==='lookup'))views.push({...v,intent,label:title(intent),title:'Custom '+title(intent).toLowerCase()})
+        if(alt&&(alt.family!=='alternatives'||intent==='lookup'))views.push({...v,intent,label:title(intent),title:spark?title(intent)+' · '+fields.value:'Custom '+title(intent).toLowerCase()})
       }
       apply({custom:true,id:'custom',name:'Custom data',rows,views})
     }catch(e){error(e)}

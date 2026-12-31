@@ -4,7 +4,7 @@ export type Intent = typeof intents[number];
 export type Role = typeof roles[number];
 export type Fact = typeof facts[number];
 export type Visual = typeof ids[number];
-export type Family = 'charts' | 'diagrams' | 'alternatives';
+export type Family = 'charts' | 'diagrams' | 'sparklines' | 'alternatives';
 export type Fields = Partial<Record<Role, string>>;
 export type Row = Readonly<Record<string, unknown>>;
 type Signal = Fact | typeof derived[number];
@@ -71,10 +71,10 @@ export interface Result {
 }
 export declare const catalog: () => readonly Rule[];
 export declare const vocabulary: () => {
-    intents: ("lookup" | "dependencies" | "change" | "summary" | "sequence" | "allowed-transitions" | "architecture" | "causes" | "chronology" | "compare" | "composition" | "connections" | "data-flow" | "decisions" | "distribution" | "flow" | "handoffs" | "hierarchy" | "journey" | "matrix" | "observed-transitions" | "prioritize" | "process" | "rank" | "relationship" | "reporting" | "schedule" | "schema" | "trend")[];
-    roles: ("time" | "end" | "start" | "order" | "x" | "y" | "value" | "label" | "size" | "category" | "series" | "from" | "to" | "step" | "owner")[];
+    intents: ("lookup" | "dependencies" | "change" | "summary" | "sequence" | "allowed-transitions" | "architecture" | "causes" | "chronology" | "compare" | "composition" | "connections" | "data-flow" | "decisions" | "distribution" | "flow" | "handoffs" | "hierarchy" | "journey" | "matrix" | "observed-transitions" | "prioritize" | "process" | "rank" | "relationship" | "reporting" | "schedule" | "schema" | "spark-deviation" | "spark-streak" | "spark-target" | "spark-trend" | "spark-volume" | "trend")[];
+    roles: ("time" | "end" | "start" | "order" | "x" | "y" | "value" | "label" | "target" | "size" | "category" | "series" | "from" | "to" | "step" | "owner")[];
     facts: ("absolute" | "handoffs" | "parts" | "additive" | "hierarchical" | "observations" | "deltas" | "measured-flow" | "observed-events" | "branching" | "messages" | "states" | "authoritative-rules" | "prerequisites" | "reporting-lines" | "components" | "payloads" | "entities" | "thresholds" | "single-effect" | "experience" | "records" | "single-fact")[];
-    visuals: ("timeline" | "network" | "area" | "table" | "line" | "sequence" | "sentence" | "architecture" | "data-flow" | "journey" | "process" | "bar" | "box-plot" | "bubble" | "column" | "donut" | "grouped-bar" | "heatmap" | "histogram" | "lollipop" | "percent-bar" | "sankey" | "scatter" | "slope" | "small-multiples" | "stacked-area" | "stacked-bar" | "treemap" | "waterfall" | "dependency" | "er" | "fishbone" | "flowchart" | "gantt" | "org-chart" | "quadrant" | "state-diagram" | "swimlane" | "tree")[];
+    visuals: ("timeline" | "network" | "area" | "table" | "line" | "sequence" | "sentence" | "architecture" | "data-flow" | "journey" | "process" | "spark-deviation" | "bar" | "box-plot" | "bubble" | "column" | "donut" | "grouped-bar" | "heatmap" | "histogram" | "lollipop" | "percent-bar" | "sankey" | "scatter" | "slope" | "small-multiples" | "stacked-area" | "stacked-bar" | "treemap" | "waterfall" | "dependency" | "er" | "fishbone" | "flowchart" | "gantt" | "org-chart" | "quadrant" | "state-diagram" | "swimlane" | "tree" | "spark-area" | "spark-column" | "spark-line" | "spark-target-line" | "spark-win-loss")[];
 };
 export declare function recommend(input: Request): Result;
 export {};

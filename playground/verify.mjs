@@ -24,6 +24,12 @@ for (const [family, datasets] of Object.entries(sets)) {
       }
       if(source.id==='revenue'&&intent==='trend')assert.equal(result.recommendation.id,'stacked-area')
       if(source.id==='orders'&&intent==='process')assert.equal(result.recommendation.id,'swimlane')
+      if(family==='sparklines'){
+        const expected={'spark-trend':'spark-line','spark-volume':'spark-column',
+          'spark-target':'spark-target-line','spark-deviation':'spark-deviation','spark-streak':'spark-win-loss'}
+        assert.equal(result.recommendation.id,expected[intent],context)
+        assert.equal(result.alternatives.length,2,context)
+      }
       assert.deepEqual(source.rows,before,context)
       runs++
     }

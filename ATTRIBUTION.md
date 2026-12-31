@@ -6,6 +6,10 @@
 
 The [D3 Graph Gallery](https://d3-graph-gallery.com/) by **Yan Holtz** informed the range of chart families considered. VizIntent does not bundle gallery code or examples.
 
+## Sparklines
+
+[Edward Tufte’s essay on sparklines](https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/) informed the use of small graphics alongside labels and values. [Microsoft’s Excel examples](https://support.microsoft.com/en-us/excel/get-started/use-sparklines-to-show-data-trends) illustrate line, column and win/loss forms. The selection rules, point values, sample data and SVG implementation are original to VizIntent.
+
 ## Diagram selection
 
 [Diagram Design](https://github.com/cathrynlavery/diagram-design) by **Cathryn Lavery** informed the distinction between reader intent and layout, including when to choose sequences, state diagrams, swimlanes and simpler text. See its [visual type guide](https://github.com/cathrynlavery/diagram-design/blob/main/skills/diagram-design/references/visual-type-guide.md) and [MIT license](https://github.com/cathrynlavery/diagram-design/blob/main/LICENSE).

@@ -7,6 +7,12 @@ import { editor } from './editor.mjs'
 
 const $=s=>document.querySelector(s)
 const shapes={
+ mini:'M2 15l5-6 4 5 5-9 3 6 3-2 M2 20h20',
+ 'spark-trend':'m2 16 5-6 5 4 4-6 2 2 4-6',
+ 'spark-volume':'M3 19h18M5 15v-4m5 4V4m5 11V9m5 6V7',
+ 'spark-target':'M2 12h3m4 0h3m4 0h5M2 18l7-10 6 8 7-13',
+ 'spark-deviation':'M2 12h20M5 12V4m5 8v5m5-5V7m5 5v8',
+ 'spark-streak':'M2 12h20M4 8V4m4 12v4m4-4v4m4-12V4m4 4V4',
  chart:'M4 3v17h17 M8 15v-4m5 4V5m5 10V8', nodes:'M9 3h6v5H9z M12 8v5 M5 16v-3h14v3 M2 16h6v5H2z M16 16h6v5h-6z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01',
  github:'M12 2a10 10 0 0 0-3 19.5v-3c-2.8.8-3.4-1-3.4-1s-.5-1.2-1.2-1.5M15 21.5v-3a3 3 0 0 0-.7-2.3c2.8-.3 5.1-1.4 5.1-5.4 0-1.1-.4-2.2-1.2-3 .4-1.1.3-2.3-.1-3.3-1 0-2.5.6-3.5 1.4a13 13 0 0 0-5.2 0c-1-.8-2.5-1.4-3.5-1.4-.4 1-.5 2.2-.1 3.3-.8.8-1.2 1.9-1.2 3 0 4 2.3 5.1 5.1 5.4A3 3 0 0 0 9 18.5M12 2a10 10 0 0 1 3 19.5',
@@ -38,14 +44,20 @@ modal.onclick=e=>{if(e.target===modal){
   const r=modal.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
 }}
-const state={charts:[0,0],diagrams:[0,0]}
+const state=Object.fromEntries(Object.keys(sets).map(key=>[key,[0,0]]))
+let perRow=false
 let family,source,view,req,result,choices,current,visual
 const options=(list,i)=>list.map((name,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>'+esc(name)+'</option>').join('')
 function preview(rows){
   const names=Object.keys(rows[0]).slice(0,3)
-  const cell=v=>typeof v==='number'?v.toLocaleString('en-US'):typeof v==='string'&&/^\d{4}-\d\d-01$/.test(v)?date(v).replace(' 1,',''):date(v??'—')
+  const cell=(v,key)=>{
+    if(typeof v==='number')return v.toLocaleString('en-US')
+    if(key==='Month'&&typeof v==='string'&&/^\d{4}-\d\d-01$/.test(v))return date(v).replace(' 1,','')
+    if(family==='sparklines'&&key===view.fields.time)return date(v??'—').replace(/, \d{4}$/,'')
+    return date(v??'—')
+  }
   return '<table><thead><tr>'+names.map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+
-    rows.slice(0,4).map(r=>'<tr>'+names.map(n=>'<td title="'+esc(cell(r[n]))+'">'+esc(cell(r[n]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+    rows.slice(0,4).map(r=>'<tr>'+names.map(n=>'<td title="'+esc(date(r[n]??'—'))+'">'+esc(cell(r[n],n))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1]){
   family=mode
@@ -71,13 +83,20 @@ function replot(){
   const target=$('#graphic')
   visual=null
   target.replaceChildren()
+  endReading()
+  target.removeAttribute('tabindex')
+  target.removeAttribute('aria-label')
   if(!current){
     target.innerHTML='<div class="empty">'+icon('help')+'<h3>'+esc(result.question)+'</h3><p>'+esc(result.exclusions[0]?.reasons.join(' ')??'Check the field mappings.')+'</p></div>'
     return
   }
   try{
-    visual=draw(current,req,target.clientWidth,source.unit)
+    visual=draw(current,req,target.clientWidth,source.unit,perRow)
     target.append(visual)
+    if(family==='sparklines'){
+      target.tabIndex=0
+      target.setAttribute('aria-label','Sparkline readings. Use left and right for periods and up and down for rows.')
+    }
   }catch(err){
     target.innerHTML='<div class="empty"><h3>Preview unavailable</h3><p>'+esc(err.message==='duplicate key'?'Aggregate duplicate observations to one row per point.':err.message)+'</p><p>Check the data or select another recommendation.</p></div>'
   }
@@ -85,7 +104,21 @@ function replot(){
 function thumbnail(id){
   const a='#277d68',b='#9389da',c='#f3a164'
   let html=''
-  if(['bar','lollipop','gantt'].includes(id)){
+  if(id.startsWith('spark-')){
+    if(['spark-line','spark-area','spark-target-line'].includes(id)){
+      const path='M3 28 12 18 20 25 28 13 35 22 43 9 51 16 58 13 66 5'
+      if(id==='spark-area')html+='<path d="'+path+'V36H3Z" fill="#aadacc"/>'
+      if(id==='spark-target-line')html+='<path d="M1 17h68" stroke="#7169bb" stroke-width="2" stroke-dasharray="4 3"/>'
+      html+='<path d="'+path+'" stroke="'+a+'" fill="none" stroke-width="2.6"/><circle cx="66" cy="5" r="3" fill="'+a+'"/>'
+    }else{
+      const base=id==='spark-column'?36:20
+      const bars=base===36?[12,22,16,29,18,22,32,26]:[6,-15,-7,8,13,-8,12,16]
+      html=bars.map((v,i)=>{
+        const h=id==='spark-win-loss'?12:Math.abs(v)
+        return '<rect x="'+(i*8+4)+'" y="'+(v<0?base+1:base-h-1)+'" width="6" height="'+h+'" fill="'+(v<0?'#b65542':a)+'" rx="1"/>'
+      }).join('')
+    }
+  }else if(['bar','lollipop','gantt'].includes(id)){
     html=[57,44,33,20].map((w,i)=>'<rect x="'+(id==='gantt'?i*13:2)+'" y="'+(3+i*9)+'" width="'+(id==='gantt'?23:w)+'" height="5" rx="2" fill="'+[a,b,c,a][i]+'"/>').join('')
   }else if(id==='swimlane'||id==='process'||id==='journey'){
     const ys=id==='swimlane'?[3,16,28]:[14,14,14]
@@ -114,14 +147,25 @@ function thumbnail(id){
 }
 function choose(i){
   current=choices[i]
+  $('#sparkControls').hidden=family!=='sparklines'||!current||current.id==='spark-win-loss'||!(result.profile.seriesCount>1)
   $('#full').hidden=!current
   $('#title').textContent=view.title
   $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')
   $('#choices').innerHTML=choices.map((c,j)=>'<button data-choice="'+j+'" aria-pressed="'+(i===j)+'">'+thumbnail(c.id)+'<span>'+esc(c.title)+'<small><b>'+c.score+'</b> / 100</small></span>'+(j===0?'<span class="top" title="Top recommendation" aria-label="Top recommendation">'+icon('spark')+'</span>':'')+'</button>').join('')||'<p>Review the exclusions for this question.</p>'
-  $('#explanation').innerHTML=icon('spark')+'<div><strong>'+(current?i===0?'Why this works':'Why consider it':'Evidence matters')+'</strong> '+esc(current?.reasons[0].reason??'A log tells you what happened. The policy tells you what was allowed.')+'</div>'
+  $('#explanation').innerHTML=icon('spark')+'<div><strong>'+(current?i===0?'Why this works':'Why consider it':'Evidence matters')+'</strong> '+esc(current?.reasons[0].reason??(view.intent==='allowed-transitions'?'A log tells you what happened. The policy tells you what was allowed.':'Check the required fields in scoring details.'))+'</div>'
   $('#status').textContent=current?current.title+' selected. Score '+current.score+' out of 100.':result.question
   replot()
 }
+function scaleMode(independent){
+  perRow=independent
+  $('#shared').setAttribute('aria-pressed',String(!perRow))
+  $('#independent').setAttribute('aria-pressed',String(perRow))
+  $('#scaleHint').textContent=perRow?'Compare shapes only. Each row has its own range.':'Compare values across rows.'
+  if(current)replot()
+}
+$('#shared').onclick=()=>scaleMode(false)
+$('#independent').onclick=()=>scaleMode(true)
+scaleMode(false)
 $('#sample').onchange=e=>setMode(family,+e.target.value,0)
 $('#views').onclick=e=>{
   const b=e.target.closest('button')
@@ -133,7 +177,7 @@ $('#choices').onclick=e=>{
   if(b){choose(+b.dataset.choice);$('#choices [aria-pressed=true]').focus({preventScroll:true})}
 }
 for(const f of Object.keys(sets))$('#'+f).onclick=()=>setMode(f)
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart or diagram sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -202,12 +246,30 @@ $('#full').onclick=()=>{
   if(!current)return
   dialog(view.title,'<div id="large"></div>')
   modal.classList.add('expanded')
-  try{$('#large').append(draw(current,req,$('#large').clientWidth,source.unit))}catch{$('#large').textContent='Check the source fields and try again.'}
+  try{$('#large').append(draw(current,req,$('#large').clientWidth,source.unit,perRow))}catch{$('#large').textContent='Check the source fields and try again.'}
 }
 modal.onclose=()=>modal.classList.remove('expanded')
 const tooltip=$('#tooltip')
+const graphic=$('#graphic')
+let reading
+function focusReading(node){
+  if(node===reading)return
+  if(reading){
+    for(const peer of graphic.querySelectorAll('.reading.active'))peer.classList.remove('active')
+    reading.classList.remove('selected')
+  }
+  reading=node
+  if(!reading)return
+  for(const peer of graphic.querySelectorAll('[data-period="'+reading.dataset.period+'"]'))peer.classList.add('active')
+  reading.classList.add('selected')
+}
+function endReading(){
+  focusReading(null)
+  tooltip.hidden=true
+}
 function hover(e){
   const node=e.target.closest('[data-tip]')
+  focusReading(node?.matches('.reading')?node:null)
   tooltip.hidden=!node
   if(!node)return
   tooltip.textContent=node.dataset.tip
@@ -216,7 +278,23 @@ function hover(e){
 }
 $('#graphic').onpointermove=hover
 $('#graphic').onpointerdown=hover
-$('#graphic').onpointerleave=()=>tooltip.hidden=true
+graphic.onpointerleave=endReading
+graphic.onblur=endReading
+graphic.onkeydown=e=>{
+  if(family!=='sparklines'||!visual)return
+  if(e.key==='Escape')return endReading()
+  const offset={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key]
+  if(!offset)return
+  e.preventDefault()
+  const row=reading?Number(reading.dataset.row)+offset[0]:0
+  const period=reading?Number(reading.dataset.period)+offset[1]:0
+  const node=graphic.querySelector('[data-row="'+row+'"][data-period="'+period+'"]')
+  if(!node)return
+  node.scrollIntoView({block:'nearest',inline:'nearest'})
+  const box=node.getBoundingClientRect()
+  hover({target:node,clientX:box.x+box.width/2,clientY:box.y+box.height/2})
+  $('#status').textContent=node.dataset.tip
+}
 document.addEventListener('scroll',()=>tooltip.hidden=true,true)
 function start(edit){
   editor({family,source,view,edit,dialog,esc,options,apply:custom=>{
@@ -231,7 +309,7 @@ $('#import').onclick=()=>start(false)
 $('#edit').onclick=()=>start(true)
 function route(){
   const [mode,sourceId,num]=location.hash.slice(1).split('/')
-  const f=mode==='diagrams'?'diagrams':'charts'
+  const f=Object.hasOwn(sets,mode)?mode:mode==='sparkline'?'sparklines':'charts'
   const ds=Math.max(0,sets[f].findIndex(s=>s.id===sourceId))
   setMode(f,ds,Number.isInteger(+num)&&sets[f][ds].views[+num]?+num:0)
 }

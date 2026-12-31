@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.1.0",
-  "description": "Recommend charts and diagrams with ranked reasons, field mappings and evidence checks.",
+  "version": "0.2.0",
+  "description": "Recommend charts, sparklines and diagrams with ranked reasons, field mappings and evidence checks.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -14,6 +14,7 @@
     "visualization",
     "charts",
     "diagrams",
+    "sparklines",
     "recommendations",
     "agent-skills",
     "data-visualization"

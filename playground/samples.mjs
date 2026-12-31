@@ -1,3 +1,4 @@
+import { sparkSamples } from './spark-samples.mjs'
 import { sum, rollups, groups } from 'd3'
 
 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -56,6 +57,7 @@ const tasks = ['Research','Prototyping','User testing','Development','Launch'].m
   Start:'2025-04-'+['01','04','11','14','26'][i], Finish:'2025-04-'+['06','12','16','27','30'][i]
 }))
 export const sets = {
+  sparklines: sparkSamples,
   charts: [
     {id:'revenue', name:'Store revenue', rows:sales, unit:'USD', views:[
       view('trend','Trend over time','Monthly revenue by channel',revenue,['parts']),

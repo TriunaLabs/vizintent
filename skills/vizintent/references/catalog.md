@@ -50,6 +50,17 @@ Roles alone do not guarantee eligibility. Check the evidence requirements in the
 | [Timeline](diagrams/timeline.md) | chronology, schedule | step, time |
 | [Hierarchy tree](diagrams/tree.md) | hierarchy, reporting | from, to |
 
+## Sparklines
+
+| Visual | Intent | Required roles |
+| --- | --- | --- |
+| [Area sparkline](sparklines/spark-area.md) | spark-volume, spark-trend | time, value |
+| [Column sparkline](sparklines/spark-column.md) | spark-volume, spark-trend | time, value |
+| [Deviation bars](sparklines/spark-deviation.md) | spark-target, spark-deviation, spark-streak | time, value, target |
+| [Line sparkline](sparklines/spark-line.md) | spark-trend, spark-volume | time, value |
+| [Target line](sparklines/spark-target-line.md) | spark-target, spark-deviation, spark-streak | time, value, target |
+| [Win/loss](sparklines/spark-win-loss.md) | spark-streak, spark-target, spark-deviation | time, value, target |
+
 ## Alternatives
 
 | Visual | Intent | Required roles |

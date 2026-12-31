@@ -1,6 +1,6 @@
 # VizIntent selection specification
 
-**Version 0.1.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.2.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## 1. Scope
 
@@ -28,13 +28,19 @@ Do not include data in this call that you would not expose to your application. 
 
 With explicit fields, validate each mapped column against supplied rows. Nulls, empty strings and absent keys count as missing. Every mapped field needs at least one usable value. Numeric roles require finite numbers. Use ISO dates, timestamps with an explicit offset, or one consistent numeric unit for temporal positions. Supply a unique row per plotted cell or aggregate it upstream. The selector does not join, count events, bin, normalize, sort or resample the data.
 
-Without explicit fields, inference is limited to at most two columns and the intents compare, rank, composition, trend, change and distribution. A single numeric column is a value. An unambiguous second string column becomes a category or ISO time. Multiple numeric columns, numeric identifiers and multi-column datasets deserve explicit roles. Inspect the returned fields before drawing.
+Without explicit fields, inference is limited to at most two columns and the intents compare, rank, composition, trend, change, distribution, spark-trend and spark-volume. A single numeric column is a value. An unambiguous second string column becomes a category or ISO time. Multiple numeric columns, numeric identifiers and multi-column datasets deserve explicit roles. Inspect the returned fields before drawing.
 
-Metadata profiles can specify positive integer counts `categoryCount`, `seriesCount`, `timeCount`, a nonnegative integer `maxLabelLength`, and booleans `hasNegative` and `hasMissing`. A profile cannot prove that paths are acyclic, task dates are ordered, flows are balanced or parts cover an entire population. With multiple reported series, requests for trend, comparison, composition, rank, matrix or change must identify the series field.
+Metadata profiles can specify positive integer counts `categoryCount`, `seriesCount`, `timeCount`, a nonnegative integer `maxLabelLength`, and booleans `hasNegative` and `hasMissing`. A profile cannot prove that paths are acyclic, task dates are ordered, flows are balanced or parts cover an entire population. With multiple reported series, requests for trend, comparison, composition, rank, matrix, change or sparklines must identify the series field.
+
+### Compact time series
+
+Choose the `sparklines` family with a [sparkline intent](skills/vizintent/references/contract.md). Map one numeric `value` per `time` and optional `series`. A series occupies one row. Require two measured periods per row. An explicit `target` is a numeric field in the value's units and can vary by series or time. Repeat a known constant as a separate column. See the [store example](examples/sparklines.json).
+
+Align rows on the union of timestamps and use the same vertical scale for comparisons across rows. Label independent scales. A missing reading breaks the line and ends a streak. To show an interval missing from all rows, supply explicit nulls. A latest value refers to the last aligned period, even when missing. Change is the last reading minus the first. The gap is actual minus target. A streak counts consecutive positive or negative gaps ending at the latest period. A tie ends the run. Above target can be undesirable for measures such as defects.
 
 ## 3. Rules as Markdown
 
-Each [chart](skills/vizintent/references/charts), [diagram](skills/vizintent/references/diagrams) or [text option](skills/vizintent/references/alternatives) has one Markdown file. Its opening paragraph describes the fit. The next sections give an example, caveat, alternative and a JSON rule. Example entries include [line](skills/vizintent/references/charts/line.md), [state diagram](skills/vizintent/references/diagrams/state-diagram.md) and [table](skills/vizintent/references/alternatives/table.md).
+Each [chart](skills/vizintent/references/charts), [diagram](skills/vizintent/references/diagrams), [sparkline](skills/vizintent/references/sparklines) or [text option](skills/vizintent/references/alternatives) has one Markdown file. Its opening paragraph describes the fit. The next sections give an example, caveat, alternative and a JSON rule. Example entries include [line](skills/vizintent/references/charts/line.md), [state diagram](skills/vizintent/references/diagrams/state-diagram.md) and [table](skills/vizintent/references/alternatives/table.md).
 
 | Rule member | Interpretation |
 | --- | --- |
@@ -66,6 +72,9 @@ Several channels may share the same role. Two different roles mapped to the same
 | longLabels | Longest category label exceeds 16 Unicode code points. |
 | multipleSeries, manySeries | A series field with unknown count or more than one series, or a known count above five, respectively. |
 | singleTime, twoTimes | One or two distinct time positions, respectively. |
+| denseTime | More than 48 distinct periods. This heuristic penalizes some tightly packed bars. |
+| duplicatePeriod, incompleteKey | Repeated period within a sparkline row, or a missing time or mapped series identifier. |
+| shortHistory, unpairedTarget | A sparkline series has fewer than two readings, or a measured reading lacks its mapped target. |
 | negative, zeroTotal | A negative value exists, or all measured values are zero. Negative values also revoke the parts assumption. |
 | emptyGroup, invalidSize | A group has no positive component for normalization, or a bubble size is nonpositive. |
 | notTree | A directed cycle or more than one parent for a child. |

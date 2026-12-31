@@ -6,15 +6,15 @@ const rules = []
 const headings = []
 const slugs = /^[a-z][a-z0-9-]*$/
 const vocab = {
-  roles: 'category series time value x y size order from to label step owner start end'.split(' '),
+  roles: 'category series time value target x y size order from to label step owner start end'.split(' '),
   facts: ('parts additive hierarchical observations deltas measured-flow observed-events branching messages states ' +
     'authoritative-rules prerequisites reporting-lines components payloads entities thresholds single-effect experience ' +
     'records single-fact handoffs absolute').split(' '),
   derived: ('multipleSeries longLabels manyCategories fewCategories manySeries negative zeroTotal emptyGroup ' +
-    'tooManySlices singleCategory singleTime twoTimes invalidSize grouped notTree reversedDates').split(' ')
+    'tooManySlices singleCategory singleTime twoTimes invalidSize grouped notTree reversedDates denseTime duplicatePeriod incompleteKey shortHistory unpairedTarget').split(' ')
 }
 
-for (const family of ['charts', 'diagrams', 'alternatives']) {
+for (const family of ['charts', 'diagrams', 'sparklines', 'alternatives']) {
   const dir = root + '/' + family
   headings.push('## ' + family[0].toUpperCase() + family.slice(1), '', '| Visual | Intent | Required roles |', '| --- | --- | --- |')
   for (const file of readdirSync(dir).filter(f => f.endsWith('.md')).sort()) {

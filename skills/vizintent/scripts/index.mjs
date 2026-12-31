@@ -3,7 +3,7 @@ import { facts, ids, intents, roles, rules } from './catalog.mjs';
 const registry = rules;
 export const catalog = () => structuredClone(registry);
 export const vocabulary = () => ({ intents: [...intents], roles: [...roles], facts: [...facts], visuals: [...ids] });
-const numeric = new Set(['value', 'x', 'y', 'size']);
+const numeric = new Set(['value', 'target', 'x', 'y', 'size']);
 const isRecord = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const absent = (v) => v == null || (typeof v === 'string' && !v.trim());
 function guard(ok, message) {
@@ -72,7 +72,7 @@ function infer(rows, intent) {
             return {};
         fields[role] = key;
     }
-    if (!intent || !['compare', 'rank', 'composition', 'trend', 'change', 'distribution'].includes(intent))
+    if (!intent || !['compare', 'rank', 'composition', 'trend', 'change', 'distribution', 'spark-trend', 'spark-volume'].includes(intent))
         return {};
     return fields.value ? fields : {};
 }
@@ -169,6 +169,37 @@ function inspect(rows, fields, signals) {
     }
     return profile;
 }
+// Repeated periods across series are expected. Repeats within one series are ambiguous.
+function inspectSparks(rows, fields, profile, signals) {
+    const { time, value, series, target } = fields;
+    if (!time || !value)
+        return;
+    const groups = new Map();
+    for (const row of rows) {
+        const group = series ? row[series] : null;
+        const t = timeKey(row[time]);
+        if (t === undefined || (series && absent(group))) {
+            signals.add('incompleteKey');
+            continue;
+        }
+        const history = groups.get(group) ?? { periods: new Set(), readings: 0 };
+        if (history.periods.has(t))
+            signals.add('duplicatePeriod');
+        history.periods.add(t);
+        if (!absent(row[value])) {
+            history.readings++;
+            if (target && absent(row[target]))
+                signals.add('unpairedTarget');
+        }
+        groups.set(group, history);
+    }
+    for (const history of groups.values()) {
+        if (history.readings < 2)
+            signals.add('shortHistory');
+        if (history.periods.size !== profile.timeCount)
+            profile.hasMissing = true;
+    }
+}
 function derive(p, fields, s) {
     const { categoryCount: n, seriesCount: k, timeCount: t } = p;
     if (fields.category)
@@ -193,6 +224,8 @@ function derive(p, fields, s) {
         s.add('singleTime');
     if (t === 2)
         s.add('twoTimes');
+    if (t && t > 48)
+        s.add('denseTime');
 }
 function evaluate(rule, intent, fields, signals) {
     const base = rule.intents[intent];
@@ -244,6 +277,8 @@ export function recommend(input) {
     if (rows || Object.keys(fields).length)
         signals.add('records');
     derive(profile, fields, signals);
+    if (rows && intent?.startsWith('spark-'))
+        inspectSparks(rows, fields, profile, signals);
     const warnings = [];
     if (rows && !input.fields && Object.keys(fields).length)
         warnings.push('Inferred field roles. Check their meaning before drawing.');
@@ -255,14 +290,14 @@ export function recommend(input) {
         warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.');
     if (intent === 'observed-transitions')
         warnings.push('These paths describe observations. Other paths may be allowed.');
-    const result = { version: '0.1.0', status: 'needs-input', intent: intent ?? null,
+    const result = { version: '0.2.0', status: 'needs-input', intent: intent ?? null,
         fields, profile, warnings, recommendation: null, alternatives: [], exclusions: [] };
     if (!intent) {
         result.question = 'What should the reader learn or decide?';
         return result;
     }
     if ((profile.seriesCount ?? 0) > 1 && !fields.series &&
-        ['trend', 'compare', 'composition', 'rank', 'matrix', 'change'].includes(intent)) {
+        (intent.startsWith('spark-') || ['trend', 'compare', 'composition', 'rank', 'matrix', 'change'].includes(intent))) {
         result.question = 'Which field identifies the ' + profile.seriesCount + ' series?';
         warnings.push('The profile describes multiple series but the mapping would collapse them.');
         return result;
@@ -294,7 +329,7 @@ export function recommend(input) {
     const best = candidates[0];
     if (best.id === 'table' && intent !== 'lookup')
         warnings.push('The table preserves available records. Check missing roles before drawing a chart.');
-    if (!rows && best.family === 'charts')
+    if (!rows && (best.family === 'charts' || best.family === 'sparklines'))
         warnings.push('Metadata only. Verify signs, coverage and units before rendering.');
     if (chosen && candidates[1] && chosen.score < candidates[1].score)
         warnings.push('Explicit preference overrides the score order.');

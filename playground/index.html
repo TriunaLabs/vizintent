@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VizIntent — Chart & diagram playground</title>
-  <meta name="description" content="Try the same data with a different question. Compare charts and diagrams, explore scores, and export a visual.">
+  <title>VizIntent — Chart, diagram &amp; sparkline playground</title>
+  <meta name="description" content="Try the same data with a different question. Compare charts, diagrams and sparklines, explore scores, and export a visual.">
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./app.css">
   <script type="module" src="./app.js"></script>
@@ -15,6 +15,7 @@
   <nav aria-label="Visual family">
     <button id="charts"><i data-icon="chart"></i>Charts</button>
     <button id="diagrams"><i data-icon="nodes"></i>Diagrams</button>
+    <button id="sparklines"><i data-icon="mini"></i>Sparklines</button>
   </nav>
   <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
     <a href="https://github.com/TriunaLabs/vizintent" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span><i data-icon="out"></i></a>
@@ -43,6 +44,13 @@
         <div class="actions">
           <button id="full" class="square" aria-label="Expand visual" title="Expand visual"><i data-icon="expand"></i></button>
           <button class="primary" id="export"><i data-icon="download"></i>Export<i data-icon="down"></i></button>
+        </div>
+      </div>
+      <div id="sparkControls" class="row" hidden>
+        <span id="scaleHint"></span>
+        <div role="group" aria-label="Vertical scale">
+          <button id="shared" aria-pressed="true">Shared scale</button>
+          <button id="independent" aria-pressed="false">Per row</button>
         </div>
       </div>
       <div id="graphic"></div>

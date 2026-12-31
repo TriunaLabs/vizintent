@@ -1,5 +1,6 @@
 import * as d from 'd3'
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey'
+import { drawSparklines } from './sparklines.mjs'
 import { drawDiagram } from './diagrams.mjs'
 
 export const palette = ['#207964','#8f87dd','#f6a15e','#447cb8','#c75464','#84b2aa','#b57d38','#6c6989']
@@ -11,7 +12,7 @@ const nf = new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
 const axis = '#52635f'
 const present = v => v!=null && String(v).trim()!==''
 
-export function draw(candidate, req, width, unit='') {
+export function draw(candidate, req, width, unit='', perRow=false) {
   const id = candidate.id
   const orig = req.rows
   const rows = orig.map(row=>Object.fromEntries(Object.entries(req.fields).map(([role,field])=>[role,row[field]])))
@@ -266,7 +267,8 @@ export function draw(candidate, req, width, unit='') {
       keys.forEach((k,i)=>tip(label(i*cw+10,j*32+21,trim(r[k]??'—',Math.floor((cw-16)/8)),{'font-weight':j?400:700}),String(r[k]??'—')))
     })
   }
-  if(candidate.family==='diagrams')drawDiagram(id,rows,{frame,W,H,el,line,label,tip,color,trim,legend})
+  if(candidate.family==='sparklines')drawSparklines(id,rows,req.fields,perRow,{svg,frame,W,el,line,label,tip,trim})
+  else if(candidate.family==='diagrams')drawDiagram(id,rows,{frame,W,H,el,line,label,tip,color,trim,legend})
   else if(['stacked-area','line','small-multiples','slope','area'].includes(id))timeChart()
   else if(['donut','treemap'].includes(id))shares()
   else if(id==='heatmap')matrix()

@@ -1,6 +1,6 @@
 ---
 name: vizintent
-description: Choose, compare or critique charts and diagrams from a reader's question, a dataset, a process or a system description. Explain field mappings, tradeoffs and missing evidence. Use when the visual form is undecided or a recommendation is requested. Skip for purely cosmetic edits.
+description: Choose, compare or critique charts, sparklines and diagrams from a reader's question, a dataset, a process or a system description. Explain field mappings, tradeoffs and missing evidence. Use when the visual form is undecided or a recommendation is requested. Skip for purely cosmetic edits.
 license: MIT
 ---
 
@@ -14,6 +14,8 @@ Identify the decision the reader needs to make. An event log might support a ran
 4. Report the strongest choice in the user's terms, the field or element mapping, one consequential caveat and the strongest useful alternative. For a rejected preference, identify the specific missing evidence. If the result says `needs-input`, use the exclusions to ask a focused question or give a clearly limited alternative. Scores express rule preferences, never confidence percentages.
 5. If the user asked for the visual itself, carry the plan into an available renderer or author the visual directly. Include a text equivalent, label units and avoid conveying meaning by color alone. Keep diagram edges and labels grounded in the source.
 
+For compact rows, choose a sparkline goal based on whether the reader needs direction, volume, crossings, distance from target or streaks. Confirm the target before comparing against it. Align dates, preserve gaps, mark ties separately and share scales when comparing magnitudes. Label any independent scales.
+
 Example request for which states a booking actually visited
 
 ```json
@@ -26,4 +28,4 @@ Example request for which states a booking actually visited
 
 The state diagram should be labelled as observed. For a traffic question, check for measured volumes before recommending a Sankey.
 
-See [credits and license notices](references/credits.md) for the work of Yan Holtz, Conor Healy and Cathryn Lavery.
+See [credits and license notices](references/credits.md) for the work of Yan Holtz, Conor Healy, Cathryn Lavery, Edward Tufte and Microsoft.

@@ -2,6 +2,8 @@
 
 Use one question per call. Choose the primary comparison, behavior or decision, then consult the [matching entries](catalog.md). Names below are exact machine tokens.
 
+For a dashboard cell or table row, use a sparkline goal. Map one numeric `value` per `time` and optional `series`, with at least two readings in each series. For comparisons to a benchmark, map `target` to a separate numeric column in the same units. Repeat a known constant on each row. A tie is distinct from a missing reading. Supply explicit nulls for periods missing across every series.
+
 ## Reader goals
 
 | Intent | Question | Typical roles |
@@ -9,6 +11,11 @@ Use one question per call. Choose the primary comparison, behavior or decision, 
 | compare | Which group is larger? | category, value, optional series |
 | rank | Which comes first? | category, value |
 | trend | What changed over time? | time, value, optional series |
+| spark-trend | Which way is each row moving? | time, value, optional series |
+| spark-volume | How big was each period’s total? | time, value, optional series |
+| spark-target | When did the value cross a benchmark? | time, value, target, optional series |
+| spark-deviation | How far above or below target? | time, value, target, optional series |
+| spark-streak | How long is the current run above or below target? | time, value, target, optional series |
 | change | What shifted between snapshots or contributed to a change? | time, series, value or category, order, value |
 | composition | What makes up the total? | category or time, value, optional series |
 | matrix | Where do two classifications intersect? | category, series, value |
