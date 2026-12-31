@@ -15,11 +15,11 @@ export function drawDiagram(id,rows,{frame,W,H,el,line,label,tip,color,trim,lege
   if(id==='swimlane'){
     const owners=Array.from(new Set(rows.map(r=>r.owner)))
     if(W<620){
-        const w=Math.max(W,owners.length*82+18),step=(w-18)/owners.length
+      const w=Math.max(W,owners.length*70+18),step=(w-18)/owners.length
       frame(w,rows.length*62+46)
       owners.forEach((s,i)=>{
         box(10+i*step,0,step-3,rows.length*62+46,i,{stroke:'none','fill-opacity':.72})
-        word(8+step*(i+.5),21,s,Math.floor(step/8),{fill:dark[i%5],'font-size':11})
+        word(8+step*(i+.5),21,s,Math.floor(step/7.6),{fill:dark[i%5],'font-size':11})
       })
       let prev
       rows.forEach((r,i)=>{
