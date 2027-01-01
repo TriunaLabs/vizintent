@@ -1,6 +1,16 @@
 # VizIntent selection specification
 
-**Version 0.4.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.5.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Portable visualization plan
+
+`specify<T>(request)` accepts the selection or mapping arguments below. Supply `data` or `rows` with flat JSON records, or use role bindings alone for a metadata plan. An optional intent profile or the result of `profile(rows)` can guide intent selection. Mapping eligibility uses declared roles and facts until records are available. The selector never fetches the optional `source` string. A request with no eligible choice or an ineligible explicit preference throws. Use `recommend()` for a detailed list of exclusions.
+
+The [machine-readable schema](schema.json) is generated from the same runtime definition as the TypeScript type `VisualizationSpec`. Schema version `vizintent/1` is independent of the engine version. Selection stores the chosen shape or intent, roles and facts. Encoding maps the selected visual's channels to columns. Layout declares a width of 300–4096, a unit label and shared or independent sparkline scales. Accessibility supplies a short name and a longer description, both overridable. Decision text and row count describe the original selection. Refresh them with `specify` when changing datasets.
+
+`serialize(plan, 'json' | 'yaml' | 'yml')` and `parseSpec(text)` use this schema. The parser accepts JSON or a single YAML 1.2 document, rejects aliases and unknown tags and limits input to one million characters. `validate(value, rows?)` returns a discriminated result with either a checked spec or error strings. Validate with records to check eligibility against actual values. The spec omits the records. Check column names, titles, descriptions and counts for sensitive metadata before sharing.
+
+`profile(rows)` counts distinct nonmissing values and absent, blank or null cells per column. It distinguishes finite numbers, booleans, ISO dates and zoned timestamps, strings, mixed and empty columns. Numeric text stays text. It computes numeric ranges and means, date ranges and maximum string lengths. The profiler scans all records and tracks distinct values in memory.
 
 ## Mapping requests
 

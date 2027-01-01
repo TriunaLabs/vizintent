@@ -57,9 +57,65 @@ To install directly from this repository, use `npm install github:TriunaLabs/viz
 
 [![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
 
+## Profile data and create a portable spec
+
+Version 0.5.0 introduces a typed request, [JSON Schema](schema.json) and JSON/YAML round trips. Use the same API for charts, sparklines, diagrams and the full mapping catalog. The spec contains field bindings, layout, accessible descriptions, the selection rationale and its caveats. Raw records stay separate.
+
+```ts
+import { profile, specify, serialize, parseSpec, validate } from 'vizintent'
+
+interface Reading { day: string; orders: number; goal: number }
+const data: Reading[] = [
+  { day: '2026-04-01', orders: 44, goal: 52 },
+  { day: '2026-04-02', orders: 51, goal: 52 },
+  { day: '2026-04-03', orders: 56, goal: 52 }
+]
+const request = {
+  family: 'sparklines',
+  fields: { time: 'day', value: 'orders', target: 'goal' },
+  title: 'Daily orders against target'
+} as const
+
+const plan = specify<Reading>({ ...request, data })
+const yaml = serialize(plan, 'yaml')
+const restored = parseSpec(yaml)
+console.log(restored.visualization.id) // spark-target-line
+console.log(validate(restored, data).valid) // true
+console.log(serialize(plan, 'json'))
+```
+
+Use TypeScript 5.4+ for column autocomplete and numeric role checks. With a typed row, a misspelling like `ordres` or assigning `day` to `target` fails at compile time. Plain JavaScript can omit the interface, type arguments and `as const`.
+
+### Accessible descriptions before the data arrives
+
+```ts
+const metadata = specify<Reading>({
+  ...request,
+  profile: { timeCount: 3 },
+  accessibility: {
+    shortDescription: 'Daily orders and goal',
+    longDescription: 'Orders by day. The dashed line shows the daily goal.'
+  }
+})
+console.log(metadata.data.mode) // metadata
+console.log(metadata.accessibility)
+console.log(profile(data)) // column types, missing and distinct counts, ranges and means
+```
+
+Omit the overrides to generate descriptions from the roles. With metadata alone, VizIntent describes the intended comparison. A reviewer should check the actual takeaway, labels, units and text equivalent when data arrives. See [W3C guidance for complex images](https://www.w3.org/WAI/tutorials/images/complex/). Generated text alone cannot guarantee WCAG conformance.
+
+```sh
+npx vizintent --profile records.json
+npx vizintent --spec node_modules/vizintent/examples/monitor.json
+npx vizintent --yaml node_modules/vizintent/examples/monitor.json > plan.yml
+npx vizintent --validate plan.yml
+```
+
+Use an array of flat records for `--profile` and a selection request for `--spec` or `--yaml`. Validate AI-generated plans with `validate(plan, rows)` before use. The [specification](SPEC.md) documents the format and constraints.
+
 ## Use the 291 mappings
 
-The mapping API is available in **vizintent 0.4.0**. Use `npm install vizintent@0.4.0` to pin this release. The existing `family` and `intent` calls continue to work.
+The mapping API is available in **vizintent 0.4.0**. The existing `family` and `intent` calls continue to work.
 
 ```js
 import { mappingCatalog, mappingExample, recommend } from 'vizintent'
@@ -148,7 +204,7 @@ npx vizintent node_modules/vizintent/examples/messages.json
 
 VizIntent is a small TypeScript library, CLI and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
-The original intent catalog contains **24 charts, 17 diagrams, 9 sparklines, 2 text alternatives and 36 intents**. The mapping catalog adds **291 selection rules for 97 data shapes and examples**. The npm package has no runtime dependencies.
+The original intent catalog contains **24 charts, 17 diagrams, 9 sparklines, 2 text alternatives and 36 intents**. The mapping catalog adds **291 selection rules for 97 data shapes and examples**. The selector-only entry point `vizintent/core` has no runtime imports outside the package. The spec API uses [Zod](https://zod.dev/) and [YAML](https://eemeli.org/yaml/).
 
 [Try an example](examples) · [Selection specification](SPEC.md) · [Visual catalog](skills/vizintent/references/catalog.md) · [Agent skill](skills/vizintent/SKILL.md) · [Credits](ATTRIBUTION.md)
 

@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.4.0",
-  "description": "Recommend charts, sparklines and diagrams with ranked reasons, field mappings and evidence checks.",
+  "version": "0.5.0",
+  "description": "Profile records, recommend visualizations and export typed, accessible JSON or YAML visualization specifications.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -21,13 +21,18 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./skills/vizintent/scripts/index.mjs",
-  "types": "./types/index.d.mts",
+  "main": "./skills/vizintent/scripts/api.mjs",
+  "types": "./types/api.d.mts",
   "exports": {
     ".": {
+      "types": "./types/api.d.mts",
+      "default": "./skills/vizintent/scripts/api.mjs"
+    },
+    "./core": {
       "types": "./types/index.d.mts",
       "default": "./skills/vizintent/scripts/index.mjs"
-    }
+    },
+    "./schema.json": "./schema.json"
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs"
@@ -41,18 +46,23 @@
     "docs/MAPPINGS.md",
     "docs/playground.png",
     "docs/schedule-network.png",
-    "docs/sparklines.png"
+    "docs/sparklines.png",
+    "schema.json"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "node tools/catalog.mjs && tsc -p tsconfig.json",
+    "build": "node tools/catalog.mjs && tsc -p tsconfig.json && node tools/schema.mjs",
     "test": "node --test",
-    "check": "npm run build && npm test",
+    "check": "npm run build && tsc --noEmit -p tsconfig.tests.json && npm test",
     "prepack": "npm run check"
   },
   "devDependencies": {
     "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

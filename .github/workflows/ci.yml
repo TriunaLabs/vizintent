@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: git diff --exit-code -- skills types
+      - run: git diff --exit-code -- skills types schema.json
       - run: npm pack --ignore-scripts
       - name: Verify installed package
         run: |

@@ -4,9 +4,17 @@ import { catalog, recommend, vocabulary, mappingCatalog, mappingExample } from '
 
 const [arg, ...extra] = process.argv.slice(2)
 try {
-  if (extra.length) throw new Error('Expected a single file, - or an option. Try --help.')
-  if (arg === '--help' || arg === '-h' || (!arg && process.stdin.isTTY)) {
-    console.log('vizintent [request.json | - | --catalog | --vocabulary | --mappings | --example=charts/samples]\nRead a JSON request from a file or stdin. Output is JSON.')
+  if (['--profile','--spec','--yaml','--validate'].includes(arg)) {
+    if (extra.length > 1) throw Error('Expected one input file or stdin.')
+    const {profile,specify,serialize,parseSpec} = await import('./api.mjs')
+    const read = path => readFileSync(!path || path === '-' ? 0 : path, 'utf8').replace(/^\uFEFF/, '')
+    const input = read(extra[0])
+    if (arg === '--validate') console.log(serialize(parseSpec(input)))
+    else if (arg === '--profile') console.log(JSON.stringify(profile(JSON.parse(input)),null,2))
+    else console.log(serialize(specify(JSON.parse(input)),arg === '--yaml' ? 'yaml' : 'json'))
+  } else if (extra.length) throw new Error('Expected a single file, - or an option. Try --help.')
+  else if (arg === '--help' || arg === '-h' || (!arg && process.stdin.isTTY)) {
+    console.log('vizintent [request.json | - | --catalog | --vocabulary | --mappings | --example=charts/samples]\nRead a JSON request from a file or stdin. Output is JSON.\nInstalled package: vizintent [--profile | --spec | --yaml | --validate] [file | -]')
   } else {
     const result = arg === '--mappings' ? mappingCatalog() : arg?.startsWith('--example=') ? mappingExample(arg.slice(10))
       : arg === '--catalog' ? catalog() : arg === '--vocabulary' ? vocabulary()
