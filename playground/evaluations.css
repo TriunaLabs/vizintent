@@ -1,0 +1,67 @@
+#evalPanel{grid-template-columns:minmax(258px,.77fr) minmax(0,1.8fr);gap:20px 24px;margin-top:26px}
+.benchButtons,.benchFooter,.benchOnly{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.benchLink{color:var(--green);padding:6px}
+#evalPanel .row{flex-wrap:wrap}
+#evalPanel .canvas{min-width:0;padding:20px 22px;overflow-wrap:anywhere}
+#evalPanel p{color:var(--muted);font-size:.91rem;line-height:1.55}
+#benchScores{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#benchScores button{display:grid;text-align:left;grid-template-columns:1fr auto;gap:9px;padding:14px 18px;color:var(--muted);border-radius:13px;font-size:.93rem}
+#benchScores button[aria-pressed=true]{background:#164b40;color:#fff;border-color:#164b40}
+#benchScores b{font-size:1.3rem;color:var(--ink);letter-spacing:-.04em}
+#benchScores small{font-size:.9rem;font-weight:500;color:var(--muted)}
+#benchScores [aria-pressed=true] :is(b,small){color:#fff}
+.benchBar{display:block;grid-column:1/-1;height:5px;border-radius:6px;background:#dae2df;overflow:hidden}
+.benchBar i{display:block;height:100%;background:#25816d}
+[aria-pressed=true] .benchBar{background:#35665c}
+[aria-pressed=true] .benchBar i{background:#95e4bd}
+#benchSplit{width:auto;font-size:.82rem;min-height:34px}
+#benchFind{width:100%;border:1px solid #becdc6;border-radius:9px;min-height:39px;margin:14px 0 9px;padding:0 10px;font-size:.9rem}
+.benchOnly{font-size:.84rem;color:var(--muted);gap:7px;cursor:pointer}
+#benchOnly{accent-color:var(--green);width:16px;height:16px;margin:2px 0}
+#benchList{position:relative;overflow:auto;height:391px;margin:13px -4px 8px;scrollbar-width:thin}
+#benchList button{width:100%;justify-content:space-between;border-color:transparent;background:transparent;text-align:left;padding:9px 11px;border-radius:9px}
+#benchList button[aria-pressed=true]{background:#e9f5ee;color:var(--dark)}
+#benchList button:hover{border-color:#b4d1c4}
+#benchList button:focus-visible{outline-offset:-3px}
+#benchList b{display:block;text-transform:capitalize;font-weight:675}
+#benchList small{display:block;font-weight:480;font-size:.78rem;color:var(--muted)}
+.benchMark{background:#e3f4e9;color:#14604e;width:23px;height:23px;line-height:23px;flex:none;border-radius:50%;font-weight:800;text-align:center}
+.benchFooter{border-top:1px solid var(--line);padding-top:11px}
+#benchMode,#benchStatus{font-size:.8rem;color:var(--muted);font-weight:600}
+#benchStatus{padding:5px 11px;border-radius:99px;background:var(--tint);color:#145644}
+#benchTitle{font-size:1.32rem;letter-spacing:-.032em;line-height:1.32;margin:13px 0 14px;max-width:53ch}
+#benchTabs{justify-content:start;gap:4px;border-bottom:1px solid var(--line);margin-bottom:15px}
+#benchTabs button{background:transparent;color:var(--muted);border:none;font-size:.86rem;padding:0 11px;border-radius:0}
+#benchTabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--green);color:var(--green);font-weight:700}
+#benchChecks img{display:block;width:100%;object-fit:contain;max-height:220px;margin:14px 0}
+.benchGrid{margin:15px 0;overflow:auto}
+.benchGrid table{width:100%;text-align:left;font-size:.865rem;border-collapse:collapse;table-layout:fixed}
+.benchGrid th,.benchGrid td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:normal}
+.benchGrid th{font-weight:590}
+.benchGrid thead th{background:#f0f5f2;color:#445c56;font-size:.79rem;font-weight:680}
+.benchGrid .match{color:#116451}
+#evalPanel .miss,#benchError,#benchProblem[role=alert]{color:#a02e15;background:#fff2ee}
+#benchAnswer{min-height:240px}
+#evalPanel pre{background:#f4f8f5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:372px;overflow:auto;padding:14px;border-radius:10px;font:.82rem/1.55 Consolas,monospace}
+#benchReference summary{cursor:pointer}
+#benchEditor label{font-size:.88rem;font-weight:650}
+#benchEditor .row{margin-top:13px}
+@media(max-width:920px){
+  #evalPanel{gap:15px}
+  #evalPanel .canvas{padding:16px}
+  #benchScores button{padding:12px;font-size:.84rem}
+}
+@media(max-width:780px){
+  #evalPanel{grid-template-columns:minmax(0,1fr)}
+  #benchList{height:116px}
+  #benchScores{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #benchScores button{padding:7px 11px;gap:3px}
+  #benchScores b{font-size:1.04rem}
+  #benchFind{margin:7px 0;min-height:34px}
+  #benchTabs button{padding:0 5px;font-size:.79rem}
+  #benchTitle{font-size:1.11rem}
+  .benchButtons button{font-size:.82rem;padding:0 8px}
+  .benchButtons{gap:6px}
+  .benchGrid th,.benchGrid td{padding:6px;font-size:.8rem}
+}
+@media(max-width:400px){.benchButtons svg.icon{display:none}#benchScores button{display:flex;flex-wrap:wrap;justify-content:space-between}.benchBar{width:100%}}

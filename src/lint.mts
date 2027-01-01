@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { parse, type DefaultTreeAdapterMap } from 'parse5'
+import { parse } from '#documents'
+import type { DefaultTreeAdapterMap } from 'parse5'
 import { timeKey, type Row } from './index.mjs'
 import { profile, type DataProfile } from './profile.mjs'
 import { validate, type VisualizationSpec, type ValidationResult } from './spec.mjs'

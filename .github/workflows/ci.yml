@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: git diff --exit-code -- skills types schema.json explorer.schema.json
+      - run: git diff --exit-code -- skills types schema.json explorer.schema.json runtime
       - run: npm pack --ignore-scripts
       - name: Verify installed package
         run: |
@@ -36,5 +36,8 @@ jobs:
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'; const app=createVizIntent(); app.registerVisualization(goalBars); const plan=app.specify({...goalRequest,prefer:goalBars.id}); if (!app.lint(plan,goalRequest.data).ok) process.exit(1)"
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {eventExplorer,eventRequest} from 'vizintent/examples/events'; const app=createVizIntent(); app.registerExplorer(eventExplorer); const view=app.explore(app.specify(eventRequest),eventRequest.data); view.filter('type',['Incident']); view.drill(view.snapshot().groups[0].value); if (!view.render().includes('data-key=')) process.exit(1)"
           ./node_modules/.bin/vizintent-mcp --version
-          cp "$GITHUB_WORKSPACE/test/mcp.test.mjs" ./installed-mcp.test.mjs
-          VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test installed-mcp.test.mjs
+          VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test "$GITHUB_WORKSPACE/test/mcp.test.mjs"
+          ./node_modules/.bin/vizintent-eval
+          node -e "const deps=Object.keys(require('./package-lock.json').packages).filter(Boolean).sort();require('node:assert/strict').deepEqual(deps,['node_modules/vizintent','node_modules/zod'])"
+          cp "$GITHUB_WORKSPACE/type-tests/api.mts" ./consumer.mts
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext consumer.mts

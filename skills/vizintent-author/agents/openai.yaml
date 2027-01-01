@@ -1,0 +1,4 @@
+interface:
+  display_name: "VizIntent Author"
+  short_description: "Create accessible plans, charts and diagrams"
+  default_prompt: "Use $vizintent-author to create a visualization from my data and verify the output."

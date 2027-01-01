@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.9.0",
-  "description": "Deterministic visualization recommendations, specs, linting, accessibility checks and rendering for apps and AI agents. Includes a local MCP server.",
+  "version": "0.10.0",
+  "description": "Choose, author, review and evaluate visualizations with agent tools, three skills, TypeScript and a local MCP server.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -53,11 +53,17 @@
     "./mcp": {
       "types": "./types/mcp.d.mts",
       "default": "./skills/vizintent/scripts/mcp.mjs"
-    }
+    },
+    "./evals": {
+      "types": "./types/evals.d.mts",
+      "default": "./skills/vizintent/scripts/evals.mjs"
+    },
+    "./evaluations.json": "./evaluations/cases.json"
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs",
-    "vizintent-mcp": "skills/vizintent/scripts/mcp-cli.mjs"
+    "vizintent-mcp": "skills/vizintent/scripts/mcp-cli.mjs",
+    "vizintent-eval": "skills/vizintent/scripts/eval-cli.mjs"
   },
   "files": [
     "skills/vizintent",
@@ -66,46 +72,61 @@
     "ATTRIBUTION.md",
     "examples",
     "docs/MAPPINGS.md",
-    "docs/playground.png",
-    "docs/schedule-network.png",
-    "docs/sparklines.png",
     "schema.json",
-    "renderer",
-    "docs/spec-editor.png",
     "docs/QUALITY.md",
-    "docs/review.png",
     "explorer.schema.json",
     "docs/EXPLORERS.md",
-    "docs/explorer.png",
     "docs/AGENTS.md",
-    "docs/agent.png"
+    "renderer/index.d.mts",
+    "runtime",
+    "skills/vizintent-author",
+    "skills/vizintent-review",
+    "docs/EVALUATIONS.md",
+    "evaluations"
   ],
   "engines": {
     "node": ">=20.19.0"
   },
   "scripts": {
-    "build": "node tools/catalog.mjs && tsc -p tsconfig.json && node tools/schema.mjs",
+    "build": "node tools/catalog.mjs && node tools/bundle.mjs && tsc -p tsconfig.json && node tools/schema.mjs",
     "test": "node --test",
     "check": "npm run build && tsc --noEmit -p tsconfig.tests.json && npm test",
     "prepack": "npm run check",
-    "mcp": "node skills/vizintent/scripts/mcp-cli.mjs"
+    "mcp": "node skills/vizintent/scripts/mcp-cli.mjs",
+    "evaluate": "node skills/vizintent/scripts/eval-cli.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "typescript": "~5.9.3"
-  },
-  "dependencies": {
     "@dagrejs/dagre": "^3.1.5",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "^22.20.8",
     "d3": "^7.9.0",
     "d3-sankey": "^0.12.3",
+    "esbuild": "0.28.2",
     "parse5": "^7.3.0",
     "topojson-client": "^3.1.0",
+    "typescript": "~5.9.3",
     "us-atlas": "^3.0.1",
-    "yaml": "^2.9.1",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
     "zod": "^4.6.7"
   },
   "imports": {
-    "#drawing": "./renderer/index.mjs"
+    "#drawing": {
+      "types": "./renderer/index.d.mts",
+      "default": "./runtime/drawing.mjs"
+    },
+    "#mcp-runtime": {
+      "types": "./tools/mcp-runtime.d.mts",
+      "default": "./runtime/mcp.mjs"
+    },
+    "#documents": {
+      "types": "./tools/documents.d.mts",
+      "default": "./runtime/documents.mjs"
+    },
+    "#cases": {
+      "types": "./tools/cases.d.mts",
+      "default": "./evaluations/cases.json"
+    }
   }
 }

@@ -177,7 +177,7 @@
 <main id="agentPanel" hidden>
   <div class="agHeading row">
     <div><h1>Agent tools</h1><p>Try the tools an AI agent can call. Runs locally in your browser without a model.</p></div>
-    <button id="agConnect"><i data-icon="code"></i>Connect MCP</button>
+    <div class="benchButtons"><a href="#evals" class="benchLink">Evaluations <i data-icon="arrow"></i></a><button id="agConnect"><i data-icon="code"></i>Connect MCP</button></div>
   </div>
   <section class="canvas agInput">
     <div class="row"><h2>Request</h2><button id="agReset" class="link">Reset sample</button></div>
@@ -209,6 +209,45 @@
     <div class="row" id="agActions">
       <button class="link" id="agDownload"><i data-icon="download"></i>Download result</button>
       <button id="agNext"></button>
+    </div>
+  </section>
+</main>
+<main id="evalPanel" hidden>
+  <div class="agHeading row">
+    <div><h1>Agent evaluations</h1><p>Compare answers with 40 curated cases. Reference runs use local tools without a language model.</p></div>
+    <div class="benchButtons">
+      <button id="benchSkills">Skills</button>
+      <button id="benchLoad"><i data-icon="upload"></i>Score answers</button>
+      <button id="benchRun" class="primary">Run reference <i data-icon="arrow"></i></button>
+    </div>
+  </div>
+  <div id="benchScores" role="group" aria-label="Filter by task"></div>
+  <section class="canvas benchCases">
+    <div class="row"><h2>Cases</h2><select id="benchSplit" aria-label="Evaluation split"><option value="">All cases</option><option value="development">Development</option><option value="holdout">Holdout</option></select></div>
+    <input type="search" id="benchFind" placeholder="Search cases" aria-label="Search cases">
+    <label class="benchOnly"><input type="checkbox" id="benchOnly"> Show failures only</label>
+    <div id="benchList"></div>
+    <div class="row benchFooter"><button class="link" id="benchPrompts">Get prompts</button><button class="link" id="benchReport">Get report</button></div>
+  </section>
+  <section class="canvas benchMain">
+    <div class="row"><span id="benchMode"></span><span id="benchStatus" role="status"></span></div>
+    <div id="benchBody">
+      <h2 id="benchTitle"></h2>
+      <div class="row" id="benchTabs" role="group" aria-label="Inspect case">
+        <button data-show="checks">Checks</button>
+        <button data-show="input">Input</button>
+        <button data-show="answer">Try an answer</button>
+        <button data-show="reference">Reference</button>
+      </div>
+      <div id="benchChecks"></div>
+      <pre id="benchInput" tabindex="0" hidden></pre>
+      <div id="benchEditor" hidden>
+        <label for="benchAnswer">Structured answer · JSON</label>
+        <textarea id="benchAnswer" spellcheck="false"></textarea>
+        <p id="benchError" role="alert"></p>
+        <div class="row"><button id="benchRestore" class="link">Restore reference</button><button id="benchGrade" class="primary">Score answer</button></div>
+      </div>
+      <div id="benchReference" hidden></div>
     </div>
   </section>
 </main>

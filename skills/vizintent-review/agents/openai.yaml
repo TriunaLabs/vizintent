@@ -1,0 +1,4 @@
+interface:
+  display_name: "VizIntent Review"
+  short_description: "Audit visualization accuracy and accessibility"
+  default_prompt: "Use $vizintent-review to audit this visualization and prioritize the fixes."

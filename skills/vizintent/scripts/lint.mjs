@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { parse } from 'parse5';
+import { parse } from '#documents';
 import { timeKey } from './index.mjs';
 import { profile } from './profile.mjs';
 import { validate } from './spec.mjs';

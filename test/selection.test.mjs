@@ -219,10 +219,13 @@ test('all local Markdown links resolve and vocabulary is documented', async () =
   function verify(file) {
     const body = readFileSync(file,'utf8')
     for (const [,url] of body.matchAll(/\]\(([^)]+)\)/g)) {
-      if (!url.startsWith('https://')) assert(existsSync(join(dirname(file),url)),file + ' → ' + url)
+      if (url.startsWith('#')) {
+        const anchors = [...body.matchAll(/^#{1,6} (.+)$/gm)].map(([,title])=>'#'+title.toLowerCase().replace(/[^\w -]/g,'').replaceAll(' ','-'))
+        assert(anchors.includes(url),file + ' → ' + url)
+      } else if (!url.startsWith('https://')) assert(existsSync(join(dirname(file),url)),file + ' → ' + url)
     }
   }
-  for (const file of ['README.md','ATTRIBUTION.md','SPEC.md','skills/vizintent/SKILL.md','skills/vizintent/references/catalog.md','skills/vizintent/references/contract.md','skills/vizintent/references/credits.md']) verify(file)
+  for (const file of ['README.md','docs/AGENTS.md','docs/EVALUATIONS.md','skills/vizintent-author/SKILL.md','skills/vizintent-review/SKILL.md','ATTRIBUTION.md','SPEC.md','skills/vizintent/SKILL.md','skills/vizintent/references/catalog.md','skills/vizintent/references/contract.md','skills/vizintent/references/credits.md']) verify(file)
   const guide = readFileSync('skills/vizintent/references/contract.md','utf8')
   for (const term of [...vocabulary().intents,...vocabulary().facts]) assert(guide.includes('| ' + term + ' |'), term)
 })

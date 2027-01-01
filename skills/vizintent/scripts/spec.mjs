@@ -1,6 +1,6 @@
 import { explorerDefinition } from './explorer.mjs';
 import { z } from 'zod';
-import { parseDocument, stringify } from 'yaml';
+import { parseDocument, stringify } from '#documents';
 import { catalog, mappingCatalog, recommend, vocabulary, mappingFacts } from './index.mjs';
 import { profile } from './profile.mjs';
 const text = z.string().min(1).regex(/\S/);

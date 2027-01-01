@@ -1,6 +1,6 @@
 import { explorerDefinition } from './explorer.mjs'
 import { z } from 'zod'
-import { parseDocument, stringify } from 'yaml'
+import { parseDocument, stringify } from '#documents'
 import {
   catalog, mappingCatalog, recommend, vocabulary, mappingFacts,
   type Request, type MappingRequest, type Role, type Row, type Profile, type Fields

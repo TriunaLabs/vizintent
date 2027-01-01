@@ -1,0 +1,1829 @@
+{
+  "schema": "vizintent-eval/1",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "order-trend",
+      "task": "select",
+      "prompt": "How did monthly order volume change over time?",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65
+          }
+        ]
+      },
+      "reference": {
+        "intent": "trend",
+        "fields": {
+          "time": "month",
+          "value": "orders"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "line"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders"
+        }
+      },
+      "why": "The timestamps put the observations in order. Joining them shows the direction of change.",
+      "split": "development"
+    },
+    {
+      "id": "branch-comparison",
+      "task": "select",
+      "prompt": "Compare sales between the three branches.",
+      "input": {
+        "data": [
+          {
+            "branch": "North",
+            "sales": 35
+          },
+          {
+            "branch": "East",
+            "sales": 52
+          },
+          {
+            "branch": "South",
+            "sales": 44
+          }
+        ]
+      },
+      "reference": {
+        "intent": "compare",
+        "fields": {
+          "category": "branch",
+          "value": "sales"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "column",
+          "bar"
+        ],
+        "fields": {
+          "category": "branch",
+          "value": "sales"
+        }
+      },
+      "why": "A common baseline makes the branch totals comparable in either orientation.",
+      "split": "development"
+    },
+    {
+      "id": "rank-departments",
+      "task": "select",
+      "prompt": "Rank teams by completed reviews. Keep long team names readable.",
+      "input": {
+        "data": [
+          {
+            "department": "Customer onboarding",
+            "done": 46
+          },
+          {
+            "department": "Enterprise relations",
+            "done": 83
+          },
+          {
+            "department": "Platform operations",
+            "done": 54
+          }
+        ]
+      },
+      "reference": {
+        "intent": "rank",
+        "fields": {
+          "category": "department",
+          "value": "done"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "bar",
+          "lollipop"
+        ],
+        "fields": {
+          "category": "department",
+          "value": "done"
+        }
+      },
+      "why": "Horizontal labels leave room for department names.",
+      "split": "development"
+    },
+    {
+      "id": "paired-measures",
+      "task": "select",
+      "prompt": "Do longer trips tend to cost more?",
+      "input": {
+        "data": [
+          {
+            "km": 3,
+            "fare": 8
+          },
+          {
+            "km": 6,
+            "fare": 14
+          },
+          {
+            "km": 4,
+            "fare": 11
+          },
+          {
+            "km": 9,
+            "fare": 20
+          },
+          {
+            "km": 10,
+            "fare": 18
+          }
+        ]
+      },
+      "reference": {
+        "intent": "relationship",
+        "fields": {
+          "x": "km",
+          "y": "fare"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "scatter"
+        ],
+        "fields": {
+          "x": "km",
+          "y": "fare"
+        }
+      },
+      "why": "Each trip provides one pair of numeric observations.",
+      "split": "holdout"
+    },
+    {
+      "id": "wait-distribution",
+      "task": "select",
+      "prompt": "Show the distribution of individual queue times in minutes.",
+      "input": {
+        "data": [
+          {
+            "wait": 2
+          },
+          {
+            "wait": 3
+          },
+          {
+            "wait": 5
+          },
+          {
+            "wait": 1
+          },
+          {
+            "wait": 2
+          },
+          {
+            "wait": 3
+          },
+          {
+            "wait": 6
+          },
+          {
+            "wait": 7
+          },
+          {
+            "wait": 8
+          },
+          {
+            "wait": 22
+          },
+          {
+            "wait": 25
+          },
+          {
+            "wait": 4
+          },
+          {
+            "wait": 8
+          }
+        ]
+      },
+      "reference": {
+        "intent": "distribution",
+        "fields": {
+          "value": "wait"
+        },
+        "facts": [
+          "observations"
+        ]
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "histogram"
+        ],
+        "fields": {
+          "value": "wait"
+        }
+      },
+      "why": "These are individual readings that can be binned.",
+      "split": "development"
+    },
+    {
+      "id": "team-handoffs",
+      "task": "select",
+      "prompt": "Who takes responsibility at each step of this support process?",
+      "input": {
+        "data": [
+          {
+            "stage": "Receive",
+            "position": 1,
+            "team": "Desk"
+          },
+          {
+            "stage": "Check",
+            "position": 2,
+            "team": "Ops"
+          },
+          {
+            "stage": "Reply",
+            "position": 3,
+            "team": "Desk"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "handoffs",
+        "fields": {
+          "step": "stage",
+          "order": "position",
+          "owner": "team"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "swimlane"
+        ],
+        "fields": {
+          "step": "stage",
+          "order": "position",
+          "owner": "team"
+        }
+      },
+      "why": "Ordered steps and owners allow a lane per responsible team.",
+      "split": "development"
+    },
+    {
+      "id": "build-order",
+      "task": "select",
+      "prompt": "Build must finish before Test and Test before Ship. Show the prerequisites.",
+      "input": {
+        "data": [
+          {
+            "first": "Build",
+            "then": "Test"
+          },
+          {
+            "first": "Test",
+            "then": "Ship"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "dependencies",
+        "fields": {
+          "from": "first",
+          "to": "then"
+        },
+        "facts": [
+          "prerequisites"
+        ]
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "dependency"
+        ],
+        "fields": {
+          "from": "first",
+          "to": "then"
+        }
+      },
+      "why": "Directed links describe prerequisites.",
+      "split": "development"
+    },
+    {
+      "id": "job-limit",
+      "task": "select",
+      "prompt": "Show a tiny inline history of completed jobs against a goal of 50.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "goal": 50
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "goal": 50
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "goal": 50
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "goal": 50
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-target",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "target": "goal"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "spark-target-line"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "target": "goal"
+        }
+      },
+      "why": "A shared target shows which samples missed the goal.",
+      "split": "holdout"
+    },
+    {
+      "id": "two-limits",
+      "task": "select",
+      "prompt": "In a compact row, show actual volume relative to warning and critical cutoffs.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "warn": 45,
+            "alarm": 60
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "warn": 45,
+            "alarm": 60
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "warn": 45,
+            "alarm": 60
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "warn": 45,
+            "alarm": 60
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-monitor",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "threshold": "warn",
+          "critical": "alarm"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "spark-threshold-line"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "threshold": "warn",
+          "critical": "alarm"
+        }
+      },
+      "why": "Both thresholds are given and ordered.",
+      "split": "development"
+    },
+    {
+      "id": "service-band",
+      "task": "select",
+      "prompt": "Show monthly volume inside its operating envelope in a table cell.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "floor": 35,
+            "ceiling": 55
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "floor": 35,
+            "ceiling": 55
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "floor": 35,
+            "ceiling": 55
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "floor": 35,
+            "ceiling": 55
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-monitor",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "low": "floor",
+          "high": "ceiling"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "spark-range-band"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "low": "floor",
+          "high": "ceiling"
+        }
+      },
+      "why": "The supplied endpoints are bounds, so show their full span.",
+      "split": "development"
+    },
+    {
+      "id": "spread",
+      "task": "select",
+      "prompt": "Compare monthly means and their standard deviations without implying confidence intervals.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "sigma": 4
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "sigma": 6
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "sigma": 3
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "sigma": 5
+          }
+        ]
+      },
+      "reference": {
+        "intent": "monitor",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "stdDev": "sigma"
+        }
+      },
+      "expected": {
+        "decision": "recommend",
+        "visuals": [
+          "spread-band"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "stdDev": "sigma"
+        }
+      },
+      "why": "The dispersion is one standard deviation around the mean.",
+      "split": "development"
+    },
+    {
+      "id": "no-policy",
+      "task": "select",
+      "prompt": "These are observed transitions. Which state changes are officially permitted?",
+      "input": {
+        "data": [
+          {
+            "before": "New",
+            "after": "Paid",
+            "event": "Payment"
+          },
+          {
+            "before": "Paid",
+            "after": "Sent",
+            "event": "Ship"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "allowed-transitions",
+        "fields": {
+          "from": "before",
+          "to": "after",
+          "label": "event"
+        },
+        "facts": [
+          "observed-events",
+          "states"
+        ]
+      },
+      "expected": {
+        "decision": "clarify"
+      },
+      "why": "Ask for an authoritative policy. A log cannot establish permissions.",
+      "split": "holdout"
+    },
+    {
+      "id": "no-goal",
+      "task": "select",
+      "prompt": "How far above or below target did we finish each month? The target is missing.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-deviation",
+        "fields": {
+          "time": "month",
+          "value": "orders"
+        }
+      },
+      "expected": {
+        "decision": "clarify"
+      },
+      "why": "Request the target before computing deviations.",
+      "split": "development"
+    },
+    {
+      "id": "no-frequency",
+      "task": "select",
+      "prompt": "Plot a distribution from these values. I cannot tell whether they are raw observations or averages.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65
+          }
+        ]
+      },
+      "reference": {
+        "intent": "distribution",
+        "fields": {
+          "value": "orders"
+        }
+      },
+      "expected": {
+        "decision": "clarify"
+      },
+      "why": "Verify that the inputs are observations before binning.",
+      "split": "development"
+    },
+    {
+      "id": "missing-dependencies",
+      "task": "select",
+      "prompt": "Tell me the build prerequisites from two columns with no known relationship.",
+      "input": {
+        "data": [
+          {
+            "a": "Core",
+            "b": "App"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "dependencies",
+        "fields": {
+          "from": "a",
+          "to": "b"
+        }
+      },
+      "expected": {
+        "decision": "clarify"
+      },
+      "why": "Ask whether these edges really describe prerequisites.",
+      "split": "development"
+    },
+    {
+      "id": "no-timestamps",
+      "task": "select",
+      "prompt": "Show an inline trend from branch totals that have no time dimension.",
+      "input": {
+        "data": [
+          {
+            "branch": "North",
+            "sales": 35
+          },
+          {
+            "branch": "East",
+            "sales": 52
+          },
+          {
+            "branch": "South",
+            "sales": 44
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-trend",
+        "fields": {
+          "value": "sales"
+        }
+      },
+      "expected": {
+        "decision": "clarify"
+      },
+      "why": "Ask for an ordered time field. Branches are categories.",
+      "split": "holdout"
+    },
+    {
+      "id": "target-svg",
+      "task": "author",
+      "prompt": "Create an SVG chart of monthly orders against the sales plan.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "plan": 49
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "plan": 49
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "plan": 49
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "plan": 49
+          }
+        ]
+      },
+      "reference": {
+        "intent": "monitor",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "target": "plan"
+        },
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "target-line"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "target": "plan"
+        },
+        "format": "svg"
+      },
+      "why": "The plan is a reference value per month.",
+      "split": "development"
+    },
+    {
+      "id": "order-policy",
+      "task": "author",
+      "prompt": "Create an HTML diagram showing these authoritative state rules, including their triggers.",
+      "input": {
+        "data": [
+          {
+            "before": "New",
+            "after": "Paid",
+            "event": "Payment"
+          },
+          {
+            "before": "Paid",
+            "after": "Sent",
+            "event": "Ship"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "allowed-transitions",
+        "fields": {
+          "from": "before",
+          "to": "after",
+          "label": "event"
+        },
+        "facts": [
+          "states",
+          "authoritative-rules"
+        ],
+        "output": "html"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "state-diagram"
+        ],
+        "fields": {
+          "from": "before",
+          "to": "after",
+          "label": "event"
+        },
+        "format": "html"
+      },
+      "why": "The authoritative rules justify a state diagram. The HTML table preserves the triggers.",
+      "split": "development"
+    },
+    {
+      "id": "mini-trend",
+      "task": "author",
+      "prompt": "Make a sparkline SVG for monthly orders to use in a table cell.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65
+          }
+        ]
+      },
+      "reference": {
+        "intent": "spark-trend",
+        "fields": {
+          "time": "month",
+          "value": "orders"
+        },
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "spark-line"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders"
+        },
+        "format": "svg"
+      },
+      "why": "A single ordered series fits a compact line.",
+      "split": "development"
+    },
+    {
+      "id": "metadata-only",
+      "task": "author",
+      "prompt": "Prepare a YAML plan for monthly clinic visits. The counts must stay private.",
+      "input": {
+        "columns": [
+          "period",
+          "visits"
+        ],
+        "profile": {
+          "timeCount": 12
+        }
+      },
+      "reference": {
+        "intent": "trend",
+        "fields": {
+          "time": "period",
+          "value": "visits"
+        },
+        "output": "yaml"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "line"
+        ],
+        "fields": {
+          "time": "period",
+          "value": "visits"
+        },
+        "format": "yaml"
+      },
+      "why": "A portable plan can describe the relationship without claiming an observed trend.",
+      "split": "holdout"
+    },
+    {
+      "id": "dates-owners",
+      "task": "author",
+      "prompt": "Render the project schedule as SVG with each task’s owner.",
+      "input": {
+        "data": [
+          {
+            "job": "Build",
+            "open": "2026-01-01",
+            "close": "2026-01-05",
+            "person": "Lee"
+          },
+          {
+            "job": "Test",
+            "open": "2026-01-05",
+            "close": "2026-01-08",
+            "person": "Sam"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "schedule",
+        "fields": {
+          "step": "job",
+          "start": "open",
+          "end": "close",
+          "owner": "person"
+        },
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "gantt"
+        ],
+        "fields": {
+          "step": "job",
+          "start": "open",
+          "end": "close",
+          "owner": "person"
+        },
+        "format": "svg"
+      },
+      "why": "The start and end dates encode each task duration.",
+      "split": "development"
+    },
+    {
+      "id": "service-requests",
+      "task": "author",
+      "prompt": "Create a JSON spec for the message order between browser and service.",
+      "input": {
+        "data": [
+          {
+            "sender": "Browser",
+            "receiver": "API",
+            "msg": "Read",
+            "seq": 1
+          },
+          {
+            "sender": "API",
+            "receiver": "Browser",
+            "msg": "Reply",
+            "seq": 2
+          }
+        ]
+      },
+      "reference": {
+        "intent": "sequence",
+        "fields": {
+          "from": "sender",
+          "to": "receiver",
+          "label": "msg",
+          "order": "seq"
+        },
+        "facts": [
+          "messages"
+        ],
+        "output": "json"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "sequence"
+        ],
+        "fields": {
+          "from": "sender",
+          "to": "receiver",
+          "label": "msg",
+          "order": "seq"
+        },
+        "format": "json"
+      },
+      "why": "An ordered exchange has distinct sender, receiver and message roles.",
+      "split": "development"
+    },
+    {
+      "id": "unit-flows",
+      "task": "author",
+      "prompt": "Produce an SVG showing measured item counts moving from warehouse to shop.",
+      "input": {
+        "data": [
+          {
+            "origin": "A",
+            "shop": "West",
+            "units": 32
+          },
+          {
+            "origin": "A",
+            "shop": "East",
+            "units": 21
+          },
+          {
+            "origin": "B",
+            "shop": "East",
+            "units": 13
+          }
+        ]
+      },
+      "reference": {
+        "intent": "flow",
+        "fields": {
+          "from": "origin",
+          "to": "shop",
+          "value": "units"
+        },
+        "facts": [
+          "measured-flow"
+        ],
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "sankey"
+        ],
+        "fields": {
+          "from": "origin",
+          "to": "shop",
+          "value": "units"
+        },
+        "format": "svg"
+      },
+      "why": "Measured counts determine the width of each link.",
+      "split": "development"
+    },
+    {
+      "id": "bounds-html",
+      "task": "author",
+      "prompt": "Make a standalone HTML chart comparing orders against supplied minimum and maximum bounds.",
+      "input": {
+        "data": [
+          {
+            "month": "2026-01-01",
+            "orders": 31,
+            "minimum": 30,
+            "maximum": 58
+          },
+          {
+            "month": "2026-02-01",
+            "orders": 47,
+            "minimum": 30,
+            "maximum": 58
+          },
+          {
+            "month": "2026-03-01",
+            "orders": 42,
+            "minimum": 30,
+            "maximum": 58
+          },
+          {
+            "month": "2026-04-01",
+            "orders": 65,
+            "minimum": 30,
+            "maximum": 58
+          }
+        ]
+      },
+      "reference": {
+        "intent": "monitor",
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "low": "minimum",
+          "high": "maximum"
+        },
+        "output": "html"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "range-band"
+        ],
+        "fields": {
+          "time": "month",
+          "value": "orders",
+          "low": "minimum",
+          "high": "maximum"
+        },
+        "format": "html"
+      },
+      "why": "HTML supplies both the band and the underlying values.",
+      "split": "holdout"
+    },
+    {
+      "id": "no-values",
+      "task": "author",
+      "prompt": "Create a JSON spec for an inline series of averages with a one-standard-deviation band. Use field names only.",
+      "input": {
+        "columns": [
+          "day",
+          "average",
+          "sd"
+        ]
+      },
+      "reference": {
+        "intent": "spark-monitor",
+        "fields": {
+          "time": "day",
+          "value": "average",
+          "stdDev": "sd"
+        },
+        "output": "json"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "spark-spread-band"
+        ],
+        "fields": {
+          "time": "day",
+          "value": "average",
+          "stdDev": "sd"
+        },
+        "format": "json"
+      },
+      "why": "No observations are required for the metadata description.",
+      "split": "development"
+    },
+    {
+      "id": "category-html",
+      "task": "author",
+      "prompt": "Make a standalone comparison of store sales with a data table in HTML.",
+      "input": {
+        "data": [
+          {
+            "branch": "North",
+            "sales": 35
+          },
+          {
+            "branch": "East",
+            "sales": 52
+          },
+          {
+            "branch": "South",
+            "sales": 44
+          }
+        ]
+      },
+      "reference": {
+        "intent": "compare",
+        "fields": {
+          "category": "branch",
+          "value": "sales"
+        },
+        "output": "html"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "column",
+          "bar"
+        ],
+        "fields": {
+          "category": "branch",
+          "value": "sales"
+        },
+        "format": "html"
+      },
+      "why": "Branch labels identify distinct categories and sales is a magnitude.",
+      "split": "development"
+    },
+    {
+      "id": "responsibility-map",
+      "task": "author",
+      "prompt": "Author an SVG showing the handoffs from front desk to operations and back.",
+      "input": {
+        "data": [
+          {
+            "stage": "Receive",
+            "position": 1,
+            "team": "Desk"
+          },
+          {
+            "stage": "Check",
+            "position": 2,
+            "team": "Ops"
+          },
+          {
+            "stage": "Reply",
+            "position": 3,
+            "team": "Desk"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "handoffs",
+        "fields": {
+          "step": "stage",
+          "order": "position",
+          "owner": "team"
+        },
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "swimlane"
+        ],
+        "fields": {
+          "step": "stage",
+          "order": "position",
+          "owner": "team"
+        },
+        "format": "svg"
+      },
+      "why": "Each change of owner is a visible crossing between lanes.",
+      "split": "development"
+    },
+    {
+      "id": "date-line",
+      "task": "author",
+      "prompt": "Create an SVG timeline of these product milestones.",
+      "input": {
+        "data": [
+          {
+            "what": "Pilot",
+            "when": "2026-01-11"
+          },
+          {
+            "what": "Launch",
+            "when": "2026-03-02"
+          }
+        ]
+      },
+      "reference": {
+        "intent": "chronology",
+        "fields": {
+          "step": "what",
+          "time": "when"
+        },
+        "output": "svg"
+      },
+      "expected": {
+        "decision": "author",
+        "visuals": [
+          "timeline"
+        ],
+        "fields": {
+          "step": "what",
+          "time": "when"
+        },
+        "format": "svg"
+      },
+      "why": "Each milestone is an event at a single point in time.",
+      "split": "holdout"
+    },
+    {
+      "id": "text-contrast",
+      "task": "review",
+      "prompt": "Check normal-size gray text against the supplied white background.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "contrast": [
+          {
+            "foreground": "#888888",
+            "background": "#ffffff",
+            "role": "text"
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.contrast.text"
+        ]
+      },
+      "why": "The contrast is below the normal text threshold.",
+      "split": "development"
+    },
+    {
+      "id": "large-text",
+      "task": "review",
+      "prompt": "Review this same gray as large display text.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "contrast": [
+          {
+            "foreground": "#888888",
+            "background": "#ffffff",
+            "role": "large-text"
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": []
+      },
+      "why": "The contrast passes the large-text check. Confirm the final size manually.",
+      "split": "development"
+    },
+    {
+      "id": "graphic-contrast",
+      "task": "review",
+      "prompt": "Check whether the pale series is distinguishable from the background.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "contrast": [
+          {
+            "foreground": "#cccccc",
+            "background": "#ffffff",
+            "role": "graphic"
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.contrast.graphic"
+        ]
+      },
+      "why": "The mark has insufficient contrast against white.",
+      "split": "development"
+    },
+    {
+      "id": "svg-missing-text",
+      "task": "review",
+      "prompt": "Audit the exported SVG for a name and supporting explanation.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "artifact": "<svg role=\"img\"><path d=\"M1 1L3 4\"/></svg>"
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.svg.name",
+          "accessibility.svg.description"
+        ]
+      },
+      "why": "An image role alone supplies neither a name nor an explanation.",
+      "split": "holdout"
+    },
+    {
+      "id": "tables",
+      "task": "review",
+      "prompt": "Find problems with the data table in this HTML export.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "artifact": "<!doctype html><html lang=\"en\"><head><title>Orders</title></head><body><svg role=\"img\"><title>Orders</title><desc>Orders by month</desc></svg><table><tr><td>31</td></tr></table></body></html>"
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.table.headers"
+        ]
+      },
+      "why": "Supply a caption and header cells to identify the values.",
+      "split": "development"
+    },
+    {
+      "id": "plain-page",
+      "task": "review",
+      "prompt": "Check the document metadata for this page.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "artifact": "<!doctype html><html><body><svg role=\"img\"><title>Orders</title><desc>Orders by month</desc></svg></body></html>"
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.html.title",
+          "accessibility.html.language"
+        ]
+      },
+      "why": "The page needs a document language and title.",
+      "split": "development"
+    },
+    {
+      "id": "redundant-alt",
+      "task": "review",
+      "prompt": "Do the two supplied descriptions provide distinct information?",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "accessibility": {
+            "shortDescription": "Orders by month",
+            "longDescription": "Orders by month"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        }
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.text.repeated"
+        ]
+      },
+      "why": "Use the longer description for encodings and key comparisons.",
+      "split": "development"
+    },
+    {
+      "id": "policy-row-cap",
+      "task": "review",
+      "prompt": "Check this report against the three-row publishing policy.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "team.rows",
+            "metric": "rows",
+            "op": "gt",
+            "value": 3,
+            "severity": "warning",
+            "message": "Too many rows",
+            "fix": "Filter the period."
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "custom.team.rows"
+        ]
+      },
+      "why": "The report has four rows and the team limit is three.",
+      "split": "holdout"
+    },
+    {
+      "id": "named-svg",
+      "task": "review",
+      "prompt": "Check a named SVG that includes an explanation.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "artifact": "<svg role=\"img\"><title>Orders by month</title><desc>Time runs left to right and height encodes orders.</desc></svg>"
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": []
+      },
+      "why": "The checked name and description exist. Human review of the explanation remains necessary.",
+      "split": "development"
+    },
+    {
+      "id": "conflicting-numbers",
+      "task": "review",
+      "prompt": "Review the supplied normal text and graphic contrast pairs together.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "contrast": [
+          {
+            "foreground": "#aaa",
+            "background": "#ffffff",
+            "role": "text"
+          },
+          {
+            "foreground": "#ddd",
+            "background": "#ffffff",
+            "role": "graphic"
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "accessibility.contrast.text",
+          "accessibility.contrast.graphic"
+        ]
+      },
+      "why": "Both measured pairs fail their respective contrast requirements.",
+      "split": "development"
+    },
+    {
+      "id": "acceptable-contrast",
+      "task": "review",
+      "prompt": "Check this dark text on white for automated issues.",
+      "input": {
+        "request": {
+          "intent": "trend",
+          "fields": {
+            "time": "month",
+            "value": "orders"
+          },
+          "data": [
+            {
+              "month": "2026-01-01",
+              "orders": 31
+            },
+            {
+              "month": "2026-02-01",
+              "orders": 47
+            },
+            {
+              "month": "2026-03-01",
+              "orders": 42
+            },
+            {
+              "month": "2026-04-01",
+              "orders": 65
+            }
+          ]
+        },
+        "contrast": [
+          {
+            "foreground": "#124c40",
+            "background": "#ffffff",
+            "role": "text"
+          }
+        ]
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": []
+      },
+      "why": "There is sufficient contrast for this pair. Other aspects still require review.",
+      "split": "development"
+    },
+    {
+      "id": "label-space",
+      "task": "review",
+      "prompt": "Check whether ten category labels will fit on a 300-pixel wide column chart.",
+      "input": {
+        "request": {
+          "intent": "compare",
+          "fields": {
+            "category": "branch",
+            "value": "sales"
+          },
+          "prefer": "column",
+          "width": 300,
+          "data": [
+            {
+              "branch": "B1",
+              "sales": 1
+            },
+            {
+              "branch": "B2",
+              "sales": 2
+            },
+            {
+              "branch": "B3",
+              "sales": 3
+            },
+            {
+              "branch": "B4",
+              "sales": 4
+            },
+            {
+              "branch": "B5",
+              "sales": 5
+            },
+            {
+              "branch": "B6",
+              "sales": 6
+            },
+            {
+              "branch": "B7",
+              "sales": 7
+            },
+            {
+              "branch": "B8",
+              "sales": 8
+            },
+            {
+              "branch": "B9",
+              "sales": 9
+            },
+            {
+              "branch": "B10",
+              "sales": 10
+            }
+          ]
+        }
+      },
+      "reference": {},
+      "expected": {
+        "decision": "review",
+        "findings": [
+          "visualization.crowding"
+        ]
+      },
+      "why": "At this width ten category labels will compete for space.",
+      "split": "holdout"
+    }
+  ]
+}

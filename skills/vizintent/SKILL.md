@@ -1,6 +1,6 @@
 ---
 name: vizintent
-description: Choose, compare, render or review charts, sparklines and diagrams from a reader's question, data or process. Use VizIntent tools when available for reproducible selection, specs, accessibility review or event exploration. Skip purely cosmetic edits.
+description: Choose and explain a visualization for a reader’s question, data or process. Use when the user needs recommendations, tradeoffs, field mapping or missing evidence. For a finished artifact prefer vizintent-author and for an audit prefer vizintent-review when available.
 license: MIT
 ---
 

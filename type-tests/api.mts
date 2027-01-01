@@ -66,3 +66,18 @@ const agentPlan:VisualizationSpec=callTool('vizintent_specify',{intent:'trend',d
 callTool('vizintent_render',{spec:agentPlan,data}).content.toLowerCase()
 // @ts-expect-error tool dispatch accepts only known names
 callTool('unknown',{})
+
+import { createMcpServer } from 'vizintent/mcp'
+import { evaluationPrompts, runEvaluations, runReference, gradeAnswer, type EvaluationAnswer } from 'vizintent/evals'
+createMcpServer().close()
+const proposed:EvaluationAnswer = {decision:'review',findings:[]}
+gradeAnswer('large-text', proposed).checks[0].pass
+runReference('target-svg').artifact?.toUpperCase()
+runEvaluations('holdout').byTask.author.total
+evaluationPrompts('development')[0].prompt
+// @ts-expect-error the split is an enumerated value
+runEvaluations('training')
+// @ts-expect-error prompts exclude the answer key
+evaluationPrompts()[0].expected
+// @ts-expect-error clarification requires a question
+const incomplete:EvaluationAnswer = {decision:'clarify'}

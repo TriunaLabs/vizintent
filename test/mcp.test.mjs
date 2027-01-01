@@ -17,7 +17,7 @@ test('MCP client discovers and calls all nine tools over stdio', {timeout:60000}
   const transport=new StdioClientTransport({command:process.execPath,args:[cli],stderr:'pipe'})
   try{
     await client.connect(transport)
-    assert.equal(client.getServerVersion().version,'0.9.0')
+    assert.equal(client.getServerVersion().version,'0.10.0')
     const {tools}=await client.listTools()
     assert.equal(tools.length,9)
     assert.deepEqual(tools.map(t=>t.name),listTools().map(t=>t.name))

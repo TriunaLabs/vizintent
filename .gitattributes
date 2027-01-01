@@ -2,3 +2,5 @@
 skills/vizintent/scripts/index.mjs linguist-generated=true
 skills/vizintent/scripts/catalog.mjs linguist-generated=true
 types/*.d.mts linguist-generated=true
+runtime/*.mjs linguist-generated=true
+skills/vizintent/scripts/eval*.mjs linguist-generated=true

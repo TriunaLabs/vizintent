@@ -1,6 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.9.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.10.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Agent evaluation contract
+
+Version 0.10.0 adds the [evaluation API](docs/EVALUATIONS.md) at `vizintent/evals`. A `vizintent-eval/1` dataset has its own version and cases with unique IDs, tasks, splits, prompts, inputs, reference parameters, expected answers and rationales. Prompt export includes only ID, task, prompt and input. Submitted answers are keyed by case ID. Each case passes when all decision, field, format and finding checks that apply to it pass. Missing answers stay in the denominator. Report reference replays separately from model runs.
 
 ## Agent interface
 

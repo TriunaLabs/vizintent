@@ -2,11 +2,11 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
-[![VizIntent rendering three violin plots from the 90 sample observations](docs/playground.png)](https://triunalabs.github.io/vizintent/#mappings/charts/samples/violin)
+[![VizIntent rendering three violin plots from the 90 sample observations](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/playground.png)](https://triunalabs.github.io/vizintent/#mappings/charts/samples/violin)
 
 - **Charts** — Switch store revenue from *Trend over time* to *Share of total* and watch the monthly series become annual totals. Select an alternative to compare it with the top pick.
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
@@ -31,9 +31,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.9.0
+npm install vizintent@0.10.0
 npx vizintent --vocabulary
+npx vizintent-eval
 ```
+
+Version 0.10.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The evaluation dataset loads through `vizintent/evals`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -55,13 +58,31 @@ console.log(result.basis)
 
 To install directly from this repository, use `npm install github:TriunaLabs/vizintent`.
 
-[![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
+[![Calculated critical path and task slack for the schedule network](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
+
+## Evaluate an agent
+
+**New in 0.10.0** · [Open the evaluation playground](https://triunalabs.github.io/vizintent/#evals) · [Evaluation guide](docs/EVALUATIONS.md) · [Three agent skills](#agent-skills)
+
+Would your agent ask for an approval policy before treating observed transitions as rules? Can it distinguish a sales target from a range, or flag a missing SVG description? Test 40 synthetic cases covering 16 selection decisions, 12 authoring requests and 12 reviews.
+
+[![Evaluation playground showing an SVG of monthly orders against a target and the checks for each binding](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/evaluations.png)](https://triunalabs.github.io/vizintent/#evals)
+
+Try changing `target` from `plan` to `orders` in **Try an answer**. The field check shows exactly what changed. **Score answers** accepts a batch of your own agent’s responses. The default reference replay exercises the tools with curated inputs. Only submitted answers measure your agent.
+
+```sh
+npx vizintent-eval --split development
+npx vizintent-eval --prompts --split holdout > prompts.json
+npx vizintent-eval --schema > answer.schema.json
+```
+
+Collect one structured response per prompt in an object keyed by ID. Run `npx vizintent-eval --answers answers.json --split holdout --json` to score it. The [guide](docs/EVALUATIONS.md) covers TypeScript, example answers, missing submissions and the limits of automated grading.
 
 ## Connect an AI agent
 
-**New in 0.9.0** · [Try the agent tools](https://triunalabs.github.io/vizintent/#agents) · [MCP and function calling guide](docs/AGENTS.md) · [Portable skill](skills/vizintent/SKILL.md)
+[Try the agent tools](https://triunalabs.github.io/vizintent/#agents) · [MCP and function calling guide](docs/AGENTS.md) · [Portable skill](skills/vizintent/SKILL.md)
 
-[![Agent tools playground showing the request for monthly orders, a line chart and its field bindings](docs/agent.png)](https://triunalabs.github.io/vizintent/#agents)
+[![Agent tools playground showing the request for monthly orders, a line chart and its field bindings](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/agent.png)](https://triunalabs.github.io/vizintent/#agents)
 
 Try **Monthly orders**, edit a value and select **Run tool**. Inspect the JSON result, MCP call and schema. Choose **Create plan** to continue through validation, linting, accessibility and SVG rendering. Try **Missing evidence** to see when the agent should ask a question. The browser runs the same handlers locally with no model or API key.
 
@@ -72,7 +93,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.9.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.10.0", "vizintent-mcp"]
     }
   }
 }
@@ -106,7 +127,7 @@ if (result.status === 'recommended') {
 
 **Interactive views** · [Open the event explorer](https://triunalabs.github.io/vizintent/#explorer) · [Plugin contract and motion hooks](docs/EXPLORERS.md) · [View state schema](explorer.schema.json)
 
-[![Service event explorer showing a seven-day timeline, filters, team drill-down buttons and a selected release](docs/explorer.png)](https://triunalabs.github.io/vizintent/#explorer)
+[![Service event explorer showing a seven-day timeline, filters, team drill-down buttons and a selected release](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/explorer.png)](https://triunalabs.github.io/vizintent/#explorer)
 
 Try **Incident** alone to narrow 55 fictional events down to 17. Choose **Payments** to see three incidents, drill into a service, then select a mark or log entry for details. Use **Data** to paste a local event log. The timeline uses a different shape for each event type and respects reduced-motion settings.
 
@@ -137,7 +158,7 @@ Keep the **plan**, **view state** and **records** separate. Plans carry field bi
 
 **Quality checks and plugins** · [Live review](https://triunalabs.github.io/vizintent/#review) · [Goal Bars demo](https://triunalabs.github.io/vizintent/#plugins) · [API and rule guide](docs/QUALITY.md)
 
-[![Review the Goal Bars plugin, change a goal and inspect accessibility findings](docs/review.png)](https://triunalabs.github.io/vizintent/#plugins)
+[![Review the Goal Bars plugin, change a goal and inspect accessibility findings](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/review.png)](https://triunalabs.github.io/vizintent/#plugins)
 
 Select **Review** on a chart, sparkline or diagram. Try low contrast, enable the JSON row limit, then download the findings. In **Goal Bars plugin**, clear **Include the Goal field** to see the built-in column chart take over.
 
@@ -186,7 +207,7 @@ See the [complete plugin](examples/goal-bars.mjs) and [example JSON policy](exam
 
 Version **0.6.0** adds local rendering for charts, sparklines, diagrams and the 291 mapping rules. It runs in Node without a browser. The [spec editor](https://triunalabs.github.io/vizintent/#studio) uses the same renderer.
 
-[![Editing YAML, previewing a chart and reviewing its accessible description](docs/spec-editor.png)](https://triunalabs.github.io/vizintent/#studio)
+[![Editing YAML, previewing a chart and reviewing its accessible description](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/spec-editor.png)](https://triunalabs.github.io/vizintent/#studio)
 
 Save this as `report.mjs` and run `node report.mjs` after installing VizIntent.
 
@@ -366,9 +387,9 @@ npx vizintent node_modules/vizintent/examples/matrix.json
 npx vizintent node_modules/vizintent/examples/messages.json
 ```
 
-## Library and skill
+## Library and skills
 
-VizIntent is a TypeScript library, CLI, MCP server and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
+VizIntent is a TypeScript library, CLI, MCP server and set of portable agent skills. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
 The original intent catalog contains **24 charts, 17 diagrams, 9 sparklines, 2 text alternatives and 36 intents**. The mapping catalog adds **291 selection rules for 97 data shapes and examples**. The selector-only entry point `vizintent/core` has no runtime imports outside the package. The spec API uses [Zod](https://zod.dev/) and [YAML](https://eemeli.org/yaml/).
 
@@ -389,7 +410,7 @@ Try the [missing policy](examples/ambiguous.json) and [documented policy](exampl
 
 ## A sparkline for each question
 
-[![The sparkline menu comparing five stores with daily order goals](docs/sparklines.png)](https://triunalabs.github.io/vizintent/#sparklines/orders/3)
+[![The sparkline menu comparing five stores with daily order goals](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/sparklines.png)](https://triunalabs.github.io/vizintent/#sparklines/orders/3)
 
 Use the [sparkline example](examples/sparklines.json) to try each intent on the same store data. For a row of compact visuals, map time, value and optionally series. Map a numeric target in the same units for the last three questions.
 
@@ -461,17 +482,23 @@ node skills/vizintent/scripts/cli.mjs --vocabulary
 node skills/vizintent/scripts/cli.mjs --catalog
 ```
 
-## Agent skill
+## Agent skills
 
-Install with a compatible skills client or copy [skills/vizintent](skills/vizintent) into the host's skills directory. Keep its references and scripts together.
+| Skill | When to use it | Example request |
+| --- | --- | --- |
+| [vizintent](skills/vizintent/SKILL.md) | Choose a visual, explain alternatives or ask for evidence | “Should I use a sequence diagram or a swimlane to show who owns each step?” |
+| [vizintent-author](skills/vizintent-author/SKILL.md) | Produce a portable plan, accessible description or graphic | “Render monthly orders and the target as an SVG, with a text description.” |
+| [vizintent-review](skills/vizintent-review/SKILL.md) | Audit a plan or graphic and prioritize fixes | “Check the chart’s bindings, contrast and accessible name before release.” |
+
+Install the skills you want with a compatible client, or copy the corresponding folders under [skills](skills) into your host’s skills directory. Keep each folder intact.
 
 ```sh
 npx skills add TriunaLabs/vizintent --skill vizintent
+npx skills add TriunaLabs/vizintent --skill vizintent-author
+npx skills add TriunaLabs/vizintent --skill vizintent-review
 ```
 
-> Use $vizintent to choose between a flowchart, a swimlane and a sequence diagram for our returns process. I want to see where responsibility changes hands.
-
-The skill interprets the request and guides tool use when VizIntent is connected. The selector evaluates the structured input. Without Node the agent can still consult the Markdown rules. The selected plan can be handed to a charting library or a diagram authoring tool.
+The skills guide the agent. [Connect the MCP server](docs/AGENTS.md) or use the CLI to execute deterministic checks and generate artifacts. Installing the npm package alone leaves your host's skill configuration unchanged.
 
 ## How it works
 
@@ -488,7 +515,7 @@ npm run check
 npm pack
 ```
 
-The [specification](SPEC.md) describes the input contract, scoring and contribution process. Commit the generated catalog, scripts and type declarations with rule changes so a copied skill is runnable. CI rebuilds them, exercises the package and checks for drift.
+The [specification](SPEC.md) describes the input contract, scoring and contribution process. Commit the generated catalog, bundles, scripts and type declarations with rule changes so a copied skill is runnable. CI rebuilds them, exercises the package and checks for drift.
 
 ### Run the playground locally
 

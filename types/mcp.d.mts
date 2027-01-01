@@ -1,37 +1,14 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+/** The SDK provides the implementation. Hosts can use its transports without installing its types. */
+export interface McpServer {
+    connect(transport: {
+        start(): Promise<void>;
+        send(message: object): Promise<void>;
+        close(): Promise<void>;
+    }): Promise<void>;
+    close(): Promise<void>;
+    onerror?: (error: Error) => void;
+    onclose?: () => void;
+}
 /** Create a fresh server. The caller owns the transport. */
-export declare function createMcpServer(): Server;
-export declare function startStdioServer(): Promise<Server<{
-    method: string;
-    params?: {
-        [x: string]: unknown;
-        _meta?: {
-            [x: string]: unknown;
-            progressToken?: string | number | undefined;
-            "io.modelcontextprotocol/related-task"?: {
-                taskId: string;
-            } | undefined;
-        } | undefined;
-    } | undefined;
-}, {
-    method: string;
-    params?: {
-        [x: string]: unknown;
-        _meta?: {
-            [x: string]: unknown;
-            progressToken?: string | number | undefined;
-            "io.modelcontextprotocol/related-task"?: {
-                taskId: string;
-            } | undefined;
-        } | undefined;
-    } | undefined;
-}, {
-    [x: string]: unknown;
-    _meta?: {
-        [x: string]: unknown;
-        progressToken?: string | number | undefined;
-        "io.modelcontextprotocol/related-task"?: {
-            taskId: string;
-        } | undefined;
-    } | undefined;
-}>>;
+export declare function createMcpServer(): McpServer;
+export declare function startStdioServer(): Promise<McpServer>;
