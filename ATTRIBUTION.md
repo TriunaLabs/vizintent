@@ -22,7 +22,7 @@ The [interactive mappings](docs/MAPPINGS.md) use [From Data to Viz’s gallery](
 
 ## Map boundaries
 
-The playground’s regional maps use 2017 U.S. Census Bureau cartographic boundaries distributed by **Mike Bostock** through [US Atlas](https://github.com/topojson/us-atlas) and decoded with [TopoJSON Client](https://github.com/topojson/topojson-client). Region rates and populations are illustrative sample values. The [playground notices](https://triunalabs.github.io/vizintent/third-party.txt) include the library licenses.
+The npm renderer and playground regional maps use 2017 U.S. Census Bureau cartographic boundaries distributed by **Mike Bostock** through [US Atlas](https://github.com/topojson/us-atlas) and decoded with [TopoJSON Client](https://github.com/topojson/topojson-client). Region rates and populations are illustrative sample values. The [playground notices](https://triunalabs.github.io/vizintent/third-party.txt) include the library licenses.
 
 ## Related work and conventions
 
@@ -52,3 +52,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+VizIntent uses [Zod](https://zod.dev/) for its typed JSON Schema and [YAML](https://eemeli.org/yaml/) for serialization. Rendering uses [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey) and [Dagre](https://github.com/dagrejs/dagre). The description and table design follows [W3C WAI guidance on complex images](https://www.w3.org/WAI/tutorials/images/complex/).

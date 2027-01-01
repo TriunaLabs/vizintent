@@ -272,7 +272,8 @@ export function diagram(g,id,k,a){
       const end=d.max(a,r=>r[1]+r[2])
       const x=d.scaleLinear([0,end],[35,725])
       g.size(225)
-      for(let i=0;i<=end;i++)line([[x(i),60],[x(i),i%4===0?42:51]],muted)
+      if(!Number.isSafeInteger(end))throw Error('Use integer bit offsets and lengths within the safe integer range.')
+      for(let i=0;i<=end;i+=Math.max(1,Math.ceil(end/192)))line([[x(i),60],[x(i),i%4===0?42:51]],muted)
       a.forEach(([field,start,bits],i)=>{
         const w=x(start+bits)-x(start)
         rect(x(start),67,w-2,85,tint(i),4,null,color(i))

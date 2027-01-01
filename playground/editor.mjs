@@ -28,7 +28,7 @@ export const explanations={
   prerequisites:'Links represent prerequisites','reporting-lines':'Edges show who reports to whom',hierarchical:'Links describe a hierarchy',
   entities:'Nodes are data entities',experience:'The source records user experiences','single-effect':'All causes relate to one effect'
 }
-function parse(raw,kind){
+export function parse(raw,kind){
   const text=raw.trim()
   if(!text||text.length>300000)throw Error('Enter up to 300,000 characters of data.')
   let data

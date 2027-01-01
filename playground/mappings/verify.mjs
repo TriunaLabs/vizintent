@@ -3,9 +3,9 @@ import { verifyIndex } from './docs.mjs'
 await verifyIndex()
 import { forms,guide,gallery,library,lookup } from './catalog.mjs'
 import { select,label } from './catalog.mjs'
-import { render } from './render.mjs'
-import { schedule } from './graph.mjs'
-import { correlations,project } from './statistics.mjs'
+import { render } from '../../renderer/mappings/render.mjs'
+import { schedule } from '../../renderer/mappings/graph.mjs'
+import { correlations,project } from '../../renderer/mappings/statistics.mjs'
 
 assert.equal(new Set(library.map(s=>s.family+'/'+s.id)).size,library.length)
 assert.equal(new Set(gallery).size,39)

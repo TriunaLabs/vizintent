@@ -15,6 +15,7 @@ export function geography(g,id,k,a){
     const radius=d.scaleSqrt([0,hi],[0,66])
     const fill=d.scaleSequential([lo,hi],t=>d.interpolateBuGn(.24+.68*t))
     const nodes=a.map(([key,n])=>{
+      if(!Object.hasOwn(codes,key))throw Error('Supported boundaries are WA, OR, CA and NV.')
       const f=states.find(s=>s.id===codes[key])
       const [x,y]=region.centroid(f)
       return {key,n,x,y,f,r:radius(n)}
@@ -38,7 +39,7 @@ export function geography(g,id,k,a){
       text(489,106+i*43,f.properties.name,'start',15)
       text(693,106+i*43,fmt(n),'end',15,ink,650)
     })
-    text(380,341,'2017 U.S. Census Bureau boundaries via US Atlas · sample values','middle',12,muted)
+    text(380,341,'2017 U.S. Census Bureau boundaries via US Atlas','middle',12,muted)
     return
   }
   const routes=id==='connection'

@@ -13,15 +13,22 @@ const ctx = await context({
 await mkdir('dist', {recursive:true})
 await writeFile('dist/mappings.json',JSON.stringify({schema:'vizintent-library/1',sources,facts,forms,examples:library},null,2))
 for (const file of ['index.html','mark.svg']) await copyFile(file,'dist/'+file)
+await copyFile('../schema.json','dist/schema.json')
 await copyFile('node_modules/@fontsource-variable/dm-sans/LICENSE','dist/dm-sans-license.txt')
 // Keep the licenses of bundled visualization libraries alongside the published JS.
 const lock = JSON.parse(await readFile('package-lock.json','utf8'))
 const licenses = []
-for (const [folder, meta] of Object.entries(lock.packages)) {
+const root = JSON.parse(await readFile('../package-lock.json','utf8'))
+const packages = {...lock.packages}
+for(const [folder,meta] of Object.entries(root.packages)){
+  if(folder && !meta.dev) packages[folder] = meta
+}
+for (const [folder, meta] of Object.entries(packages)) {
   if (!folder || folder.includes('esbuild') || folder.includes('@fontsource')) continue
-  const name = (await readdir(folder)).find(file=>/^licen[sc]e(\.md|\.txt)?$/i.test(file))
+  const directory = root.packages[folder] ? '../'+folder : folder
+  const name = (await readdir(directory)).find(file=>/^licen[sc]e(\.md|\.txt)?$/i.test(file))
   if (!name) throw Error('Check third-party notice for ' + folder)
-  licenses.push(folder.replace('node_modules/','') + ' ' + meta.version + '\n' + await readFile(folder+'/'+name,'utf8'))
+  licenses.push(folder.replace('node_modules/','') + ' ' + meta.version + '\n' + await readFile(directory+'/'+name,'utf8'))
 }
 await writeFile('dist/third-party.txt',licenses.join('\n\n'))
 if (process.argv.includes('--serve')) {

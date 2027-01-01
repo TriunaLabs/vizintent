@@ -1,8 +1,8 @@
 # VizIntent
 
-**Choose a chart, diagram or sparkline from the reader's question and the evidence you actually have.**
+**Choose a chart, diagram or sparkline from your data. Export a typed JSON or YAML spec, or render it as SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -28,10 +28,10 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 
 ## Install
 
-Use Node.js 20 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
+Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent
+npm install vizintent@0.6.0
 npx vizintent --vocabulary
 ```
 
@@ -56,6 +56,47 @@ console.log(result.basis)
 To install directly from this repository, use `npm install github:TriunaLabs/vizintent`.
 
 [![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
+
+## Render your data as SVG or HTML
+
+Version **0.6.0** adds local rendering for charts, sparklines, diagrams and the 291 mapping rules. It runs in Node without a browser. The [spec editor](https://triunalabs.github.io/vizintent/#studio) uses the same renderer.
+
+[![Editing YAML, previewing a chart and reviewing its accessible description](docs/spec-editor.png)](https://triunalabs.github.io/vizintent/#studio)
+
+Save this as `report.mjs` and run `node report.mjs` after installing VizIntent.
+
+```js
+import { writeFileSync } from 'node:fs'
+import { specify, serialize, parseSpec, render, visualize } from 'vizintent'
+
+const data = [
+  { stage: 'Receive', team: 'Sales', position: 1 },
+  { stage: 'Pack', team: 'Warehouse', position: 2 },
+  { stage: 'Ship', team: 'Delivery', position: 3 }
+]
+const request = {
+  family: 'diagrams',
+  title: 'Order fulfillment',
+  fields: { step: 'stage', owner: 'team', order: 'position' }
+}
+const plan = specify({ ...request, data })
+const yaml = serialize(plan, 'yaml')
+writeFileSync('order.yml', yaml)
+writeFileSync('order.svg', render(parseSpec(yaml), data))
+writeFileSync('order.html', visualize({ ...request, data, output: 'html' }))
+```
+
+Use `visualize({ ...request, data, output })` for a single call. Choose `spec` for a typed object, `json` or `yaml` for portable text, or `svg` or `html` for the finished graphic. A metadata-only plan can be rendered later with `render(plan, data, {format:'html'})`. Rendering validates the selected visual against the records and fails if its requirements no longer hold.
+
+SVG includes a title and description. Standalone HTML has a figure, caption and expandable data table. **HTML contains data values.** Check the file before sharing. JSON and YAML plans keep rows separate. The playground processes imported data in your browser. Select **Import** to map new columns or **Spec → Data** to replace rows with the same columns.
+
+```sh
+npx vizintent --svg node_modules/vizintent/examples/monitor.json > monitor.svg
+npx vizintent --html node_modules/vizintent/examples/monitor.json > monitor.html
+npx vizintent --html plan.yml records.json > report.html
+```
+
+Use finite numeric measures and numeric or ISO dates for time roles. Prepare one observation per point at the intended grain. Some layouts require complete grids, hierarchies or series. Regional boundary examples support WA, OR, CA and NV. See [rendering constraints](SPEC.md) for details.
 
 ## Profile data and create a portable spec
 
@@ -84,7 +125,7 @@ console.log(validate(restored, data).valid) // true
 console.log(serialize(plan, 'json'))
 ```
 
-Use TypeScript 5.4+ for column autocomplete and numeric role checks. With a typed row, a misspelling like `ordres` or assigning `day` to `target` fails at compile time. Plain JavaScript can omit the interface, type arguments and `as const`.
+Use TypeScript 5.5+ for column autocomplete and numeric role checks. With a typed row, a misspelling like `ordres` or assigning `day` to `target` fails at compile time. Plain JavaScript can omit the interface, type arguments and `as const`.
 
 ### Accessible descriptions before the data arrives
 
@@ -160,7 +201,7 @@ npx vizintent --example=charts/samples | npx vizintent -
 npx vizintent --example=diagrams/schedule-network | npx vizintent -
 ```
 
-For a JSON selection downloaded from Mappings, call `recommend(download.request)`. The [complete index](docs/MAPPINGS.md) links to every live example. The npm package returns the decision and field bindings. The playground provides the SVG renderers for the bundled samples.
+For a JSON selection downloaded from Mappings, call `recommend(download.request)`. The [complete index](docs/MAPPINGS.md) links to every live example. Use `render(specify(download.request), download.request.rows)` to reproduce the visual locally. For a new dataset, update the field bindings and supply your own rows.
 
 ## Pick from inputs
 
@@ -280,7 +321,7 @@ const result = recommend({
 console.log(result.recommendation?.mapping)  // { x: 'visits', y: 'branch' }
 ```
 
-Field inference is deliberately narrow. Supply explicit roles for multiple measures, numeric IDs, joins and diagrams. The library works locally, performs no network requests and leaves aggregation and rendering to your application.
+Field inference is deliberately narrow. Supply explicit roles for multiple measures, numeric IDs, joins and diagrams. The library works locally, performs no network requests and expects records at the intended level of aggregation.
 
 ## Command line
 
@@ -333,7 +374,7 @@ npm run dev --prefix playground
 
 Open `http://127.0.0.1:4185/`. Run `npm run build --prefix playground` to build the static site under `playground/dist`. GitHub Actions deploys that folder to Pages after the library checks pass on main.
 
-The playground bundles [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey), [Dagre](https://github.com/dagrejs/dagre), [US Atlas](https://github.com/topojson/us-atlas), [TopoJSON Client](https://github.com/topojson/topojson-client) and [DM Sans](https://github.com/googlefonts/dm-fonts). These dependencies are isolated from the library. View the [bundled licenses](https://triunalabs.github.io/vizintent/third-party.txt) and [font license](https://triunalabs.github.io/vizintent/dm-sans-license.txt).
+The playground bundles [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey), [Dagre](https://github.com/dagrejs/dagre), [US Atlas](https://github.com/topojson/us-atlas), [TopoJSON Client](https://github.com/topojson/topojson-client) and [DM Sans](https://github.com/googlefonts/dm-fonts). The npm renderer shares these drawing libraries with the playground. The font is specific to the demo. View the [bundled licenses](https://triunalabs.github.io/vizintent/third-party.txt) and [font license](https://triunalabs.github.io/vizintent/dm-sans-license.txt).
 
 ## Credit
 

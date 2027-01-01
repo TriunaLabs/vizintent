@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.5.0",
-  "description": "Profile records, recommend visualizations and export typed, accessible JSON or YAML visualization specifications.",
+  "version": "0.6.0",
+  "description": "Profile data, choose charts, diagrams and sparklines, export JSON/YAML plans and render accessible SVG or HTML from records.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -47,10 +47,12 @@
     "docs/playground.png",
     "docs/schedule-network.png",
     "docs/sparklines.png",
-    "schema.json"
+    "schema.json",
+    "renderer",
+    "docs/spec-editor.png"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "build": "node tools/catalog.mjs && tsc -p tsconfig.json && node tools/schema.mjs",
@@ -62,7 +64,15 @@
     "typescript": "~5.9.3"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "d3": "^7.9.0",
+    "d3-sankey": "^0.12.3",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
+  },
+  "imports": {
+    "#drawing": "./renderer/index.mjs"
   }
 }

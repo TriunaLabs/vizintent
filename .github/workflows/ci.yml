@@ -28,3 +28,6 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund "$tarball"
           node --input-type=module -e "import {recommend} from 'vizintent'; if (recommend({intent:'lookup',facts:['records']}).recommendation.id !== 'table') process.exit(1)"
           ./node_modules/.bin/vizintent node_modules/vizintent/examples/transitions.json
+          ./node_modules/.bin/vizintent --yaml node_modules/vizintent/examples/monitor.json > plan.yml
+          ./node_modules/.bin/vizintent --validate plan.yml > plan.json
+          ./node_modules/.bin/vizintent --html node_modules/vizintent/examples/monitor.json | grep '<table>' >/dev/null

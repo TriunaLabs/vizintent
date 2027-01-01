@@ -1,6 +1,6 @@
 import './explorer.css'
 import {select,label,forms,sources,library,lookup,linkTo} from './catalog.mjs'
-import {render as drawMapping} from './render.mjs'
+import {render as drawMapping} from '../../renderer/mappings/render.mjs'
 
 const $=id=>document.getElementById(id)
 const familyNames={charts:'Charts',diagrams:'Diagrams'}
@@ -101,7 +101,7 @@ export function explorer(esc){
     $('mapReset').disabled=defaultState&&chosen===recommendation
     $('mapStatus').textContent=eligible.length+' of '+options.length+' options fit. '+(form?form.title+' selected.':'No match.')
     const visuals=new Map(eligible.map(o=>[o.type,drawMapping(s,o.type,rows)]))
-    $('mapSVG').disabled=!form
+    $('mapSpec').disabled=$('mapSVG').disabled=!form
     $('mapResult').innerHTML=form?
       '<div class="resultTop"><p class="kicker">'+
         (chosen===recommendation?'Top match':'Alternative')+'</p><h3>'+esc(form.title)+'</h3></div><figure tabindex="0" aria-label="Scrollable visualization">'+visuals.get(chosen)+'</figure><div class="resultNotes">'+
@@ -189,5 +189,5 @@ export function explorer(esc){
     load(s,type,new URLSearchParams(query).get('fields')?.split(',')??null)
     index(true)
   }
-  return {leave,open}
+  return {leave,open,plan:()=>({...snapshot.request,title:snapshot.title})}
 }

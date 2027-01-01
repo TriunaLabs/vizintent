@@ -378,7 +378,7 @@ export function recommend(input) {
         warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.');
     if (intent === 'observed-transitions')
         warnings.push('These paths describe observations. Other paths may be allowed.');
-    const result = { version: '0.5.0', status: 'needs-input', intent: intent ?? null,
+    const result = { version: '0.6.0', status: 'needs-input', intent: intent ?? null,
         fields, profile, warnings, ...(basis ? { basis } : {}), recommendation: null, alternatives: [], exclusions: [] };
     if (!intent) {
         result.question = family ? 'Which fields and evidence describe the ' + family + ' input? Supply a role mapping or choose an intent.' : 'What should the reader learn or decide?';

@@ -1,4 +1,4 @@
-import {forms} from './catalog.mjs'
+import {forms} from '../../skills/vizintent/scripts/mappings/catalog.mjs'
 import {scene} from './svg.mjs'
 import {distribution,scatter} from './statistics.mjs'
 import {bars,matrix,multi,timeline} from './comparison.mjs'

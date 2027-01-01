@@ -1,9 +1,10 @@
+import {studio} from './studio.mjs'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { explorer } from './mappings/explorer.mjs'
 import { recommend } from '../skills/vizintent/scripts/index.mjs'
 import { sets } from './samples.mjs'
-import { draw, date } from './charts.mjs'
+import { draw, date } from '../renderer/charts.mjs'
 import { editor,explanations } from './editor.mjs'
 import { checkedKeys,describe,explain,fieldHint,fieldSet,labels,prepareInput,selectionKey } from './inputs.mjs'
 
@@ -255,6 +256,7 @@ function thumbnail(id){
 function choose(i){
   current=choices[i]
   $('#sparkControls').hidden=family!=='sparklines'||!current||current.id==='spark-win-loss'||!(result.profile.seriesCount>1)
+  $('#openSpec').disabled=!current
   $('#full').hidden=!current
   $('#title').textContent=displayTitle
   $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')+(controls&&current?' · '+current.score+'/100':'')
@@ -436,9 +438,16 @@ function start(edit){
 }
 $('#import').onclick=()=>start(false)
 $('#edit').onclick=()=>start(true)
+$('#openSpec').onclick=()=>studio(dialog,{...req,title:displayTitle,prefer:current.id,unit:source.unit??'',scale:perRow?'independent':'shared'})
+$('#mapSpec').onclick=()=>studio(dialog,mappings.plan())
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
   const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='studio'){
+    setMode('charts',0,0)
+    $('#openSpec').click()
+    return
+  }
   if(mode==='mappings')return mappings.open(sourceId,num,type,query)
   const f=Object.hasOwn(sets,mode)?mode:mode==='sparkline'?'sparklines':'charts'
   const ds=Math.max(0,sets[f].findIndex(s=>s.id===sourceId))

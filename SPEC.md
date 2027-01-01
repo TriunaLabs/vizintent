@@ -1,6 +1,6 @@
 # VizIntent selection specification
 
-**Version 0.5.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.6.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## Portable visualization plan
 
@@ -11,6 +11,14 @@ The [machine-readable schema](schema.json) is generated from the same runtime de
 `serialize(plan, 'json' | 'yaml' | 'yml')` and `parseSpec(text)` use this schema. The parser accepts JSON or a single YAML 1.2 document, rejects aliases and unknown tags and limits input to one million characters. `validate(value, rows?)` returns a discriminated result with either a checked spec or error strings. Validate with records to check eligibility against actual values. The spec omits the records. Check column names, titles, descriptions and counts for sensitive metadata before sharing.
 
 `profile(rows)` counts distinct nonmissing values and absent, blank or null cells per column. It distinguishes finite numbers, booleans, ISO dates and zoned timestamps, strings, mixed and empty columns. Numeric text stays text. It computes numeric ranges and means, date ranges and maximum string lengths. The profiler scans all records and tracks distinct values in memory.
+
+## Rendering plans
+
+`render(plan, rows, {format:'svg' | 'html'})` returns a string. The default is standalone SVG. `visualize({ ...request, output })` combines selection and export. Its default is the specification object. JSON, YAML and YML return serialized specifications. SVG and HTML require flat records. A previously saved metadata-only plan can be used with records. Rendering rechecks the declared visual, its eligibility, field bindings and supplied facts without silently changing the choice. Refresh the plan after a change of meaning.
+
+The two render paths share code with the playground. Intent layouts use the selected channels. Mapping layouts project each source column onto the role expected by that mapping, then compute its statistics and geometry. Supply complete values for mapping layouts, except nullable root predecessors and unlinked requirement tests. Use one row per cell or point where required, valid dependencies for a schedule and compatible boundaries for geographic joins. The regional layouts currently include Washington, Oregon, California and Nevada by postal code. For crowded layouts, inspect labels at the intended width and aggregate or filter as necessary.
+
+The SVG has a short name and a longer description with observed summaries. HTML adds a visible caption and an expandable table of source columns bound by the encoding. Table and single-fact alternatives use the supplied record columns. Text labels are escaped. HTML includes the underlying values and works offline without scripts. The author is responsible for verifying the message, context, units and accessible equivalent of each visual. See [WAI complex images](https://www.w3.org/WAI/tutorials/images/complex/).
 
 ## Mapping requests
 

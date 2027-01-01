@@ -13,13 +13,13 @@ const nf = new Intl.NumberFormat('en-US',{maximumFractionDigits:2})
 const axis = '#52635f'
 const present = v => v!=null && String(v).trim()!==''
 
-export function draw(candidate, req, width, unit='', perRow=false) {
+export function draw(candidate, req, width, unit='', perRow=false, root) {
   const id = candidate.id
   const orig = req.rows
   const rows = orig.map(row=>Object.fromEntries(Object.entries(req.fields).map(([role,field])=>[role,row[field]])))
   if (!rows.length) throw Error('Add data to see a preview.')
   const W=Math.max(300,Math.round(width)), H=W<540?270:300
-  const svg=d.create('svg').attr('xmlns','http://www.w3.org/2000/svg').attr('role','img')
+  const svg=(root??d.create('svg')).attr('xmlns','http://www.w3.org/2000/svg').attr('role','img')
     .attr('aria-label',candidate.title+' · '+candidate.reasons[0].reason).attr('fill','#20332e')
     .attr('font-family','"DM Sans Variable", Arial, sans-serif').attr('font-size',13)
   function frame(w,h) {
