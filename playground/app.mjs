@@ -1,5 +1,6 @@
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { explorer } from './mappings/explorer.mjs'
 import { recommend } from '../skills/vizintent/scripts/index.mjs'
 import { sets } from './samples.mjs'
 import { draw, date } from './charts.mjs'
@@ -34,6 +35,7 @@ const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d=
 const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
 $('#guide').setAttribute('aria-label','How it works')
+const mappings=explorer(esc)
 const modal=$('#modal')
 function dialog(title,body){
   $('#modalTitle').textContent=title
@@ -143,6 +145,7 @@ $('#resetFields').onclick=()=>{
   $('#fieldList input')?.focus({preventScroll:true})
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
+  mappings.leave(mode)
   family=mode
   state[mode]=[ds,vi]
   source=sets[mode][ds]
@@ -301,7 +304,7 @@ for(const f of Object.keys(sets))$('#'+f).onclick=()=>{
   if(controls&&(!previous||sets[f][previous.ds].views[previous.vi].intent!=='auto'))return goToInputs(f)
   setMode(f,...state[f],previous?.key)
 }
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Mappings</h3><p>Explore the full chart and diagram references, including visual types outside the npm package. Each example ranks its own options by the required fields and confirmed facts. The sketches illustrate the form. The table shows the selected sample values. Search by name, choose an alternative or download the mappings as JSON.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -435,7 +438,8 @@ $('#import').onclick=()=>start(false)
 $('#edit').onclick=()=>start(true)
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
-  const [mode,sourceId,num]=path.split('/')
+  const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='mappings')return mappings.open(sourceId,num,type,query)
   const f=Object.hasOwn(sets,mode)?mode:mode==='sparkline'?'sparklines':'charts'
   const ds=Math.max(0,sets[f].findIndex(s=>s.id===sourceId))
   setMode(f,ds,Number.isInteger(+num)&&sets[f][ds].views[+num]?+num:0,new URLSearchParams(query).get('inputs'))
@@ -444,5 +448,5 @@ window.addEventListener('hashchange',route)
 route()
 let width
 new ResizeObserver(([entry])=>{
-  if(width!==entry.contentRect.width){width=entry.contentRect.width; replot()}
+  if(entry.contentRect.width&&width!==entry.contentRect.width){width=entry.contentRect.width; replot()}
 }).observe($('#graphic'))

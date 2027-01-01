@@ -4,7 +4,7 @@
 
 ### [Open the interactive playground →](https://triunalabs.github.io/vizintent/)
 
-[**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
+[**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
 [![Pick from inputs showing a heatmap for eight request types across five stages](docs/playground.png)](https://triunalabs.github.io/vizintent/#charts/inputs/3)
 
@@ -12,6 +12,19 @@
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
 - **Sparklines** — [Compare five stores over 21 days](https://triunalabs.github.io/vizintent/#sparklines/orders/0). Switch from *Spot the trend* to *Measure the gap* or *Find streaks* to see why the recommendation changes. Try [weekly signups with gaps](https://triunalabs.github.io/vizintent/#sparklines/signups/2) or [match results with ties](https://triunalabs.github.io/vizintent/#sparklines/matches/4).
 - **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
+
+## Explore the mappings
+
+[**Browse the full catalog**](https://triunalabs.github.io/vizintent/#mappings) · [Every example and visual](docs/MAPPINGS.md) · [Download the JSON](https://triunalabs.github.io/vizintent/mappings.json)
+
+Search by visual, field or data shape. The explorer offers **291 mappings across 97 examples**. It covers the six data families and 39 chart gallery entries in [From Data to Viz](https://www.data-to-viz.com/) by Yan Holtz and Conor Healy and all 54 types in [Diagram Design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery. See [credits and licenses](ATTRIBUTION.md).
+
+- [Repeated measurements](https://triunalabs.github.io/vizintent/#mappings/charts/samples/violin) — Compare violin, box and ridgeline plots. Clear **Region** to examine one pooled distribution.
+- [Geographic rates and totals](https://triunalabs.github.io/vizintent/#mappings/charts/regions/choropleth) — Clear **Rate** to explore a cartogram. Remove the boundary assumption to see which options still work.
+- [Process handoffs](https://triunalabs.github.io/vizintent/#mappings/diagrams/process/process) — Remove **Output**, then **Owner**, to go from a process diagram to swimlanes to ordered steps.
+- [Schedule dependencies](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network) — Remove **Days** to keep the prerequisite graph without implying a critical path.
+
+Each example ranks its own eligible choices by how many selected fields and facts they use. The input table updates as you toggle fields. Original sketches illustrate the visual forms. The other playground tabs render data using the published npm selector. The wider reference catalog is specific to the playground.
 
 ## Install
 

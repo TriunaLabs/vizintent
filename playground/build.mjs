@@ -1,4 +1,7 @@
 import './verify.mjs'
+import './mappings/verify.mjs'
+import { forms, library, sources } from './mappings/catalog.mjs'
+import { facts } from './mappings/model.mjs'
 import { context } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 
@@ -8,6 +11,7 @@ const ctx = await context({
   loader: { '.woff2': 'file' }
 })
 await mkdir('dist', {recursive:true})
+await writeFile('dist/mappings.json',JSON.stringify({schema:'vizintent-library/1',sources,facts,forms,examples:library},null,2))
 for (const file of ['index.html','mark.svg']) await copyFile(file,'dist/'+file)
 await copyFile('node_modules/@fontsource-variable/dm-sans/LICENSE','dist/dm-sans-license.txt')
 // Keep the licenses of bundled visualization libraries alongside the published JS.

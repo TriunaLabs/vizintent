@@ -16,18 +16,20 @@
     <button id="charts"><i data-icon="chart"></i>Charts</button>
     <button id="diagrams"><i data-icon="nodes"></i>Diagrams</button>
     <button id="sparklines"><i data-icon="mini"></i>Sparklines</button>
+    <button id="mapNav" aria-pressed="false"><i data-icon="grid"></i>Mappings</button>
   </nav>
   <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
     <a href="https://github.com/TriunaLabs/vizintent" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span><i data-icon="out"></i></a>
   </div>
 </div></header>
-<main>
+<main id="workbench">
   <h1 class="sr">VizIntent playground</h1>
   <aside>
     <section>
       <div class="row"><label for="sample">Data source</label><button class="link" id="import"><i data-icon="upload"></i>Import</button></div>
       <select id="sample"></select>
       <button id="pick" class="link"><i data-icon="spark"></i>Pick from inputs</button>
+      <a id="browse" class="link" href="#mappings"><span>Browse all chart shapes</span><i data-icon="arrow"></i></a>
       <div id="dataPeek"></div>
       <button id="edit" class="wide"><i data-icon="edit"></i><span>View &amp; edit data</span><span id="rowCount"></span></button>
     </section>
@@ -73,6 +75,48 @@
     <div class="row compare"><h2>Recommendations</h2><button class="link" id="details"><i data-icon="sliders"></i>Scoring details</button></div>
     <div id="choices"></div>
     <p id="status" role="status" class="sr"></p>
+  </article>
+</main>
+<main id="mappingPanel" hidden>
+  <aside id="mapBrowser">
+    <section>
+      <h1>Browse mappings</h1>
+      <label class="sr" for="mapSearch">Search shapes, fields and visuals</label>
+      <input id="mapSearch" type="search" placeholder="Search shapes, fields, visuals">
+      <label class="sr" for="mapFilter">Filter examples by group</label>
+      <select id="mapFilter"></select>
+      <div class="row"><span id="mapCount" aria-live="polite"></span><button id="mapClear" class="link">Clear filters</button></div>
+      <div id="mapIndex" role="group" aria-label="Matching examples"></div>
+    </section>
+    <a href="./mappings.json" download class="mapDownload"><i data-icon="download"></i>All mappings · JSON</a>
+  </aside>
+  <article id="mapWorkspace">
+    <div class="canvas">
+      <div class="row canvasHead">
+        <div><p class="kicker" id="mapGroup"></p><h2 id="mapTitle" tabindex="-1"></h2></div>
+        <button class="square" id="mapSave" title="Download this selection as JSON" aria-label="Download this selection as JSON"><i data-icon="download"></i></button>
+      </div>
+      <div id="mapControls">
+        <div class="row"><h3 id="fieldLabel">Available fields</h3><button id="mapReset" class="link">Reset</button></div>
+        <div id="mapFields" role="group" aria-labelledby="fieldLabel"></div>
+        <div id="mapMeaning">
+          <h3 id="factLabel">Data meaning</h3>
+          <div id="mapFacts" role="group" aria-labelledby="factLabel"></div>
+        </div>
+      </div>
+      <div id="mapResult"></div>
+      <p id="mapNeeds"></p>
+      <div class="row"><h3>Recommendations</h3><span id="mapFit"></span></div>
+      <div id="mapTypes" role="group" aria-label="Choose a visual or add its missing inputs"></div>
+      <p id="mapStatus" role="status" class="sr"></p>
+      <p class="mapRule">Matches that use more selected inputs come first. Ties follow the example’s order. Choose an option marked Add to enable its missing inputs.</p>
+    </div>
+    <div class="canvas mapTable">
+      <div class="row"><h3>Data shape</h3><span id="mapSize"></span></div>
+      <div id="mapRows" role="region" aria-label="Sample data" tabindex="0"></div>
+      <p id="mapCaption"></p>
+      <p id="mapSource"></p>
+    </div>
   </article>
 </main>
 <footer><span>VizIntent by <a href="https://github.com/TriunaLabs">Triuna Labs</a></span>
