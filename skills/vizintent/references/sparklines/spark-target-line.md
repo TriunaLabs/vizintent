@@ -21,6 +21,7 @@ Choose deviation bars to focus on the size of the gap.
   "id": "spark-target-line",
   "intents": {
     "spark-target": 96,
+    "spark-monitor": 96,
     "spark-deviation": 79,
     "spark-streak": 68
   },

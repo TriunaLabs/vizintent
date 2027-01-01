@@ -58,13 +58,14 @@ export function drawDiagram(id,rows,{frame,W,H,el,line,label,tip,color,trim,lege
       last=[x,y]
     })
   }else if(id==='sequence'){
-    const w=Math.max(W,names.length*142),cw=w/names.length,h=75+rows.length*49
+    const w=Math.max(W,names.length*100),cw=w/names.length,h=75+rows.length*49
+    const actorWidth=Math.min(124,cw-10)
     frame(w,h)
     const pos=n=>cw*(.5+names.indexOf(n))
     names.forEach((s,i)=>{
       const x=pos(s)
-      box(x-62,4,124,34,i)
-      word(x,26,s,16,{fill:dark[i%5]})
+      box(x-actorWidth/2,4,actorWidth,34,i)
+      word(x,26,s,Math.floor((actorWidth-8)/7.2),{fill:dark[i%5]})
       line(x,38,x,h,{stroke:'#a2b6b1','stroke-dasharray':'5 4'})
     })
     rows.forEach(({from,to,label:msg},i)=>{

@@ -7,6 +7,13 @@ import { catalog, recommend, vocabulary } from 'vizintent'
 const fields = names => Object.fromEntries(names.split(' ').filter(Boolean).map(key => [key, key]))
 const choose = input => recommend(input).recommendation?.id
 const fixtures = [
+  ['monitor','time value low high','range-band'],
+  ['monitor','time value threshold','threshold-line'],
+  ['monitor','time value stdDev','spread-band'],
+  ['monitor','time value target','target-line'],
+  ['spark-monitor','time value low high','spark-range-band'],
+  ['spark-monitor','time value threshold critical','spark-threshold-line'],
+  ['spark-monitor','time value stdDev','spark-spread-band'],
   ['spark-trend','time series value','spark-line'],
   ['spark-volume','time value','spark-column',['additive']],
   ['spark-volume','time value','spark-area',['additive'],{timeCount:60}],

@@ -36,6 +36,14 @@ h2,aside label{font-size:1rem;font-weight:720;letter-spacing:-.027em}
 .link .icon{width:16px}
 select{appearance:none;font-weight:580;font-size:.92rem;width:100%;padding:0 34px 0 12px;min-height:43px;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg fill='none' stroke='%23425551' stroke-width='1.8' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center/17px}
 #sample{margin:11px 0 15px}
+#sample:has(+#pick:not([hidden])){margin-bottom:6px}
+#pick{margin:-4px 0 10px;font-size:.81rem}
+#inputBasis{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;color:var(--muted);font-size:.76rem}
+#inputBasis strong{margin-right:3px}
+#inputBasis span{background:#edf4f1;color:#205b50;border-radius:5px;padding:3px 8px;font-weight:580;overflow-wrap:anywhere}
+#graphic .monitor-point:hover{fill-opacity:.06}
+@media(min-width:611px){#choices.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:880px){#pick{display:flex;margin:6px 0 0}}
 #dataPeek{border:1px solid #e2e8e3;border-radius:9px 9px 0 0;overflow:hidden}
 table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
 td,th{padding:7px 8px;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -191,6 +199,10 @@ textarea{display:block;width:100%;border:1px solid #b2c0ba;border-radius:8px;min
  #choices small{margin-top:2px}
  footer{gap:10px}
  .modalHead,#content{padding:15px}
+}
+@media(max-width:610px){
+ #choices.four button{flex-wrap:nowrap;gap:12px;padding-inline:13px}
+ #choices.four button>span:not(.top){min-width:0}
 }
 @media(max-width:380px){nav button .icon{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

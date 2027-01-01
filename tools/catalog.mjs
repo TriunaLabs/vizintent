@@ -6,12 +6,12 @@ const rules = []
 const headings = []
 const slugs = /^[a-z][a-z0-9-]*$/
 const vocab = {
-  roles: 'category series time value target x y size order from to label step owner start end'.split(' '),
+  roles: 'category series time value target threshold critical low high stdDev x y size order from to label step owner start end'.split(' '),
   facts: ('parts additive hierarchical observations deltas measured-flow observed-events branching messages states ' +
     'authoritative-rules prerequisites reporting-lines components payloads entities thresholds single-effect experience ' +
     'records single-fact handoffs absolute').split(' '),
   derived: ('multipleSeries longLabels manyCategories fewCategories manySeries negative zeroTotal emptyGroup ' +
-    'tooManySlices singleCategory singleTime twoTimes invalidSize grouped notTree reversedDates denseTime duplicatePeriod incompleteKey shortHistory unpairedTarget').split(' ')
+    'tooManySlices singleCategory singleTime twoTimes invalidSize grouped notTree reversedDates denseTime duplicatePeriod incompleteKey shortHistory unpairedTarget invalidRange invalidThreshold invalidSpread').split(' ')
 }
 
 for (const family of ['charts', 'diagrams', 'sparklines', 'alternatives']) {

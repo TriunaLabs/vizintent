@@ -1,0 +1,38 @@
+{
+  "family": "diagrams",
+  "fields": {
+    "from": "from",
+    "to": "to",
+    "label": "label",
+    "order": "order"
+  },
+  "facts": [
+    "messages"
+  ],
+  "rows": [
+    {
+      "from": "Client",
+      "to": "Gateway",
+      "label": "Request",
+      "order": 1
+    },
+    {
+      "from": "Gateway",
+      "to": "Inventory",
+      "label": "Reserve",
+      "order": 2
+    },
+    {
+      "from": "Inventory",
+      "to": "Gateway",
+      "label": "Reserved",
+      "order": 3
+    },
+    {
+      "from": "Gateway",
+      "to": "Client",
+      "label": "Confirmation",
+      "order": 4
+    }
+  ]
+}

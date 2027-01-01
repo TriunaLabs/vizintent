@@ -1,3 +1,4 @@
+import {examples} from '../examples/decisions.mjs'
 import { sparkSamples } from './spark-samples.mjs'
 import { sum, rollups, groups } from 'd3'
 
@@ -56,8 +57,15 @@ const tasks = ['Research','Prototyping','User testing','Development','Launch'].m
   Task, Team:['Design','Design','Research','Engineering','Marketing'][i],
   Start:'2025-04-'+['01','04','11','14','26'][i], Finish:'2025-04-'+['06','12','16','27','30'][i]
 }))
+function automatic(family,id='inputs'){
+  const views=examples.filter(e=>e.request.family===family&&e.group===id).map(({request,label,title,expected})=>({
+    ...request,label,title,expected,intent:'auto'
+  }))
+  return {id,name:id==='inputs'?'Pick from inputs':'Monitoring fields',views,rows:views[0].rows}
+}
+
 export const sets = {
-  sparklines: sparkSamples,
+  sparklines: [...sparkSamples,automatic('sparklines')],
   charts: [
     {id:'revenue', name:'Store revenue', rows:sales, unit:'USD', views:[
       view('trend','Trend over time','Monthly revenue by channel',revenue,['parts']),
@@ -67,6 +75,7 @@ export const sets = {
       view('change','Change between dates','January vs. December',revenue,[],change),
       view('matrix','Find patterns','Revenue by month and channel',{category:'Period',series:'Channel',value:'Revenue'},[],split)
     ]},
+    automatic('charts'),automatic('charts','monitor'),
     {id:'orders', name:'Product orders', rows:['Headphones','Speakers','Keyboards','Microphones','Cameras','Displays','Cables','Stands'].map((Product,i)=>({Product,Orders:[843,625,495,380,695,341,520,224][i]})),views:[
       view('rank','Rank products','Orders by product',product),
       view('composition','Share of total','Product mix',product,['parts']),
@@ -99,6 +108,7 @@ export const sets = {
       view('chronology','Order the steps','From order to receipt',procedure),
       view('lookup','Exact values','Process checklist',procedure)
     ]},
+    automatic('diagrams'),
     {id:'platform', name:'App architecture', rows:platform, views:[
       view('architecture','Explain the system','Store architecture',network,['components','payloads']),
       view('data-flow','Follow the data','Data exchanged by service',network,['payloads']),

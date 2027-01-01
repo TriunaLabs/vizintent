@@ -1,0 +1,86 @@
+{
+  "family": "charts",
+  "fields": {
+    "category": "category",
+    "series": "series",
+    "value": "value"
+  },
+  "facts": [],
+  "rows": [
+    {
+      "category": "Access",
+      "series": "New",
+      "value": 1
+    },
+    {
+      "category": "Access",
+      "series": "Queued",
+      "value": 8
+    },
+    {
+      "category": "Access",
+      "series": "In progress",
+      "value": 15
+    },
+    {
+      "category": "Access",
+      "series": "Review",
+      "value": 1
+    },
+    {
+      "category": "Access",
+      "series": "Done",
+      "value": 8
+    },
+    {
+      "category": "Billing",
+      "series": "New",
+      "value": 10
+    },
+    {
+      "category": "Billing",
+      "series": "Queued",
+      "value": 18
+    },
+    {
+      "category": "Billing",
+      "series": "In progress",
+      "value": 5
+    },
+    {
+      "category": "Billing",
+      "series": "Review",
+      "value": 13
+    },
+    {
+      "category": "Billing",
+      "series": "Done",
+      "value": 21
+    },
+    {
+      "category": "Delivery",
+      "series": "New",
+      "value": 19
+    },
+    {
+      "category": "Delivery",
+      "series": "Queued",
+      "value": 7
+    },
+    {
+      "category": "Delivery",
+      "series": "In progress",
+      "value": 16
+    },
+    {
+      "category": "Delivery",
+      "series": "Review",
+      "value": 4
+    },
+    {
+      "category": "Delivery",
+      "series": "Done",
+      "value": 13
+    }
+  ]
+}

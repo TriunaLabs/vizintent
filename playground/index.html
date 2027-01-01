@@ -27,11 +27,12 @@
     <section>
       <div class="row"><label for="sample">Data source</label><button class="link" id="import"><i data-icon="upload"></i>Import</button></div>
       <select id="sample"></select>
+      <button id="pick" class="link"><i data-icon="spark"></i>Pick from inputs</button>
       <div id="dataPeek"></div>
       <button id="edit" class="wide"><i data-icon="edit"></i><span>View &amp; edit data</span><span id="rowCount"></span></button>
     </section>
     <section class="intent">
-      <h2>What do you want to show?</h2>
+      <h2 id="prompt">What do you want to show?</h2>
       <div id="views"></div>
       <select id="mobileView" aria-label="Question to answer"></select>
     </section>
@@ -46,6 +47,7 @@
           <button class="primary" id="export"><i data-icon="download"></i>Export<i data-icon="down"></i></button>
         </div>
       </div>
+      <div id="inputBasis" hidden></div>
       <div id="sparkControls" class="row" hidden>
         <span id="scaleHint"></span>
         <div role="group" aria-label="Vertical scale">

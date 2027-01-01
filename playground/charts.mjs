@@ -1,5 +1,6 @@
 import * as d from 'd3'
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey'
+import { drawMonitor } from './references.mjs'
 import { drawSparklines } from './sparklines.mjs'
 import { drawDiagram } from './diagrams.mjs'
 
@@ -268,6 +269,8 @@ export function draw(candidate, req, width, unit='', perRow=false) {
     })
   }
   if(candidate.family==='sparklines')drawSparklines(id,rows,req.fields,perRow,{svg,frame,W,el,line,label,tip,trim})
+  else if(['range-band','target-line','threshold-line','spread-band'].includes(id))
+    drawMonitor(id,rows,req.fields,{svg,W,frame,el,label,line,tip,trim,date})
   else if(candidate.family==='diagrams')drawDiagram(id,rows,{frame,W,H,el,line,label,tip,color,trim,legend})
   else if(['stacked-area','line','small-multiples','slope','area'].includes(id))timeChart()
   else if(['donut','treemap'].includes(id))shares()

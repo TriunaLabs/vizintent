@@ -4,7 +4,7 @@
 
 ### [Open the interactive playground →](https://triunalabs.github.io/vizintent/)
 
-[**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
+[**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
 [![VizIntent playground showing monthly revenue and three scored recommendations](docs/playground.png)](https://triunalabs.github.io/vizintent/)
 
@@ -13,11 +13,72 @@
 - **Sparklines** — [Compare five stores over 21 days](https://triunalabs.github.io/vizintent/#sparklines/orders/0). Switch from *Spot the trend* to *Measure the gap* or *Find streaks* to see why the recommendation changes. Try [weekly signups with gaps](https://triunalabs.github.io/vizintent/#sparklines/signups/2) or [match results with ties](https://triunalabs.github.io/vizintent/#sparklines/matches/4).
 - **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
 
+## Install
+
+Use Node.js 20 or later. The npm registry release is pending. Install the current version from GitHub with npm.
+
+```sh
+npm install github:TriunaLabs/vizintent
+npx vizintent --vocabulary
+```
+
+Once the [npm registry listing](https://www.npmjs.com/package/vizintent) shows the TriunaLabs repository, the registry installation command is `npm install vizintent`.
+
+Save this example as `pick.mjs` and run `node pick.mjs`.
+
+```js
+import { recommend } from 'vizintent'
+
+const result = recommend({
+  family: 'sparklines',
+  rows: [
+    { time: 1, value: 48, low: 40, high: 60, target: 50 },
+    { time: 2, value: 63, low: 40, high: 60, target: 50 }
+  ]
+})
+
+console.log(result.recommendation?.id)  // spark-range-band
+console.log(result.alternatives[0]?.id) // spark-target-line
+console.log(result.basis)
+```
+
+## Pick from inputs
+
+Choose a family and supply the fields. VizIntent selects a goal, checks the evidence and ranks eligible visuals. If you already know the reader’s question, use `intent` instead of `family`. Both paths use the same scoring rules.
+
+[Chart inputs](https://triunalabs.github.io/vizintent/#charts/inputs/0) · [Chart references](https://triunalabs.github.io/vizintent/#charts/monitor/5) · [Sparkline inputs](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [Diagram inputs](https://triunalabs.github.io/vizintent/#diagrams/inputs/0)
+
+| With these inputs | The examples select |
+| --- | --- |
+| Eight request types and a count | Horizontal bar chart |
+| Five stages known to be parts of a whole | Donut |
+| Month and count | Line |
+| Request type, stage and count | Heatmap |
+| Month, source and count, with confirmed parts | Stacked area |
+| The same monthly series without confirmed parts | Multiple lines |
+| Time and value, then a target | Line → target line |
+| Warning and critical cutoffs | Threshold line |
+| Low and high limits | Range band |
+| Mean and standard deviation | Mean ± one standard deviation |
+| Ordered steps, then owners, then dates | Process → swimlane → Gantt |
+| Endpoints, then ordered and labeled messages | Network → sequence diagram |
+
+When all references are available, the default order is supplied range, thresholds, standard deviation, then target. Use `limit: 4` to see all four. Each recommendation shows one reference set. The scores are design choices. A standard deviation describes spread, and a target describes a goal.
+
+Run the [31 tested examples](examples/decisions.mjs) from an installed package.
+
+```sh
+node node_modules/vizintent/examples/check-decisions.mjs
+npx vizintent node_modules/vizintent/examples/monitor.json
+npx vizintent node_modules/vizintent/examples/matrix.json
+npx vizintent node_modules/vizintent/examples/messages.json
+```
+
 ## Library and skill
 
 VizIntent is a small TypeScript library, CLI and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
-**20 charts · 17 diagrams · 6 sparklines · 2 text alternatives · 34 intents · zero runtime dependencies**
+**24 charts · 17 diagrams · 9 sparklines · 2 text alternatives · 36 intents · zero runtime dependencies**
 
 [Try an example](examples) · [Selection specification](SPEC.md) · [Visual catalog](skills/vizintent/references/catalog.md) · [Agent skill](skills/vizintent/SKILL.md) · [Credits](ATTRIBUTION.md)
 
@@ -50,13 +111,7 @@ Use the [sparkline example](examples/sparklines.json) to try each intent on the 
 
 An area sparkline is another option for nonnegative, additive quantities. Keep the shared scale to compare magnitudes. Use per-row scales to inspect changes within each store.
 
-## Install from GitHub
-
-Use Node.js 20 or later. The repository includes the compiled package and TypeScript declarations. This command uses GitHub directly.
-
-```sh
-npm install github:TriunaLabs/vizintent
-```
+## Choose by reader intent
 
 ```js
 import { recommend } from 'vizintent'

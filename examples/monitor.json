@@ -1,0 +1,83 @@
+{
+  "family": "sparklines",
+  "fields": {
+    "time": "time",
+    "series": "series",
+    "value": "value",
+    "target": "target",
+    "threshold": "threshold",
+    "critical": "critical",
+    "low": "low",
+    "high": "high",
+    "stdDev": "stdDev"
+  },
+  "facts": [],
+  "rows": [
+    {
+      "time": "2026-04-01",
+      "series": "North",
+      "value": 44,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 4
+    },
+    {
+      "time": "2026-04-02",
+      "series": "North",
+      "value": 51,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 7
+    },
+    {
+      "time": "2026-04-03",
+      "series": "North",
+      "value": 49,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 5
+    },
+    {
+      "time": "2026-04-04",
+      "series": "North",
+      "value": 55,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 9
+    },
+    {
+      "time": "2026-04-05",
+      "series": "North",
+      "value": 58,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 7
+    },
+    {
+      "time": "2026-04-06",
+      "series": "North",
+      "value": 53,
+      "target": 52,
+      "threshold": 60,
+      "critical": 67,
+      "low": 43,
+      "high": 57,
+      "stdDev": 4
+    }
+  ]
+}

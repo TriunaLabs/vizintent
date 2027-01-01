@@ -3,7 +3,7 @@ import { facts, ids, intents, roles, rules } from './catalog.mjs';
 const registry = rules;
 export const catalog = () => structuredClone(registry);
 export const vocabulary = () => ({ intents: [...intents], roles: [...roles], facts: [...facts], visuals: [...ids] });
-const numeric = new Set(['value', 'target', 'x', 'y', 'size']);
+const numeric = new Set(['value', 'target', 'threshold', 'critical', 'low', 'high', 'stdDev', 'x', 'y', 'size']);
 const isRecord = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const absent = (v) => v == null || (typeof v === 'string' && !v.trim());
 function guard(ok, message) {
@@ -13,7 +13,11 @@ function guard(ok, message) {
 function validate(r) {
     guard(Boolean(isRecord(r)), 'Expected a JSON object.');
     for (const key of Object.keys(r)) {
-        guard(['intent', 'fields', 'facts', 'rows', 'profile', 'prefer', 'limit'].includes(key), 'Unknown option ' + key);
+        guard(['family', 'intent', 'fields', 'facts', 'rows', 'profile', 'prefer', 'limit'].includes(key), 'Unknown option ' + key);
+    }
+    if (r.family !== undefined) {
+        guard(['charts', 'diagrams', 'sparklines'].includes(r.family), 'Unknown visual family.');
+        guard(r.intent === undefined, 'Choose a family for automatic selection or give an explicit intent.');
     }
     if (r.intent !== undefined)
         guard(intents.includes(r.intent), 'Unknown intent. Use vocabulary() for valid choices.');
@@ -75,6 +79,73 @@ function infer(rows, intent) {
     if (!intent || !['compare', 'rank', 'composition', 'trend', 'change', 'distribution', 'spark-trend', 'spark-volume'].includes(intent))
         return {};
     return fields.value ? fields : {};
+}
+// Automatic selection is opt-in. Match canonical names only. Never assume that
+// unrelated numeric columns are measures or that percentages form a whole.
+function canonical(rows) {
+    const keys = new Set(rows.flatMap(row => Object.keys(row)));
+    const fields = {};
+    for (const role of roles)
+        if (keys.has(role))
+            fields[role] = role;
+    return fields;
+}
+function decide(family, f, evidence) {
+    if (!family)
+        return [];
+    if (family === 'diagrams') {
+        if (f.step && (f.start || f.end))
+            return ['schedule', 'Task boundaries call for a schedule.'];
+        if (f.step && f.time)
+            return ['chronology', 'Dated events form a timeline.'];
+        if (f.step && f.order)
+            return f.owner
+                ? ['handoffs', 'An ordered step list includes responsible owners.']
+                : ['process', 'Step names and positions define a process.'];
+        if (!f.from || !f.to)
+            return [];
+        if (evidence.has('states'))
+            return evidence.has('authoritative-rules')
+                ? ['allowed-transitions', 'An authoritative model defines permitted state changes.']
+                : ['observed-transitions', 'Transitions need event evidence when no rule source is supplied.'];
+        if (evidence.has('messages'))
+            return ['sequence', 'Messages need participants, labels and a send order.'];
+        if (evidence.has('branching'))
+            return ['decisions', 'Branches distinguish decisions from generic links.'];
+        if (evidence.has('reporting-lines'))
+            return ['reporting', 'The links identify reporting relationships.'];
+        if (evidence.has('hierarchical'))
+            return ['hierarchy', 'The links describe containment.'];
+        if (evidence.has('prerequisites'))
+            return ['dependencies', 'Links represent prerequisites.'];
+        if (evidence.has('payloads'))
+            return ['data-flow', 'The labels describe exchanged data.'];
+        if (evidence.has('components'))
+            return ['architecture', 'Links join system components.'];
+        return ['connections', 'Endpoints establish connections without asserting direction of authority or causation.'];
+    }
+    if (f.time && f.value) {
+        const spark = family === 'sparklines';
+        if (f.target || f.threshold || f.critical || f.low || f.high || f.stdDev)
+            return [spark ? 'spark-monitor' : 'monitor', 'The mapped references determine which comparisons are possible.'];
+        return [spark ? 'spark-trend' : 'trend', f.series ? 'Time, a measure and a series identifier support separate paths. Stacking requires confirmed parts.' : 'One measure over time shows a trend.'];
+    }
+    if (family === 'sparklines')
+        return [];
+    if (f.from && f.to && f.value && evidence.has('measured-flow'))
+        return ['flow', 'Links carry measured quantities.'];
+    if (f.x && f.y)
+        return ['relationship', 'Two numeric coordinates describe a relationship.'];
+    if (f.value && evidence.has('observations'))
+        return ['distribution', 'Individual observations reveal a distribution.'];
+    if (f.category && f.value) {
+        if (f.series)
+            return ['matrix', 'Two categorical fields and one measure form a matrix.'];
+        if (evidence.has('parts'))
+            return ['composition', 'Confirmed parts of a whole support composition. The category count affects which forms qualify.'];
+        return ['compare', 'One measure grouped by category supports a comparison. The number and length of labels affect the ranking.'];
+    }
+    return [];
 }
 function invalidTree(rows, from, to) {
     const parent = new Map();
@@ -170,7 +241,7 @@ function inspect(rows, fields, signals) {
     return profile;
 }
 // Repeated periods across series are expected. Repeats within one series are ambiguous.
-function inspectSparks(rows, fields, profile, signals) {
+function inspectPeriods(rows, fields, profile, signals) {
     const { time, value, series, target } = fields;
     if (!time || !value)
         return;
@@ -188,8 +259,19 @@ function inspectSparks(rows, fields, profile, signals) {
         history.periods.add(t);
         if (!absent(row[value])) {
             history.readings++;
+            const field = (name) => name && Object.hasOwn(row, name) ? row[name] : undefined;
+            const low = field(fields.low), high = field(fields.high);
+            const limit = field(fields.threshold), critical = field(fields.critical);
+            const sd = field(fields.stdDev), center = row[value];
             if (target && absent(row[target]))
                 signals.add('unpairedTarget');
+            if ((fields.low || fields.high) && (!Number.isFinite(low) || !Number.isFinite(high) || low > high))
+                signals.add('invalidRange');
+            if ((fields.threshold || fields.critical) && (!Number.isFinite(limit) ||
+                (fields.critical && (!Number.isFinite(critical) || critical < limit))))
+                signals.add('invalidThreshold');
+            if (fields.stdDev && (!Number.isFinite(sd) || sd < 0 || !Number.isFinite(center + sd) || !Number.isFinite(center - sd)))
+                signals.add('invalidSpread');
         }
         groups.set(group, history);
     }
@@ -270,15 +352,17 @@ function evaluate(rule, intent, fields, signals) {
 }
 export function recommend(input) {
     validate(input);
-    const { rows, intent, prefer, limit = 3 } = input;
+    const { rows, family, prefer, limit = 3 } = input;
     const signals = new Set(input.facts);
-    const fields = input.fields ? { ...input.fields } : rows ? infer(rows, intent) : {};
+    const fields = input.fields ? { ...input.fields } : rows ? family ? canonical(rows) : infer(rows, input.intent) : {};
+    const [goal, basis] = decide(family, fields, signals);
+    const intent = input.intent ?? goal;
     const profile = rows ? inspect(rows, fields, signals) : { ...input.profile };
     if (rows || Object.keys(fields).length)
         signals.add('records');
     derive(profile, fields, signals);
-    if (rows && intent?.startsWith('spark-'))
-        inspectSparks(rows, fields, profile, signals);
+    if (rows && (intent?.startsWith('spark-') || intent === 'monitor'))
+        inspectPeriods(rows, fields, profile, signals);
     const warnings = [];
     if (rows && !input.fields && Object.keys(fields).length)
         warnings.push('Inferred field roles. Check their meaning before drawing.');
@@ -290,14 +374,14 @@ export function recommend(input) {
         warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.');
     if (intent === 'observed-transitions')
         warnings.push('These paths describe observations. Other paths may be allowed.');
-    const result = { version: '0.2.0', status: 'needs-input', intent: intent ?? null,
-        fields, profile, warnings, recommendation: null, alternatives: [], exclusions: [] };
+    const result = { version: '0.3.0', status: 'needs-input', intent: intent ?? null,
+        fields, profile, warnings, ...(basis ? { basis } : {}), recommendation: null, alternatives: [], exclusions: [] };
     if (!intent) {
-        result.question = 'What should the reader learn or decide?';
+        result.question = family ? 'Which fields and evidence describe the ' + family + ' input? Supply a role mapping or choose an intent.' : 'What should the reader learn or decide?';
         return result;
     }
     if ((profile.seriesCount ?? 0) > 1 && !fields.series &&
-        (intent.startsWith('spark-') || ['trend', 'compare', 'composition', 'rank', 'matrix', 'change'].includes(intent))) {
+        (intent.startsWith('spark-') || ['monitor', 'trend', 'compare', 'composition', 'rank', 'matrix', 'change'].includes(intent))) {
         result.question = 'Which field identifies the ' + profile.seriesCount + ' series?';
         warnings.push('The profile describes multiple series but the mapping would collapse them.');
         return result;
@@ -305,6 +389,8 @@ export function recommend(input) {
     const candidates = [];
     for (const rule of registry) {
         if (rule.intents[intent] === undefined && rule.id !== prefer)
+            continue;
+        if (family && rule.family !== family)
             continue;
         const outcome = evaluate(rule, intent, fields, signals);
         if (Array.isArray(outcome))
@@ -331,6 +417,15 @@ export function recommend(input) {
         warnings.push('The table preserves available records. Check missing roles before drawing a chart.');
     if (!rows && (best.family === 'charts' || best.family === 'sparklines'))
         warnings.push('Metadata only. Verify signs, coverage and units before rendering.');
+    if (intent === 'monitor' || intent === 'spark-monitor') {
+        const eligible = [...candidates].sort((a, b) => b.score - a.score).map(c => c.title.toLowerCase());
+        if (family && eligible.length > 1)
+            result.basis = 'The default order for these inputs is ' + eligible.join(', ') + '.';
+        if (fields.stdDev)
+            warnings.push('Use the matching mean as value for a standard deviation band. This band is descriptive.');
+        if (candidates.length > 1)
+            warnings.push('Each recommendation shows its mapped reference fields only. Compare alternatives for other references.');
+    }
     if (chosen && candidates[1] && chosen.score < candidates[1].score)
         warnings.push('Explicit preference overrides the score order.');
     if (candidates.some(c => c !== best && c.score === best.score))

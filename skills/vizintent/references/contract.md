@@ -4,6 +4,21 @@ Use one question per call. Choose the primary comparison, behavior or decision, 
 
 For a dashboard cell or table row, use a sparkline goal. Map one numeric `value` per `time` and optional `series`, with at least two readings in each series. For comparisons to a benchmark, map `target` to a separate numeric column in the same units. Repeat a known constant on each row. A tie is distinct from a missing reading. Supply explicit nulls for periods missing across every series.
 
+## Choose from inputs
+
+When the question is open, use a `family` of `charts`, `sparklines` or `diagrams` in place of `intent`. Supply explicit fields or rows with exact role names. The result explains its inferred intent in `basis`. A family never authorizes guessing facts. To ask a specific question, omit the family and set the intent.
+
+For monitoring, provide time and a numeric value, with a series identifier for multiple tracks. These reference sets compete in a fixed order.
+
+| Fields | Meaning | Points |
+| --- | --- | --- |
+| low, high | Supplied lower and upper bounds in the same units | 99 |
+| threshold, optional critical | Warning cutoff and optional higher critical cutoff | 98 |
+| stdDev | Nonnegative standard deviation paired with a mean in value | 97 |
+| target | Explicit benchmark, including zero | 96 |
+
+Keep one row per time and series. A paired field must be present for each measured value. A blank measurement is a gap. A range is independent of the reading. The standard deviation band represents mean ± one standard deviation. Use `limit: 4` to see all four valid references. Each candidate encodes one reference set.
+
 ## Reader goals
 
 | Intent | Question | Typical roles |
@@ -11,6 +26,8 @@ For a dashboard cell or table row, use a sparkline goal. Map one numeric `value`
 | compare | Which group is larger? | category, value, optional series |
 | rank | Which comes first? | category, value |
 | trend | What changed over time? | time, value, optional series |
+| monitor | Which references explain a time series? | time, value, optional series and one or more reference sets |
+| spark-monitor | Which references belong in a compact row? | same as monitor |
 | spark-trend | Which way is each row moving? | time, value, optional series |
 | spark-volume | How big was each period’s total? | time, value, optional series |
 | spark-target | When did the value cross a benchmark? | time, value, target, optional series |

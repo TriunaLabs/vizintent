@@ -65,17 +65,25 @@ function setMode(mode,ds=state[mode][0],vi=state[mode][1]){
   source=sets[mode][ds]
   view=source.views[vi]
   const {intent,fields,facts,prepare}=view
-  req={intent,fields,facts,rows:prepare?prepare(source.rows):source.rows}
+  if(view.rows)source={...source,rows:view.rows}
+  const automatic=intent==='auto'
+  req={...(automatic?{family,limit:4}:{intent}),fields,facts,rows:prepare?prepare(source.rows):source.rows}
+  $('#pick').hidden=automatic&&!source.custom
+  $('#prompt').textContent=automatic&&!source.custom?'Which inputs are available?':'What do you want to show?'
+  $('#mobileView').setAttribute('aria-label',$('#prompt').textContent)
+  $('#inputBasis').hidden=!automatic
+  $('#inputBasis').innerHTML=automatic?'<strong>Inputs</strong>'+[...Object.keys(fields),...facts].map(k=>'<span>'+esc(k)+'</span>').join(''):''
   for(const f of Object.keys(sets))$('#'+f).setAttribute('aria-pressed',String(f===mode))
   $('#sample').innerHTML=options(sets[mode].map(s=>s.name),ds)
   $('#rowCount').textContent=source.rows.length+' rows'
   $('#dataPeek').innerHTML=preview(source.rows)
   const labels=source.views.map(v=>v.label)
-  $('#views').innerHTML=labels.map((s,i)=>'<button aria-pressed="'+(i===vi)+'" data-view="'+i+'">'+icon(shapes[source.views[i].intent]?source.views[i].intent:family==='charts'?'chart':(['hierarchy','architecture','reporting','connections'].includes(source.views[i].intent)?'nodes':'process'))+esc(s)+'<span class="radio">'+(vi===i?icon('check'):'')+'</span></button>').join('')
+  $('#views').innerHTML=labels.map((s,i)=>'<button aria-pressed="'+(i===vi)+'" data-view="'+i+'">'+icon(automatic?(family==='sparklines'?'mini':family==='diagrams'?'nodes':'chart'):shapes[source.views[i].intent]?source.views[i].intent:family==='charts'?'chart':(['hierarchy','architecture','reporting','connections'].includes(source.views[i].intent)?'nodes':'process'))+esc(s)+'<span class="radio">'+(vi===i?icon('check'):'')+'</span></button>').join('')
   $('#mobileView').innerHTML=options(labels,vi)
   $('#mobileView').disabled=labels.length===1
   result=recommend(req)
   choices=[result.recommendation,...result.alternatives].filter(Boolean)
+  $('#choices').classList.toggle('four',choices.length===4)
   history.replaceState(null,'','#'+family+(source.custom?'':'/'+source.id+'/'+vi))
   choose(0)
 }
@@ -104,7 +112,11 @@ function replot(){
 function thumbnail(id){
   const a='#277d68',b='#9389da',c='#f3a164'
   let html=''
-  if(id.startsWith('spark-')){
+  if(id.endsWith('-band')||id.endsWith('threshold-line')||id==='target-line'){
+    const band=id.endsWith('-band')
+    html=(band?'<path d="M3 20L16 7 29 12 43 3 55 8 67 2V16L55 25 43 18 29 33 16 24 3 37Z" fill="'+(id.includes('spread')?'#d9d4f7':'#bce3d4')+'"/>':'<path d="M2 20h66" stroke="#7061b5" stroke-dasharray="6 3" stroke-width="2"/>')+
+      '<path d="M3 28L16 15 29 23 43 11 55 17 67 9" fill="none" stroke="'+a+'" stroke-width="2.8"/>'
+  }else if(id.startsWith('spark-')){
     if(['spark-line','spark-area','spark-target-line'].includes(id)){
       const path='M3 28 12 18 20 25 28 13 35 22 43 9 51 16 58 13 66 5'
       if(id==='spark-area')html+='<path d="'+path+'V36H3Z" fill="#aadacc"/>'
@@ -153,6 +165,10 @@ function choose(i){
   $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')
   $('#choices').innerHTML=choices.map((c,j)=>'<button data-choice="'+j+'" aria-pressed="'+(i===j)+'">'+thumbnail(c.id)+'<span>'+esc(c.title)+'<small><b>'+c.score+'</b> / 100</small></span>'+(j===0?'<span class="top" title="Top recommendation" aria-label="Top recommendation">'+icon('spark')+'</span>':'')+'</button>').join('')||'<p>Review the exclusions for this question.</p>'
   $('#explanation').innerHTML=icon('spark')+'<div><strong>'+(current?i===0?'Why this works':'Why consider it':'Evidence matters')+'</strong> '+esc(current?.reasons[0].reason??(view.intent==='allowed-transitions'?'A log tells you what happened. The policy tells you what was allowed.':'Check the required fields in scoring details.'))+'</div>'
+  if(result.basis){
+    const explanation=$('#explanation div')
+    explanation.innerHTML='<strong>'+(i===0?'Why this works':'Why consider it')+'</strong> '+esc(result.basis)+' '+esc(current?.reasons[0].reason??'Check the exclusions.')
+  }
   $('#status').textContent=current?current.title+' selected. Score '+current.score+' out of 100.':result.question
   replot()
 }
@@ -166,6 +182,7 @@ function scaleMode(independent){
 $('#shared').onclick=()=>scaleMode(false)
 $('#independent').onclick=()=>scaleMode(true)
 scaleMode(false)
+$('#pick').onclick=()=>setMode(family,sets[family].findIndex(s=>s.id==='inputs'),0)
 $('#sample').onchange=e=>setMode(family,+e.target.value,0)
 $('#views').onclick=e=>{
   const b=e.target.closest('button')
@@ -177,7 +194,7 @@ $('#choices').onclick=e=>{
   if(b){choose(+b.dataset.choice);$('#choices [aria-pressed=true]').focus({preventScroll:true})}
 }
 for(const f of Object.keys(sets))$('#'+f).onclick=()=>setMode(f)
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose Pick from inputs to see how fields change the result. Switch between a measure alone, a target, two cutoffs, supplied bounds and a standard deviation. With all references present, choose any ranked alternative to inspect its encoding.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -214,7 +231,7 @@ async function download(type){
   const text={
     json:data,
     mjs:"import { recommend } from 'vizintent'\n\nconst input = JSON.parse("+JSON.stringify(data)+")\nconsole.log(recommend(input))\n",
-    md:['# '+view.title,'Goal — '+view.intent,...choices.map(c=>'## '+c.title+' ('+c.score+'/100)\n\n'+c.reasons.map(r=>r.reason).join(' ')+'\n\n'+c.caution+'\n\n'+JSON.stringify(c.mapping).replaceAll('<','&lt;')),...result.warnings,...result.exclusions.map(e=>e.id+' — '+e.reasons.join(' ')),result.question].filter(Boolean).join('\n\n')
+    md:['# '+view.title,'Goal — '+result.intent,result.basis,...choices.map(c=>'## '+c.title+' ('+c.score+'/100)\n\n'+c.reasons.map(r=>r.reason).join(' ')+'\n\n'+c.caution+'\n\n'+JSON.stringify(c.mapping).replaceAll('<','&lt;')),...result.warnings,...result.exclusions.map(e=>e.id+' — '+e.reasons.join(' ')),result.question].filter(Boolean).join('\n\n')
   }
   if(text[type]) save(new Blob([text[type]],{type:'text/plain;charset=utf-8'}),type)
   else{

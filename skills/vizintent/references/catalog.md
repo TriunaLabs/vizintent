@@ -19,12 +19,16 @@ Roles alone do not guarantee eligibility. Check the evidence requirements in the
 | [Line](charts/line.md) | trend, change | time, value |
 | [Lollipop](charts/lollipop.md) | rank, compare | value, category |
 | [100% stacked bar](charts/percent-bar.md) | composition | category, value, series |
+| [Range band](charts/range-band.md) | monitor | time, value, low, high |
 | [Sankey](charts/sankey.md) | flow, observed-transitions | from, to, value |
 | [Scatterplot](charts/scatter.md) | relationship, prioritize | x, y |
 | [Slopegraph](charts/slope.md) | change, trend | time, value, series |
 | [Small multiples](charts/small-multiples.md) | trend, compare | time, value, series |
+| [Standard deviation band](charts/spread-band.md) | monitor | time, value, stdDev |
 | [Stacked area](charts/stacked-area.md) | trend, composition | time, value, series |
 | [Stacked bar](charts/stacked-bar.md) | composition, compare | category, value, series |
+| [Target line](charts/target-line.md) | monitor | time, value, target |
+| [Threshold line](charts/threshold-line.md) | monitor | time, value, threshold |
 | [Treemap](charts/treemap.md) | composition, hierarchy | category, value |
 | [Waterfall](charts/waterfall.md) | change | category, value, order |
 
@@ -58,7 +62,10 @@ Roles alone do not guarantee eligibility. Check the evidence requirements in the
 | [Column sparkline](sparklines/spark-column.md) | spark-volume, spark-trend | time, value |
 | [Deviation bars](sparklines/spark-deviation.md) | spark-target, spark-deviation, spark-streak | time, value, target |
 | [Line sparkline](sparklines/spark-line.md) | spark-trend, spark-volume | time, value |
-| [Target line](sparklines/spark-target-line.md) | spark-target, spark-deviation, spark-streak | time, value, target |
+| [Range band sparkline](sparklines/spark-range-band.md) | spark-monitor | time, value, low, high |
+| [Standard deviation band sparkline](sparklines/spark-spread-band.md) | spark-monitor | time, value, stdDev |
+| [Target line](sparklines/spark-target-line.md) | spark-target, spark-monitor, spark-deviation, spark-streak | time, value, target |
+| [Threshold line sparkline](sparklines/spark-threshold-line.md) | spark-monitor | time, value, threshold |
 | [Win/loss](sparklines/spark-win-loss.md) | spark-streak, spark-target, spark-deviation | time, value, target |
 
 ## Alternatives

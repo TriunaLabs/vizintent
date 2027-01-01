@@ -1,3 +1,4 @@
+import {reference} from './references.mjs'
 import {area,extent,groups,line as trace,min,pairs,scaleLinear,union} from 'd3'
 
 const green='#16755f', rust='#b34a38', ink='#1c3730', muted='#526960', violet='#6d64b4'
@@ -24,6 +25,7 @@ function streak(points){
 }
 
 export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,tip,trim}){
+  const ref=['spark-threshold-line','spark-range-band','spark-spread-band'].includes(id)?reference(id,fields):null
   const win=id==='spark-win-loss', delta=id==='spark-deviation'
   const target=id==='spark-target-line', compare=win||delta||target
   const bars=delta||win||id==='spark-column', fill=id==='spark-area'
@@ -40,13 +42,13 @@ export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,
     (numeric?trim(fields.time,11)+' ':'')+firstDay+' – '+lastDay
   const withGaps=rows.some(p=>!known(p))||sets.length*periods.length>rows.length
   const mode=win?'Equal marks':sets.length===1?'':perRow?'Separate scales':'Shared scale'
-  const legend=win?'Above / below target · Dash = tie':delta?'Actual − target · Dash = tie':
+  const legend=ref?ref.legend:win?'Above / below target · Dash = tie':delta?'Actual − target · Dash = tie':
     target?'Dashed line = target':bars||fill?'Zero baseline':'Change since first period'
   const footnote=legend+(withGaps?' · × = missing':'')
   frame(W,foot+(small?48:34))
   svg.style('font-variant-numeric','tabular-nums')
   const groupLabel=fields.series||'Measure'
-  const statLabel=win?'Streak':compare?'vs. target':'Change'
+  const statLabel=ref?ref.column:win?'Streak':compare?'vs. target':'Change'
   const maxName=Math.floor(((small?lastX-70:start)-12)/8.4)
   tip(label(3,20,trim(groupLabel,maxName),heading),groupLabel)
   label(small?3:start,small?42:20,range,{...heading,'font-size':small?11:12})
@@ -64,6 +66,7 @@ export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,
     if(win)return [-1,1]
     const values=data.filter(known).map(metric)
     if(bars||fill)values.push(0)
+    if(ref)for(const p of data)if(known(p))values.push(...ref.bounds(p))
     if(target)for(const p of data)if(known(p))values.push(p.target)
     return extent(values)
   }
@@ -74,8 +77,8 @@ export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,
     const points=periods.map(t=>byTime.get(t))
     const first=points[0], latest=points.at(-1)
     const diff=known(latest)&&(compare||known(first))?latest.value-(compare?latest.target:first.value):null
-    const change=win?streak(points):signed(diff)
-    const sign=diff>0?1:diff<0?-1:0
+    const change=ref?ref.status(latest):win?streak(points):signed(diff)
+    const sign=ref?(['High','Low','Critical','Warning'].includes(change)?-1:0):diff>0?1:diff<0?-1:0
     const rowY=top+j*rowH
     const textY=rowY+(small?19:rowH/2+5)
     const y=scaleLinear().domain(perRow?domain(items):common).range([rowY+rowH-10,rowY+(small?32:10)])
@@ -87,6 +90,7 @@ export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,
     label(statX,textY-1,change,{...middle,'font-weight':700,'font-size':12.5,fill:sign>0?'#11634d':sign<0?'#9b392b':muted})
     if(bars||fill)line(start,base,stop,base,{stroke:'#b2c3bd'})
     if(!bars){
+      if(ref)ref.draw(points,i=>x(periods[i]),y,el)
       const generator=trace().defined(known).x((_,i)=>x(periods[i]))
       if(fill){
         const areaPath=area().defined(known).x((_,i)=>x(periods[i])).y0(base).y1(p=>y(p.value))
@@ -117,7 +121,7 @@ export function drawSparklines(id,rows,fields,perRow,{svg,frame,W,el,line,label,
       }
       const when=numeric?fields.time+' '+t:p?.time??time(t)
       const detail=when+' · '+(known(p)?fields.value+' '+p.value:'Missing')+
-        (compare&&known(p)?' · '+fields.target+' '+p.target+' ('+signed(p.value-p.target)+')':'')
+        (ref&&known(p)?' · '+ref.details(p):compare&&known(p)?' · '+fields.target+' '+p.target+' ('+signed(p.value-p.target)+')':'')
       summary.push(detail)
       const l=i?(cx+x(periods[i-1]))/2:start-3
       const r=i===periods.length-1?stop+3:(cx+x(periods[i+1]))/2

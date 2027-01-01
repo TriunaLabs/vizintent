@@ -1,6 +1,6 @@
 # VizIntent selection specification
 
-**Version 0.2.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.3.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## 1. Scope
 
@@ -14,7 +14,8 @@ The package exports `recommend(request)`, `catalog()` and `vocabulary()`. The la
 
 | Request member | Meaning |
 | --- | --- |
-| `intent` | One [reader goal](skills/vizintent/references/contract.md). Omission returns a clarification. |
+| `intent` | One [reader goal](skills/vizintent/references/contract.md). Omit to select automatically with a family. |
+| `family` | Choose from charts, sparklines or diagrams using input roles and evidence. Give either family or intent. Omit both for a clarification. |
 | `fields` | Map semantic roles to nonempty source names, for instance `{"time":"week","value":"visits"}`. |
 | `facts` | Array of supported evidence tokens. Absence of a fact means it is unconfirmed. |
 | `rows` | Nonempty array of record objects. Supply prepared data at the desired grain. |
@@ -24,11 +25,25 @@ The package exports `recommend(request)`, `catalog()` and `vocabulary()`. The la
 
 Do not include data in this call that you would not expose to your application. The selector runs in memory, makes no requests, and returns field names and profile statistics rather than rows. When using a hosted agent, its own handling of input is separate.
 
+### Selecting from inputs
+
+With a family, map fields explicitly or supply rows using exact role names. Unknown columns are ignored. The first supported shape selects a goal. Evaluate the rules for that goal within the family. The result includes a plain-language `basis`, field mappings and exclusions. Unsupported inputs yield `needs-input`. Preferences cannot override eligibility.
+
+- Charts and sparklines first look for time plus value. Reference columns select monitoring. Ordinary time series select trend. Stacking requires evidence that the series are parts of a whole.
+- Other chart inputs are considered in order of measured flows, numeric pairs, individual observations, categorical pairs with a value, then one category and a value. Confirmed parts select composition for a single category field. Cardinality and label length can change the ranking after the query runs.
+- Diagrams first check steps for a schedule, dates, ownership or order. For endpoints, the precedence is states, messages, branching, reporting, hierarchy, prerequisites, payloads, components, then connections. A state log requires observed-event evidence. Only authoritative rules support permitted transitions.
+
+The [shared examples](examples/decisions.mjs) include expected choices for regression tests. The selector receives just each request. Profiles can provide estimates before a query. Replace them with rows after it runs.
+
+### Monitoring references
+
+`monitor` and `spark-monitor` require unique periods within each series. Rank supplied ranges (99), warning thresholds with an optional critical cutoff (98), dispersion (97) and targets (96). These defaults prioritize explicit bounds. One candidate maps one reference set. Each mapped reference needs a numeric value at every measured point. An invalid pair excludes its own rule. Never assume a missing cutoff is zero. The [input guide](skills/vizintent/references/contract.md) defines roles and units.
+
 ### Profiling
 
 With explicit fields, validate each mapped column against supplied rows. Nulls, empty strings and absent keys count as missing. Every mapped field needs at least one usable value. Numeric roles require finite numbers. Use ISO dates, timestamps with an explicit offset, or one consistent numeric unit for temporal positions. Supply a unique row per plotted cell or aggregate it upstream. The selector does not join, count events, bin, normalize, sort or resample the data.
 
-Without explicit fields, inference is limited to at most two columns and the intents compare, rank, composition, trend, change, distribution, spark-trend and spark-volume. A single numeric column is a value. An unambiguous second string column becomes a category or ISO time. Multiple numeric columns, numeric identifiers and multi-column datasets deserve explicit roles. Inspect the returned fields before drawing.
+With a reader intent and no explicit fields, inference is limited to at most two columns and the intents compare, rank, composition, trend, change, distribution, spark-trend and spark-volume. A single numeric column is a value. An unambiguous second string column becomes a category or ISO time. Multiple numeric columns, numeric identifiers and multi-column datasets deserve explicit roles. Inspect the returned fields before drawing.
 
 Metadata profiles can specify positive integer counts `categoryCount`, `seriesCount`, `timeCount`, a nonnegative integer `maxLabelLength`, and booleans `hasNegative` and `hasMissing`. A profile cannot prove that paths are acyclic, task dates are ordered, flows are balanced or parts cover an entire population. With multiple reported series, requests for trend, comparison, composition, rank, matrix, change or sparklines must identify the series field.
 
@@ -73,8 +88,11 @@ Several channels may share the same role. Two different roles mapped to the same
 | multipleSeries, manySeries | A series field with unknown count or more than one series, or a known count above five, respectively. |
 | singleTime, twoTimes | One or two distinct time positions, respectively. |
 | denseTime | More than 48 distinct periods. This heuristic penalizes some tightly packed bars. |
-| duplicatePeriod, incompleteKey | Repeated period within a sparkline row, or a missing time or mapped series identifier. |
-| shortHistory, unpairedTarget | A sparkline series has fewer than two readings, or a measured reading lacks its mapped target. |
+| duplicatePeriod, incompleteKey | Repeated period within a monitored or sparkline series, or a missing time or mapped series identifier. |
+| shortHistory, unpairedTarget | A monitored or sparkline series has fewer than two readings, or a measured reading lacks its mapped target. |
+| invalidRange | A measured point lacks a bound, or low exceeds high. |
+| invalidThreshold | A warning or mapped critical cutoff is missing, or critical is below the warning level. |
+| invalidSpread | A standard deviation is missing or negative, or either endpoint is nonfinite. |
 | negative, zeroTotal | A negative value exists, or all measured values are zero. Negative values also revoke the parts assumption. |
 | emptyGroup, invalidSize | A group has no positive component for normalization, or a bubble size is nonpositive. |
 | notTree | A directed cycle or more than one parent for a child. |
@@ -92,7 +110,7 @@ For [permitted transitions](examples/transitions.json), a state diagram needs bo
 
 | Result member | Meaning |
 | --- | --- |
-| `version`, `status`, `intent` | Rule version, `recommended` or `needs-input`, and the requested goal or null. |
+| `version`, `status`, `intent` | Rule version, `recommended` or `needs-input`, and the requested or inferred goal or null. |
 | `fields`, `profile` | Mappings and available statistics used to select. |
 | `recommendation`, `alternatives` | The chosen candidate or null, plus other eligible candidates in rank order. |
 | `exclusions` | Array of visual IDs with reasons for rejection within the evaluated set. |
