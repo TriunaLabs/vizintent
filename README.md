@@ -15,14 +15,12 @@
 
 ## Install
 
-Use Node.js 20 or later. The npm registry release is pending. Install the current version from GitHub with npm.
+Use Node.js 20 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install github:TriunaLabs/vizintent
+npm install vizintent
 npx vizintent --vocabulary
 ```
-
-Once the [npm registry listing](https://www.npmjs.com/package/vizintent) shows the TriunaLabs repository, the registry installation command is `npm install vizintent`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -41,6 +39,8 @@ console.log(result.recommendation?.id)  // spark-range-band
 console.log(result.alternatives[0]?.id) // spark-target-line
 console.log(result.basis)
 ```
+
+To install directly from this repository, use `npm install github:TriunaLabs/vizintent`.
 
 ## Pick from inputs
 
