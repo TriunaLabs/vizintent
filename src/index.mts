@@ -1,5 +1,7 @@
 // Generated JS lives in the skill so a copied skill and an installed package run the same engine.
 import { facts, ids, intents, roles, rules } from './catalog.mjs'
+import { recommendMapping, type MappingRequest, type MappingResult } from './mapping.mjs'
+export * from './mapping.mjs'
 import type { derived } from './catalog.mjs'
 
 export type Intent = typeof intents[number]
@@ -350,7 +352,10 @@ function evaluate(rule: Rule, intent: Intent, fields: Fields, signals: Set<Signa
     reasons, caution: rule.caution, alternative: rule.alternative, rule: rule.path }
 }
 
-export function recommend(input: Request): Result {
+export function recommend(input: MappingRequest): MappingResult
+export function recommend(input: Request): Result
+export function recommend(input: Request | MappingRequest): Result | MappingResult {
+  if (input && typeof input === 'object' && 'mapping' in input) return recommendMapping(input)
   validate(input)
   const { rows, family, prefer, limit = 3 } = input
   const signals = new Set<Signal>(input.facts)
@@ -369,7 +374,7 @@ export function recommend(input: Request): Result {
   }
   if (profile.hasMissing) warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.')
   if (intent === 'observed-transitions') warnings.push('These paths describe observations. Other paths may be allowed.')
-  const result: Result = { version: '0.3.0', status: 'needs-input', intent: intent ?? null,
+  const result: Result = { version: '0.4.0', status: 'needs-input', intent: intent ?? null,
     fields, profile, warnings, ...(basis ? { basis } : {}), recommendation: null, alternatives: [], exclusions: [] }
   if (!intent) {
     result.question = family ? 'Which fields and evidence describe the ' + family + ' input? Supply a role mapping or choose an intent.' : 'What should the reader learn or decide?'

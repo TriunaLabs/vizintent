@@ -94,7 +94,10 @@
     <div class="canvas">
       <div class="row canvasHead">
         <div><p class="kicker" id="mapGroup"></p><h2 id="mapTitle" tabindex="-1"></h2></div>
-        <button class="square" id="mapSave" title="Download this selection as JSON" aria-label="Download this selection as JSON"><i data-icon="download"></i></button>
+        <div class="mapFiles">
+          <button id="mapSVG" title="Download the rendered visual as SVG"><i data-icon="download"></i>SVG</button>
+          <button id="mapSave" title="Download this selection as JSON"><i data-icon="download"></i>JSON</button>
+        </div>
       </div>
       <div id="mapControls">
         <div class="row"><h3 id="fieldLabel">Available fields</h3><button id="mapReset" class="link">Reset</button></div>

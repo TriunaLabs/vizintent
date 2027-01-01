@@ -1,7 +1,6 @@
 import './explorer.css'
-import {select,label} from './model.mjs'
-import {forms,sources,library,lookup,linkTo} from './catalog.mjs'
-import {sketch} from './sketch.mjs'
+import {select,label,forms,sources,library,lookup,linkTo} from './catalog.mjs'
+import {render as drawMapping} from './render.mjs'
 
 const $=id=>document.getElementById(id)
 const familyNames={charts:'Charts',diagrams:'Diagrams'}
@@ -91,8 +90,8 @@ export function explorer(esc){
   $('mapClear').onclick=()=>{filter.value='';search.value='';index(true);search.focus()}
   function render(){
     const s=current,src=sources[s.family]
-    const {fields,rows,options,recommendation}=select(s,enabled)
-    const eligible=options.filter(o=>!o.missing.length)
+    const {fields,rows,options,recommendation,request}=select(s,enabled)
+    const eligible=options.filter(o=>!o.missing.length&&!o.problems.length)
     const option=eligible.find(o=>o.type===chosen)??eligible[0]
     chosen=option?.type
     const form=forms[s.family][chosen]
@@ -101,9 +100,11 @@ export function explorer(esc){
     history.replaceState(null,'',linkTo(s,chosen)+query)
     $('mapReset').disabled=defaultState&&chosen===recommendation
     $('mapStatus').textContent=eligible.length+' of '+options.length+' options fit. '+(form?form.title+' selected.':'No match.')
+    const visuals=new Map(eligible.map(o=>[o.type,drawMapping(s,o.type,rows)]))
+    $('mapSVG').disabled=!form
     $('mapResult').innerHTML=form?
-      '<figure>'+sketch(chosen)+'<figcaption>Illustrative sketch</figcaption></figure><div><p class="kicker">'+
-        (chosen===recommendation?'Top match':'Alternative')+'</p><h3>'+esc(form.title)+'</h3>'+
+      '<div class="resultTop"><p class="kicker">'+
+        (chosen===recommendation?'Top match':'Alternative')+'</p><h3>'+esc(form.title)+'</h3></div><figure tabindex="0" aria-label="Scrollable visualization">'+visuals.get(chosen)+'</figure><div class="resultNotes">'+
         '<p><b>Why this fits</b> '+esc(form.why)+'</p><p><b>Watch for</b> '+esc(form.watch)+'</p></div>':
       '<div><p class="kicker">More input needed</p><h3>No matching visual yet</h3><p>To try '+esc(titleOf(s,options[0].type))+
       ', enable '+esc(options[0].missing.map(label).join(' and '))+'.</p></div>'
@@ -113,7 +114,7 @@ export function explorer(esc){
       const missing=o.missing.map(label)
       const note=missing.length?'Add '+missing.join(' + '):o.type===recommendation?'Top match':'Fits'
       return '<button data-form="'+o.type+'" aria-pressed="'+(chosen===o.type)+'" class="'+(missing.length?'needs':'')+'">'+
-       sketch(o.type)+'<span>'+esc(titleOf(s,o.type))+'<small>'+esc(note)+'</small></span></button>'
+       (visuals.has(o.type)?'<span class="mapThumb" aria-hidden="true">'+visuals.get(o.type)+'</span>':'<span class="mapAdd" aria-hidden="true">+</span>')+'<span>'+esc(titleOf(s,o.type))+'<small>'+esc(note)+'</small></span></button>'
     }).join('')
     const stats=fields.map(k=>({field:k,type:fieldType(s,k),distinct:new Set(rows.map(r=>r[k]).filter(v=>v!=null)).size,missing:rows.filter(r=>r[k]==null).length}))
     $('mapSize').textContent=count(rows.length,'row')+' × '+count(fields.length,'field')
@@ -124,7 +125,7 @@ export function explorer(esc){
     $('mapCaption').textContent=rows.length>rowLimit?'First six rows of this example. Download JSON for all selected rows.':'Original sample data by Triuna Labs.'
     $('mapSource').innerHTML='<a href="'+(form?.url??src.url)+'" target="_blank" rel="noopener">'+src.name+' ↗</a> by '+src.authors+
       (s.storyUrl?' · <a href="'+s.storyUrl+'" target="_blank" rel="noopener">Related data story ↗</a>':'')
-    snapshot={schema:'vizintent-mapping/1',family:s.family,id:s.id,title:s.title,fields:stats,rows,
+    snapshot={schema:'vizintent-mapping/1',request:{...request,prefer:chosen},family:s.family,id:s.id,title:s.title,fields:stats,rows,
       facts:s.keys.filter(k=>k.startsWith('+')&&enabled.has(k)).map(label),
       recommendation,selected:chosen??null,options:options.map(o=>({...o,...forms[s.family][o.type]})),source:src,story:s.storyUrl}
   }
@@ -158,6 +159,16 @@ export function explorer(esc){
     const option=current.options.find(o=>o.type===b.dataset.form)
     load(current,option.type,[...enabled,...option.requires])
     $('mapTypes').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  }
+  $('mapSVG').onclick=()=>{
+    const svg=$('mapResult').querySelector('svg').cloneNode(true)
+    svg.setAttribute('width',svg.viewBox.baseVal.width)
+    svg.setAttribute('height',svg.viewBox.baseVal.height)
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}))
+    a.download='vizintent-'+current.id+'-'+chosen+'.svg'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   $('mapSave').onclick=()=>{
     const a=document.createElement('a')

@@ -6,7 +6,7 @@
 
 [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
-[![Pick from inputs showing a heatmap for eight request types across five stages](docs/playground.png)](https://triunalabs.github.io/vizintent/#charts/inputs/3)
+[![VizIntent rendering three violin plots from the 90 sample observations](docs/playground.png)](https://triunalabs.github.io/vizintent/#mappings/charts/samples/violin)
 
 - **Charts** — Switch store revenue from *Trend over time* to *Share of total* and watch the monthly series become annual totals. Select an alternative to compare it with the top pick.
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
@@ -24,7 +24,7 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 - [Process handoffs](https://triunalabs.github.io/vizintent/#mappings/diagrams/process/process) — Remove **Output**, then **Owner**, to go from a process diagram to swimlanes to ordered steps.
 - [Schedule dependencies](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network) — Remove **Days** to keep the prerequisite graph without implying a critical path.
 
-Each example ranks its own eligible choices by how many selected fields and facts they use. The input table updates as you toggle fields. Original sketches illustrate the visual forms. The other playground tabs render data using the published npm selector. The wider reference catalog is specific to the playground.
+**All 291 mappings run through the npm decision engine.** Check or clear fields to rerank the eligible visuals. The playground draws the selected visual from its mapped data and shows the reasoning, assumptions and sample rows. Download **SVG** for the graphic or **JSON** for the decision, including a replayable `request`. The numbers above count individual combinations of a shape and a visual. A chart such as a heatmap can fit several shapes.
 
 ## Install
 
@@ -54,6 +54,57 @@ console.log(result.basis)
 ```
 
 To install directly from this repository, use `npm install github:TriunaLabs/vizintent`.
+
+[![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
+
+## Use the 291 mappings
+
+The mapping API is available in **vizintent 0.4.0**. Use `npm install vizintent@0.4.0` to pin this release. The existing `family` and `intent` calls continue to work.
+
+```js
+import { mappingCatalog, mappingExample, recommend } from 'vizintent'
+
+console.log(mappingCatalog().length) // 291
+const sample = mappingExample('diagrams/process')
+console.log(recommend(sample).recommendation.id) // process
+delete sample.fields.output
+console.log(recommend(sample).recommendation.id) // swimlane
+delete sample.fields.owner
+console.log(recommend(sample).recommendation.id) // steps
+```
+
+For your own data, name a shape and map its roles onto your columns. The selector checks the values and uses only the assumptions you supply.
+
+```js
+import { recommend } from 'vizintent'
+
+const result = recommend({
+  mapping: 'charts/three',
+  rows: [
+    { hours: 2, cost: 35, units: 42 },
+    { hours: 6, cost: 85, units: 90 },
+    { hours: 4, cost: 58, units: 35 }
+  ],
+  fields: { x: 'hours', y: 'cost', size: 'units' },
+  facts: ['volume']
+})
+
+console.log(result.recommendation.key) // charts/three/bubble
+console.log(result.recommendation.mapping)
+console.log(result.exclusions)
+```
+
+Use `mapping: 'auto'` to search across shapes by matching role names. Add `family: 'charts'` or `family: 'diagrams'` to narrow that search. `mappingFacts()` lists supported assumptions. A candidate must pass all required fields, facts and value checks. Eligible options rank by number of requirements met, with ties resolved in catalog order. Use `prefer` for an eligible alternative.
+
+### Try it from the CLI
+
+```sh
+npx vizintent --mappings
+npx vizintent --example=charts/samples | npx vizintent -
+npx vizintent --example=diagrams/schedule-network | npx vizintent -
+```
+
+For a JSON selection downloaded from Mappings, call `recommend(download.request)`. The [complete index](docs/MAPPINGS.md) links to every live example. The npm package returns the decision and field bindings. The playground provides the SVG renderers for the bundled samples.
 
 ## Pick from inputs
 
@@ -97,7 +148,7 @@ npx vizintent node_modules/vizintent/examples/messages.json
 
 VizIntent is a small TypeScript library, CLI and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
-**24 charts · 17 diagrams · 9 sparklines · 2 text alternatives · 36 intents · zero runtime dependencies**
+The original intent catalog contains **24 charts, 17 diagrams, 9 sparklines, 2 text alternatives and 36 intents**. The mapping catalog adds **291 selection rules for 97 data shapes and examples**. The npm package has no runtime dependencies.
 
 [Try an example](examples) · [Selection specification](SPEC.md) · [Visual catalog](skills/vizintent/references/catalog.md) · [Agent skill](skills/vizintent/SKILL.md) · [Credits](ATTRIBUTION.md)
 
@@ -226,7 +277,7 @@ npm run dev --prefix playground
 
 Open `http://127.0.0.1:4185/`. Run `npm run build --prefix playground` to build the static site under `playground/dist`. GitHub Actions deploys that folder to Pages after the library checks pass on main.
 
-The playground bundles [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey), [Dagre](https://github.com/dagrejs/dagre) and [DM Sans](https://github.com/googlefonts/dm-fonts). These dependencies are isolated from the library. View the [bundled licenses](https://triunalabs.github.io/vizintent/third-party.txt) and [font license](https://triunalabs.github.io/vizintent/dm-sans-license.txt).
+The playground bundles [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey), [Dagre](https://github.com/dagrejs/dagre), [US Atlas](https://github.com/topojson/us-atlas), [TopoJSON Client](https://github.com/topojson/topojson-client) and [DM Sans](https://github.com/googlefonts/dm-fonts). These dependencies are isolated from the library. View the [bundled licenses](https://triunalabs.github.io/vizintent/third-party.txt) and [font license](https://triunalabs.github.io/vizintent/dm-sans-license.txt).
 
 ## Credit
 

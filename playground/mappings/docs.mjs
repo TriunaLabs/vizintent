@@ -4,17 +4,17 @@ import { library, forms, linkTo } from './catalog.mjs'
 const site='https://triunalabs.github.io/vizintent/'
 const doc=new URL('../../docs/MAPPINGS.md',import.meta.url)
 const lines=[
-  '# Playground mappings','',
+  '# Deterministic chart and diagram mappings','',
   '[Open the explorer]('+site+'#mappings) · [Download every mapping and example]('+site+'mappings.json) · [Credits and license notices](../ATTRIBUTION.md)','',
   'Choose a shape or search for a visual. Each link below opens the corresponding example with that visual selected. The first result in the playground is the default for the active fields. A different visual can be selected for comparison.','',
-  'The explorer covers the six decision trees and 39 gallery entries in [From Data to Viz](https://www.data-to-viz.com/) by Yan Holtz and Conor Healy, plus all 54 entries in [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/main/skills/diagram-design/references/visual-type-guide.md) by Cathryn Lavery. It includes additional variants described in those sources. The fixtures, rule order, explanations and schematic SVGs are original to VizIntent.','',
+  'The explorer covers the six decision trees and 39 gallery entries in [From Data to Viz](https://www.data-to-viz.com/) by Yan Holtz and Conor Healy, plus all 54 entries in [Diagram Design](https://github.com/cathrynlavery/diagram-design/blob/main/skills/diagram-design/references/visual-type-guide.md) by Cathryn Lavery. It includes additional variants described in those sources. The fixtures, rule order, explanations and data-driven SVGs are original to VizIntent.','',
   '## How selection works','',
   '1. Each example supplies field names, sample rows, assumptions and candidate visuals. A term starting with `+` in the JSON is a fact the user can change, such as whether a hierarchy has a single parent per child.',
   '2. Every required field and assumption must be selected. Missing requirements stay visible in the interface. Selecting a blocked option restores only the inputs it needs.',
   '3. Among eligible candidates, the option using the most fields and assumptions comes first. Ties retain the order in the example. If none qualify, the picker explains which inputs are missing.',
-  '4. The input table follows the checked fields. The sketches illustrate each visual form. Use the Charts, Diagrams and Sparklines tabs for data-bound previews and the scoring rules in the [package specification](../SPEC.md).','',
-  'The extended examples are a playground reference. The JSON includes source revisions, field requirements, examples, preferred results and alternatives. Its mapping IDs are independent of the npm selector vocabulary.','',
-  'To change a mapping, edit the [chart](../playground/mappings/charts.mjs) or [diagram](../playground/mappings/diagrams.mjs) fixtures. Run `node playground/mappings/docs.mjs` to rebuild this index and `npm run build --prefix playground` to verify it.',''
+  '4. The input table follows the checked fields. Each visual uses the values in its required columns. See the [package specification](../SPEC.md) for the ranking and evidence checks.','',
+  'The explorer uses the npm selector. The JSON includes source revisions, field requirements, examples, preferred results and alternatives. Use a shape such as `charts/three` with `mappingExample()` and pass the result to `recommend()`.','',
+  'To change a mapping, edit the [chart](../src/mappings/charts.mjs) or [diagram](../src/mappings/diagrams.mjs) fixtures. Run `npm run build` and `node playground/mappings/docs.mjs` to rebuild this index and `npm run build --prefix playground` to verify it.',''
 ]
 for(const family of ['charts','diagrams']){
   const examples=library.filter(s=>s.family===family)

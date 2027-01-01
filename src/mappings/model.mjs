@@ -48,15 +48,3 @@ export function definitions(lines){
 }
 export const label=k=>k.startsWith('+')?facts[k.slice(1)]:k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())
 export const keysOf=s=>[...s.columns,...new Set(s.options.flatMap(o=>o.requires.filter(k=>k.startsWith('+'))))]
-export function select(sample,enabled) {
-  const available=new Set(enabled)
-  const fields=sample.columns.filter(k=>available.has(k))
-  const rows=sample.rows.map(row=>Object.fromEntries(fields.map(k=>[k,row[k]])))
-  const options=sample.options.map(({type,requires})=>{
-    const missing=requires.filter(k=>!available.has(k))
-    return {type,requires,missing}
-  })
-  // More evidence takes precedence. Equal matches keep the curated order.
-  options.sort((a,b)=>a.missing.length-b.missing.length||b.requires.length-a.requires.length)
-  return {fields,rows,options,recommendation:options.find(o=>!o.missing.length)?.type??null}
-}

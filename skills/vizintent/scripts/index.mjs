@@ -1,5 +1,7 @@
 // Generated JS lives in the skill so a copied skill and an installed package run the same engine.
 import { facts, ids, intents, roles, rules } from './catalog.mjs';
+import { recommendMapping } from './mapping.mjs';
+export * from './mapping.mjs';
 const registry = rules;
 export const catalog = () => structuredClone(registry);
 export const vocabulary = () => ({ intents: [...intents], roles: [...roles], facts: [...facts], visuals: [...ids] });
@@ -351,6 +353,8 @@ function evaluate(rule, intent, fields, signals) {
         reasons, caution: rule.caution, alternative: rule.alternative, rule: rule.path };
 }
 export function recommend(input) {
+    if (input && typeof input === 'object' && 'mapping' in input)
+        return recommendMapping(input);
     validate(input);
     const { rows, family, prefer, limit = 3 } = input;
     const signals = new Set(input.facts);
@@ -374,7 +378,7 @@ export function recommend(input) {
         warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.');
     if (intent === 'observed-transitions')
         warnings.push('These paths describe observations. Other paths may be allowed.');
-    const result = { version: '0.3.0', status: 'needs-input', intent: intent ?? null,
+    const result = { version: '0.4.0', status: 'needs-input', intent: intent ?? null,
         fields, profile, warnings, ...(basis ? { basis } : {}), recommendation: null, alternatives: [], exclusions: [] };
     if (!intent) {
         result.question = family ? 'Which fields and evidence describe the ' + family + ' input? Supply a role mapping or choose an intent.' : 'What should the reader learn or decide?';

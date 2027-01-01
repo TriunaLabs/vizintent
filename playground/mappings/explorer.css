@@ -20,7 +20,7 @@
 .mapDownload{width:100%;border-top:1px solid var(--line);padding:16px;color:var(--green);font-size:.85rem}
 #mapWorkspace{min-width:0;scroll-margin-top:8px}
 #mapWorkspace .canvas{padding-bottom:20px}
-#mapWorkspace .canvasHead>div{flex:1;min-width:145px}
+#mapWorkspace .canvasHead>div:first-child{flex:1;min-width:145px}
 #mapControls{border-top:1px solid var(--line);margin:18px 0 21px;padding-top:14px}
 #mapFields,#mapFacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 #mapMeaning{margin-top:13px}
@@ -29,10 +29,18 @@
 #mapControls label:has(:checked){color:var(--dark);border-color:#c5ded4;background:#f1f8f4}
 #mapControls label:hover{border-color:var(--green)}
 #mapControls label:focus-within,#mapIndex button:focus-visible{outline:2px solid #6554c1;outline-offset:1px}
-#mapResult{display:flex;align-items:center;gap:clamp(18px,2.3vw,32px);background:#f6f9f7;border:1px solid #d9e9e1;border-radius:13px 13px 0 0;padding:22px}
-#mapResult figure{margin:0;flex:0 0 32%;max-width:245px}
+#mapResult{background:white;border:1px solid #d9e9e1;border-radius:13px 13px 0 0;padding:20px 22px 0}
+#mapResult figure{margin:10px 0 16px;overflow:auto;scrollbar-width:thin;max-height:540px}
 #mapResult svg{width:100%;display:block}
-#mapResult figcaption{font-size:.76rem;color:var(--muted);text-align:center;margin-top:9px}
+#mapResult figure svg{min-width:555px;max-width:900px;margin:auto}
+#mapResult .resultTop{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mapResult .resultNotes{border-top:1px solid #e2ece6;padding:7px 0 15px}
+.mapThumb,.mapAdd{display:grid;place-items:center;flex:none;width:62px}
+.mapThumb svg{width:100%;max-height:54px}
+.mapAdd{color:var(--muted);font-size:1.2rem}
+#mapWorkspace .mapFiles{display:flex;gap:8px;align-items:center}
+#mapSVG,#mapSave{color:var(--green);font-size:.83rem;font-weight:700}
+#mapSVG:disabled{opacity:.5;cursor:default}
 #mapResult h3{font-size:clamp(1.3rem,1.9vw,1.6rem);line-height:1.25;letter-spacing:-.036em;margin-top:4px}
 #mapResult p:not(.kicker){font-size:.895rem;color:#425d54;line-height:1.55;margin-top:8px}
 #mapResult b{color:var(--ink);margin-right:4px}
@@ -59,7 +67,7 @@
 }
 @media(min-width:881px) and (max-width:1060px){
  #mapTypes{grid-template-columns:repeat(2,minmax(0,1fr))}
- #mapTypes svg{width:44px}
+ #mapTypes svg,.mapThumb,.mapAdd{width:44px}
 }
 @media(max-width:880px){
  #mapBrowser section{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:center}
@@ -79,12 +87,14 @@
  #mapIndex{display:grid;width:100%;margin:0;max-height:152px}
  #mapIndex button{flex:0 0 165px;padding:8px}
  #mapBrowser .row{order:0;justify-content:space-between;width:100%}
- #mapResult{display:block;padding:16px}
- #mapResult figure{max-width:180px;margin:0 auto 14px}
+ #mapResult{padding:14px 12px 0}
+ #mapResult figure{margin:12px -8px;max-width:none}
+ #mapResult figure svg{min-width:490px}
+ #mapResult .resultTop{align-items:flex-start;flex-direction:column;gap:2px}
  #mapControls{margin-block:14px;padding-top:10px}
  #mapTypes{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
  #mapTypes button{padding:9px;gap:6px}
- #mapTypes svg{width:47px}
+ #mapTypes svg,.mapThumb,.mapAdd{width:47px}
  #mapFields label,#mapFacts label{min-height:40px}
  #mapWorkspace .row{flex-wrap:wrap}
  #mapNav .icon{display:none}

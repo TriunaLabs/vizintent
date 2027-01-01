@@ -1,6 +1,17 @@
 # VizIntent selection specification
 
-**Version 0.3.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.4.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Mapping requests
+
+A request with a `mapping` property selects the extended catalog. The [mapping index](docs/MAPPINGS.md) lists the shape and visual combinations. Calls without `mapping` use the intent and family contract below.
+
+- `mappingCatalog()` returns a new list of 291 rules with stable `family/shape/visual` keys. Each rule declares its field types, facts, purpose, rationale, caveat and source.
+- `mappingExample('charts/three')` returns an independent request with example rows, explicit field bindings and the fixture's assumptions. Caller data never inherits assumptions from a fixture. `mappingFacts()` gives the fact vocabulary.
+- `mapping` selects one `family/shape` or `auto`. In automatic mode, matching uses the supplied role bindings or exact column names. An optional family narrows the candidates. A field used as an identifier in one shape can have a different meaning in another. Select a shape explicitly when semantics matter.
+- With `fields` supplied, only those role-to-column pairs participate. Without it, the selector uses matching row keys. Duplicate role bindings, empty required columns, type mismatches and failed value checks exclude candidates. Metadata-only requests return a warning. Facts are names such as `volume`. The catalog download uses a leading plus sign to distinguish a required fact from a field.
+- Specificity is the number of required roles plus required facts. Rank eligible candidates by decreasing specificity, then stable catalog order. A preference can promote an eligible visual ID or a full rule key. `limit` counts the recommendation and alternatives together. Exclusions include the rule key, missing terms and reasons. A request with no eligible mapping returns `needs-input`.
+- The playground uses this API to select its visual and projects rows onto that option's required fields. The browser performs visualization-specific transforms and layout. A selection download contains a replayable `request` including the selected preference.
 
 ## 1. Scope
 

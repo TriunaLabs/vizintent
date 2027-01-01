@@ -1,7 +1,7 @@
 import './verify.mjs'
 import './mappings/verify.mjs'
 import { forms, library, sources } from './mappings/catalog.mjs'
-import { facts } from './mappings/model.mjs'
+import { facts } from './mappings/catalog.mjs'
 import { context } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 
