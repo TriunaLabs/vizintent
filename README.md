@@ -2,7 +2,7 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -31,7 +31,7 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.8.0
+npm install vizintent@0.9.0
 npx vizintent --vocabulary
 ```
 
@@ -57,9 +57,54 @@ To install directly from this repository, use `npm install github:TriunaLabs/viz
 
 [![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
 
+## Connect an AI agent
+
+**New in 0.9.0** · [Try the agent tools](https://triunalabs.github.io/vizintent/#agents) · [MCP and function calling guide](docs/AGENTS.md) · [Portable skill](skills/vizintent/SKILL.md)
+
+[![Agent tools playground showing the request for monthly orders, a line chart and its field bindings](docs/agent.png)](https://triunalabs.github.io/vizintent/#agents)
+
+Try **Monthly orders**, edit a value and select **Run tool**. Inspect the JSON result, MCP call and schema. Choose **Create plan** to continue through validation, linting, accessibility and SVG rendering. Try **Missing evidence** to see when the agent should ask a question. The browser runs the same handlers locally with no model or API key.
+
+For clients that accept `mcpServers`, add this entry to your existing configuration. It starts a local stdio server.
+
+```json
+{
+  "mcpServers": {
+    "vizintent": {
+      "command": "npx",
+      "args": ["-y", "--package=vizintent@0.9.0", "vizintent-mcp"]
+    }
+  }
+}
+```
+
+> Compare these readings with their targets. Use VizIntent to explain the strongest visual, check accessibility and render an SVG.
+
+The server offers nine tools, two prompts and two schema resources. For sensitive datasets, send field bindings and a profile. Review what your agent client shares with its provider.
+
+You can also call the tools directly from JavaScript or TypeScript.
+
+```js
+import { callTool, functionTools } from 'vizintent/agent'
+
+const tools = functionTools() // JSON Schema definitions for your agent
+const args = {
+  family: 'sparklines',
+  data: [{ time: 1, value: 45, target: 50 }, { time: 2, value: 56, target: 50 }]
+}
+const result = callTool('vizintent_recommend', args)
+if (result.status === 'recommended') {
+  const { spec } = callTool('vizintent_specify', args)
+  const { content } = callTool('vizintent_render', { spec, data: args.data })
+  console.log(spec.visualization.id, content.slice(0, 4)) // spark-target-line <svg
+} else {
+  console.log(result.question)
+}
+```
+
 ## Interactive Explorer plugins
 
-**New in 0.8.0** · [Open the event explorer](https://triunalabs.github.io/vizintent/#explorer) · [Plugin contract and motion hooks](docs/EXPLORERS.md) · [View state schema](explorer.schema.json)
+**Interactive views** · [Open the event explorer](https://triunalabs.github.io/vizintent/#explorer) · [Plugin contract and motion hooks](docs/EXPLORERS.md) · [View state schema](explorer.schema.json)
 
 [![Service event explorer showing a seven-day timeline, filters, team drill-down buttons and a selected release](docs/explorer.png)](https://triunalabs.github.io/vizintent/#explorer)
 
@@ -323,7 +368,7 @@ npx vizintent node_modules/vizintent/examples/messages.json
 
 ## Library and skill
 
-VizIntent is a small TypeScript library, CLI and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
+VizIntent is a TypeScript library, CLI, MCP server and portable agent skill. It ranks visual options, explains its choices and maps fields to visual elements. It can also recommend a table, a sentence, or a question that needs answering first.
 
 The original intent catalog contains **24 charts, 17 diagrams, 9 sparklines, 2 text alternatives and 36 intents**. The mapping catalog adds **291 selection rules for 97 data shapes and examples**. The selector-only entry point `vizintent/core` has no runtime imports outside the package. The spec API uses [Zod](https://zod.dev/) and [YAML](https://eemeli.org/yaml/).
 
@@ -426,7 +471,7 @@ npx skills add TriunaLabs/vizintent --skill vizintent
 
 > Use $vizintent to choose between a flowchart, a swimlane and a sequence diagram for our returns process. I want to see where responsibility changes hands.
 
-The skill interprets the request. The selector evaluates the structured input. Without Node the agent can still consult the Markdown rules. The selected plan can be handed to a charting library or a diagram authoring tool.
+The skill interprets the request and guides tool use when VizIntent is connected. The selector evaluates the structured input. Without Node the agent can still consult the Markdown rules. The selected plan can be handed to a charting library or a diagram authoring tool.
 
 ## How it works
 

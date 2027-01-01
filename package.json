@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.8.0",
-  "description": "Select, lint and render visualizations with TypeScript, WCAG checks, JSON or YAML specs and interactive Explorer plugins.",
+  "version": "0.9.0",
+  "description": "Deterministic visualization recommendations, specs, linting, accessibility checks and rendering for apps and AI agents. Includes a local MCP server.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -18,7 +18,10 @@
     "recommendations",
     "agent-skills",
     "data-visualization",
-    "interactive-visualization"
+    "interactive-visualization",
+    "mcp",
+    "mcp-server",
+    "ai-agents"
   ],
   "type": "module",
   "sideEffects": false,
@@ -42,10 +45,19 @@
       "types": "./types/events.d.mts",
       "default": "./skills/vizintent/scripts/events.mjs"
     },
-    "./explorer.schema.json": "./explorer.schema.json"
+    "./explorer.schema.json": "./explorer.schema.json",
+    "./agent": {
+      "types": "./types/agent.d.mts",
+      "default": "./skills/vizintent/scripts/agent.mjs"
+    },
+    "./mcp": {
+      "types": "./types/mcp.d.mts",
+      "default": "./skills/vizintent/scripts/mcp.mjs"
+    }
   },
   "bin": {
-    "vizintent": "skills/vizintent/scripts/cli.mjs"
+    "vizintent": "skills/vizintent/scripts/cli.mjs",
+    "vizintent-mcp": "skills/vizintent/scripts/mcp-cli.mjs"
   },
   "files": [
     "skills/vizintent",
@@ -64,7 +76,9 @@
     "docs/review.png",
     "explorer.schema.json",
     "docs/EXPLORERS.md",
-    "docs/explorer.png"
+    "docs/explorer.png",
+    "docs/AGENTS.md",
+    "docs/agent.png"
   ],
   "engines": {
     "node": ">=20.19.0"
@@ -73,13 +87,16 @@
     "build": "node tools/catalog.mjs && tsc -p tsconfig.json && node tools/schema.mjs",
     "test": "node --test",
     "check": "npm run build && tsc --noEmit -p tsconfig.tests.json && npm test",
-    "prepack": "npm run check"
+    "prepack": "npm run check",
+    "mcp": "node skills/vizintent/scripts/mcp-cli.mjs"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "typescript": "~5.9.3"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "d3": "^7.9.0",
     "d3-sankey": "^0.12.3",
     "parse5": "^7.3.0",

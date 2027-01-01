@@ -1,3 +1,4 @@
+import { version as engineVersion } from './version.mjs';
 import { z } from 'zod';
 import { recommend, catalog, mappingCatalog, timeKey } from './index.mjs';
 import { asRule, ruleId, runLint } from './lint.mjs';
@@ -65,7 +66,7 @@ function planPlugin(plugin, request, rows) {
     const ctx = { fields, rows, width: request.width ?? 760, facts: request.facts ?? [], intent: request.intent };
     const reason = evaluate(plugin, ctx);
     return schema.parse({
-        schema: 'vizintent/1', engine: '0.8.0', plugin: { id, version },
+        schema: 'vizintent/1', engine: engineVersion, plugin: { id, version },
         ...(plugin.explorer ? { explorer: plugin.explorer } : {}),
         visualization: { family, id, title: request.title ?? title },
         data: { source: request.source ?? 'data', mode: rows ? 'observed' : 'metadata', ...(rows ? { rowCount: rows.length } : {}) },

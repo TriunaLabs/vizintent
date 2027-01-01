@@ -1,3 +1,4 @@
+import { version as engineVersion } from './version.mjs';
 import { library, forms } from './mappings/catalog.mjs';
 import { facts as conditions } from './mappings/model.mjs';
 const shapes = library;
@@ -158,7 +159,7 @@ export function recommendMapping(input) {
     if (!rows)
         warnings.push('Metadata only. Verify field types and values before drawing.');
     const best = candidates[0] ?? null;
-    return structuredClone({ version: '0.8.0', status: best ? 'recommended' : 'needs-input', recommendation: best,
+    return structuredClone({ version: engineVersion, status: best ? 'recommended' : 'needs-input', recommendation: best,
         alternatives: candidates.slice(1, input.limit ?? candidates.length), exclusions, warnings,
         ...(!best ? { question: 'Which required columns or facts can you supply? See exclusions.' } : {}) });
 }

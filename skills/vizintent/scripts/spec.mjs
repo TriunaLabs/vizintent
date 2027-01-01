@@ -31,7 +31,7 @@ export const schema = z.strictObject({
     })
 });
 export const specSchema = z.toJSONSchema(schema, { target: 'draft-2020-12' });
-function summary(p, fields) {
+export function summary(p, fields) {
     if (!p || !('rowCount' in p))
         return p;
     if (!Number.isSafeInteger(p.rowCount) || p.rowCount < 0 || !Array.isArray(p.fields))

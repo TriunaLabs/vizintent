@@ -35,3 +35,6 @@ jobs:
           ./node_modules/.bin/vizintent --wcag plan.yml
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'; const app=createVizIntent(); app.registerVisualization(goalBars); const plan=app.specify({...goalRequest,prefer:goalBars.id}); if (!app.lint(plan,goalRequest.data).ok) process.exit(1)"
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {eventExplorer,eventRequest} from 'vizintent/examples/events'; const app=createVizIntent(); app.registerExplorer(eventExplorer); const view=app.explore(app.specify(eventRequest),eventRequest.data); view.filter('type',['Incident']); view.drill(view.snapshot().groups[0].value); if (!view.render().includes('data-key=')) process.exit(1)"
+          ./node_modules/.bin/vizintent-mcp --version
+          cp "$GITHUB_WORKSPACE/test/mcp.test.mjs" ./installed-mcp.test.mjs
+          VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test installed-mcp.test.mjs

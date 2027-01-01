@@ -2,6 +2,7 @@ import { reviewRequest } from './review.mjs'
 import {studio} from './studio.mjs'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { agentBrowser } from './agents.mjs'
 import { eventBrowser } from './events.mjs'
 import { explorer } from './mappings/explorer.mjs'
 import { recommend } from '../skills/vizintent/scripts/index.mjs'
@@ -41,6 +42,7 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.datase
 $('#guide').setAttribute('aria-label','How it works')
 const mappings=explorer(esc)
 const events=eventBrowser(esc,icon,dialog)
+const agents=agentBrowser(esc,icon,dialog)
 const modal=$('#modal')
 function dialog(title,body){
   $('#modalTitle').textContent=title
@@ -150,6 +152,7 @@ $('#resetFields').onclick=()=>{
   $('#fieldList input')?.focus({preventScroll:true})
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
+  agents.leave()
   events.leave()
   mappings.leave(mode)
   family=mode
@@ -311,7 +314,7 @@ for(const f of Object.keys(sets))$('#'+f).onclick=()=>{
   if(controls&&(!previous||sets[f][previous.ds].views[previous.vi].intent!=='auto'))return goToInputs(f)
   setMode(f,...state[f],previous?.key)
 }
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Event explorer</h3><p>Filter events, drill into a team and service, then select a mark or log entry. View state saves the filters, path and selection as JSON. Reapply it against the same records.</p><h3>Mappings</h3><p>Explore the full chart and diagram references, using the same mapping rules as the npm package. Each example ranks its options by the required fields and confirmed facts. Each visual uses its mapped columns from the selected rows. Download SVG for the visual or JSON for a replayable request. Search by name, choose an alternative or download the mappings as JSON.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Agent tools</h3><p>Choose a sample, edit tool arguments and inspect what an MCP client would receive. Connect MCP shows a local server configuration.</p><h3>Event explorer</h3><p>Filter events, drill into a team and service, then select a mark or log entry. View state saves the filters, path and selection as JSON. Reapply it against the same records.</p><h3>Mappings</h3><p>Explore the full chart and diagram references, using the same mapping rules as the npm package. Each example ranks its options by the required fields and confirmed facts. Each visual uses its mapped columns from the selected rows. Download SVG for the visual or JSON for a replayable request. Search by name, choose an alternative or download the mappings as JSON.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -450,6 +453,8 @@ $('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
   const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='agents'||mode==='mcp')return agents.open()
+  agents.leave()
   if(mode==='explorer')return events.open()
   events.leave()
   if(mode==='review' || mode==='plugins'){

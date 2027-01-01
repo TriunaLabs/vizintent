@@ -1,6 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.8.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.9.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Agent interface
+
+Version 0.9.0 exposes [nine deterministic agent tools](docs/AGENTS.md) over local MCP stdio and two programmatic interfaces. The portable plan and view versions remain `vizintent/1` and `vizintent-view/1`. Tool definitions include JSON input and output schemas. Each successful call returns the structured result and a JSON text representation. An unmet evidence requirement is a successful recommendation with `status: "needs-input"`. Invalid arguments return a tool error. Calls are stateless and use a fixed list of handlers. The optional skill guides interpretation. No model is needed for selection.
 
 ## Interactive views
 

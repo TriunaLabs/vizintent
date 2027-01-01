@@ -62,7 +62,7 @@ export type ValidationResult = {valid:true, spec:VisualizationSpec} | {valid:fal
 export type SpecFormat = 'json'|'yaml'|'yml'
 export const specSchema = z.toJSONSchema(schema, {target:'draft-2020-12'})
 
-function summary(p: Profile | DataProfile | undefined, fields:Fields): Profile | undefined {
+export function summary(p: Profile | DataProfile | undefined, fields:Fields): Profile | undefined {
   if (!p || !('rowCount' in p)) return p
   if (!Number.isSafeInteger(p.rowCount) || p.rowCount < 0 || !Array.isArray(p.fields)) throw Error('Invalid data profile.')
   const out:Profile = {}

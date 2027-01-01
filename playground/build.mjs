@@ -6,7 +6,7 @@ import { context } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 
 const ctx = await context({
-  entryPoints: ['app.mjs'], bundle: true, format: 'esm', target: 'es2022',
+  entryPoints: ['app.mjs'], bundle: true, metafile:true, format: 'esm', target: 'es2022',
   outdir: 'dist', minify: true, legalComments: 'linked',
   loader: { '.woff2': 'file' }
 })
@@ -20,6 +20,8 @@ await copyFile('node_modules/@fontsource-variable/dm-sans/LICENSE','dist/dm-sans
 const lock = JSON.parse(await readFile('package-lock.json','utf8'))
 const licenses = []
 const root = JSON.parse(await readFile('../package-lock.json','utf8'))
+const {metafile}=await ctx.rebuild()
+const bundled=Object.keys(metafile.inputs)
 const packages = {...lock.packages}
 for(const [folder,meta] of Object.entries(root.packages)){
   if(folder && !meta.dev) packages[folder] = meta
@@ -27,6 +29,7 @@ for(const [folder,meta] of Object.entries(root.packages)){
 for (const [folder, meta] of Object.entries(packages)) {
   if (!folder || folder.includes('esbuild') || folder.includes('@fontsource')) continue
   const directory = root.packages[folder] ? '../'+folder : folder
+  if (!bundled.some(path=>path.startsWith(directory+'/'))) continue
   const name = (await readdir(directory)).find(file=>/^licen[sc]e(\.md|\.txt)?$/i.test(file))
   if (!name) throw Error('Check third-party notice for ' + folder)
   licenses.push(folder.replace('node_modules/','') + ' ' + meta.version + '\n' + await readFile(directory+'/'+name,'utf8'))
@@ -36,6 +39,5 @@ if (process.argv.includes('--serve')) {
   await ctx.watch()
   console.log(await ctx.serve({host:'127.0.0.1',port:4185,servedir:'dist'}))
 } else {
-  await ctx.rebuild()
   await ctx.dispose()
 }

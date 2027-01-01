@@ -57,3 +57,12 @@ host.registerExplorer(plugin)
 session.range('minutes',{min:true})
 // @ts-expect-error selection is a string or numeric key
 session.select(false)
+
+import {listTools, functionTools, callTool, invokeTool, type AgentToolName} from 'vizintent/agent'
+const tool:AgentToolName=listTools()[0].name
+invokeTool(tool,{})
+functionTools()[0].parameters
+const agentPlan:VisualizationSpec=callTool('vizintent_specify',{intent:'trend',data}).spec
+callTool('vizintent_render',{spec:agentPlan,data}).content.toLowerCase()
+// @ts-expect-error tool dispatch accepts only known names
+callTool('unknown',{})

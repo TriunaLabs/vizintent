@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { type Request, type MappingRequest, type Role, type Row, type Profile } from './index.mjs';
+import { type Request, type MappingRequest, type Role, type Row, type Profile, type Fields } from './index.mjs';
 import { type DataProfile } from './profile.mjs';
 type Numeric = 'value' | 'target' | 'threshold' | 'critical' | 'low' | 'high' | 'stdDev' | 'size' | 'x' | 'y';
 type Names<T> = Extract<keyof T, string>;
@@ -192,6 +192,7 @@ export declare const specSchema: z.core.ZodStandardJSONSchemaPayload<z.ZodObject
         caution: z.ZodString;
     }, z.core.$strict>;
 }, z.core.$strict>>;
+export declare function summary(p: Profile | DataProfile | undefined, fields: Fields): Profile | undefined;
 export declare function specify<T extends object = Row>(input: VisualizationRequest<T>): VisualizationSpec;
 export declare function validate(value: unknown, rows?: readonly object[]): ValidationResult;
 export declare function serialize(spec: VisualizationSpec, format?: SpecFormat): string;

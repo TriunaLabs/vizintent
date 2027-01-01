@@ -1,3 +1,4 @@
+import { version as engineVersion } from './version.mjs'
 // Generated JS lives in the skill so a copied skill and an installed package run the same engine.
 import { facts, ids, intents, roles, rules } from './catalog.mjs'
 import { recommendMapping, type MappingRequest, type MappingResult } from './mapping.mjs'
@@ -374,7 +375,7 @@ export function recommend(input: Request | MappingRequest): Result | MappingResu
   }
   if (profile.hasMissing) warnings.push('Missing observations must remain visible as gaps or unknowns. Never silently convert them to zero.')
   if (intent === 'observed-transitions') warnings.push('These paths describe observations. Other paths may be allowed.')
-  const result: Result = { version: '0.8.0', status: 'needs-input', intent: intent ?? null,
+  const result: Result = { version: engineVersion, status: 'needs-input', intent: intent ?? null,
     fields, profile, warnings, ...(basis ? { basis } : {}), recommendation: null, alternatives: [], exclusions: [] }
   if (!intent) {
     result.question = family ? 'Which fields and evidence describe the ' + family + ' input? Supply a role mapping or choose an intent.' : 'What should the reader learn or decide?'

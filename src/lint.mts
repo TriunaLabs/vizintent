@@ -43,7 +43,7 @@ export interface LintRule {
 const name = z.string().trim().min(1)
 const issue = z.strictObject({severity:z.enum(['error','warning','review']),message:name,fix:name})
 export const ruleId = z.string().regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/)
-const policy = issue.extend({
+export const policy = issue.extend({
   id:ruleId,
   family:name.optional(), visual:name.optional(),
   metric:z.enum(['rows','categories','series','missing','width','unit','source']),

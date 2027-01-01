@@ -1,0 +1,71 @@
+/* Agent request editor and response inspector */
+@media(max-width:1450px){header .brand span{display:none}}
+@media(max-width:1310px){header .links span,header .links a .icon:last-child{display:none}}
+@media(max-width:1140px){header nav button .icon{display:none}}
+@media(max-width:940px){
+  header .bar{flex-wrap:wrap;height:auto;gap:0;padding-top:10px}
+  header nav{order:3;width:100%;height:auto;margin-top:5px;gap:0;flex-wrap:wrap}
+  header nav button{min-height:44px;height:auto;flex:1 0 auto;font-size:.87rem;padding:0 3px}
+}
+@media(max-width:525px){header .bar nav button{flex:1 0 31%;min-height:37px}}
+#agentPanel{grid-template-columns:minmax(330px, .78fr) minmax(0,1.22fr);gap:20px 24px;margin-top:25px}
+#agentPanel .row{flex-wrap:wrap}
+.agHeading{grid-column:1/-1}
+.agHeading h1{line-height:1.25;letter-spacing:-.05em;font-size:1.9rem}
+#agentPanel p{font-size:.9rem;color:var(--muted);line-height:1.55}
+.agHeading p{margin-top:4px}
+#agentPanel .canvas{padding:21px 24px;min-width:0;overflow-wrap:anywhere}
+#agentPanel h2{font-size:1.12rem}
+#agentPanel label{font-weight:650;font-size:.88rem;display:inline-block;margin:13px 0 5px}
+#agentPanel .agInput .row label{margin:0}
+#agentPanel .agInput #agHint{font-size:.82rem;margin:8px 0 13px}
+#agTool, #agName{font: .83rem/1.55 Consolas,monospace;color:#134f43}
+#agTool{background-color:#f4f8f5}
+#agArgs,#agPayload,#agConfig,#agVisual pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:2;font:.82rem/1.6 Consolas,monospace;border-radius:10px}
+#agArgs{margin-top:6px;padding:14px 16px;background:#f8faf9;color:#163a33;height:316px}
+.agSubmit{margin-top:16px}
+#agDirty,#agStatus{font-size:.82rem;color:var(--muted)}
+#agStatus{padding:5px 12px;border-radius:20px;color:var(--dark);background:var(--tint);font-weight:650;text-transform:capitalize}
+#agentPanel #agError{color:#a22e14;margin-top:10px}
+#agentPanel #agError:empty{display:none}
+#agNav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:12px 0 18px}
+#agNav button{border:0;border-radius:0;padding:0 13px;font-size:.86rem;color:var(--muted)}
+#agNav button[aria-pressed=true]{color:var(--green);font-weight:710;box-shadow:inset 0 -2px var(--green)}
+#agVisual{min-height:390px}
+#agVisual h3{font-size:1.4rem;letter-spacing:-.043em;margin-bottom:4px}
+#agVisual p+p{margin-top:9px}
+#agVisual p b{color:var(--ink);margin-right:3px}
+#agVisual figure{margin:14px 0}
+#agVisual figcaption{text-align:center;color:var(--muted);font-size:.78rem;margin-top:4px}
+#agVisual img,#agVisual iframe{width:100%;display:block;border:0;max-height:322px;object-fit:contain}
+#agVisual iframe{height:320px}
+.agBindings{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.agBindings span{padding:4px 9px;background:#ecf5ef;color:#1f574b;border-radius:6px;font:.83rem/1.5 Consolas,monospace;max-width:100%}
+#agVisual ul{margin:14px 0;padding:0;list-style:none;max-height:380px;overflow:auto}
+#agVisual li{padding:12px 2px;border-top:1px solid var(--line);font-size:.88rem}
+#agVisual li b{color:#195c4d;margin-right:7px}
+#agActions{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#agNext{color:var(--green);font-weight:650}
+#agPayload,#agConfig,#agVisual pre{background:#153831;color:#ecfaf5;padding:16px;overflow:auto;max-height:455px}
+#agConfig{font-size:.8rem}
+#agPayload{height:455px}
+#agName{max-width:100%}
+@media(max-width:1080px){
+  #agentPanel{gap:15px}
+  #agentPanel .canvas{padding:18px}
+  #agNav button{padding:0 7px}
+}
+@media(max-width:820px){
+  #agentPanel{grid-template-columns:minmax(0,1fr)}
+  #agVisual{min-height:0}
+  #agArgs{height:205px}
+}
+@media(max-width:525px){
+  #agentPanel{margin-top:15px}
+  #agentPanel .canvas{padding:14px}
+  .agHeading h1{font-size:1.55rem}
+  #agNav button{padding:0 3px;font-size:.8rem;flex:1 0 auto}
+  #agArgs{height:180px;font-size:.78rem}
+  #agNext,#agDownload{font-size:.8rem}
+  #agPayload{height:310px}
+}

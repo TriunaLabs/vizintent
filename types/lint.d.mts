@@ -42,7 +42,7 @@ export interface LintRule {
     check: (context: LintContext) => Issue | readonly Issue[] | null;
 }
 export declare const ruleId: z.ZodString;
-declare const policy: z.ZodObject<{
+export declare const policy: z.ZodObject<{
     severity: z.ZodEnum<{
         error: "error";
         warning: "warning";
@@ -89,4 +89,3 @@ export interface Host {
 export declare function runLint(value: unknown, data: readonly object[] | undefined, options: LintOptions, host: Host, accessOnly?: boolean): LintReport;
 export declare function lint(spec: unknown, rows?: readonly object[], options?: LintOptions): LintReport;
 export declare function checkAccessibility(spec: unknown, rows?: readonly object[], options?: Omit<LintOptions, 'rules'>): LintReport;
-export {};

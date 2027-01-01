@@ -17,6 +17,7 @@
     <button id="diagrams"><i data-icon="nodes"></i>Diagrams</button>
     <button id="sparklines"><i data-icon="mini"></i>Sparklines</button>
     <button id="eventNav" aria-pressed="false"><i data-icon="events"></i>Explorer</button>
+    <button id="agentNav" aria-pressed="false"><i data-icon="code"></i>Agent tools</button>
     <button id="mapNav" aria-pressed="false"><i data-icon="grid"></i>Mappings</button>
   </nav>
   <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
@@ -172,6 +173,44 @@
       <section class="canvas evDetail" id="evDetail" aria-live="polite" aria-label="Event details"></section>
     </div>
   </div>
+</main>
+<main id="agentPanel" hidden>
+  <div class="agHeading row">
+    <div><h1>Agent tools</h1><p>Try the tools an AI agent can call. Runs locally in your browser without a model.</p></div>
+    <button id="agConnect"><i data-icon="code"></i>Connect MCP</button>
+  </div>
+  <section class="canvas agInput">
+    <div class="row"><h2>Request</h2><button id="agReset" class="link">Reset sample</button></div>
+    <label for="agSample">Example</label>
+    <select id="agSample"></select>
+    <label for="agTool">Tool</label>
+    <select id="agTool"></select>
+    <p id="agHint"></p>
+    <div class="row"><label for="agArgs">Arguments · JSON</label><button class="link" id="agFormat">Format</button></div>
+    <textarea id="agArgs" spellcheck="false" autocapitalize="off" aria-describedby="agHint"></textarea>
+    <div class="row agSubmit">
+      <span id="agDirty"></span><button class="primary" id="agRun">Run tool <i data-icon="arrow"></i></button>
+    </div>
+    <p id="agError" role="alert"></p>
+  </section>
+  <section class="canvas agOutput">
+    <div class="row"><h2>Response</h2><span id="agStatus" role="status"></span></div>
+    <div id="agNav" role="group" aria-label="Inspect the last tool call">
+      <button data-page="preview">Preview</button>
+      <button data-page="result">Result JSON</button>
+      <button data-page="request">MCP call</button>
+      <button data-page="schema">Schema</button>
+    </div>
+    <div id="agVisual"></div>
+    <div id="agCode" hidden>
+      <div class="row"><code id="agName"></code><button id="agCopy" class="link">Copy JSON</button></div>
+      <pre id="agPayload" tabindex="0" aria-label="JSON for the last run"></pre>
+    </div>
+    <div class="row" id="agActions">
+      <button class="link" id="agDownload"><i data-icon="download"></i>Download result</button>
+      <button id="agNext"></button>
+    </div>
+  </section>
 </main>
 <footer><span>VizIntent by <a href="https://github.com/TriunaLabs">Triuna Labs</a></span>
   <a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md">Specification ↗</a>
