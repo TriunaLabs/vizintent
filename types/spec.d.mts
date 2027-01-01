@@ -43,6 +43,22 @@ declare const a11y: z.ZodObject<{
 export declare const schema: z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    explorer: z.ZodOptional<z.ZodObject<{
+        key: z.ZodString;
+        levels: z.ZodArray<z.ZodString>;
+        facets: z.ZodArray<z.ZodString>;
+        ranges: z.ZodArray<z.ZodString>;
+        search: z.ZodArray<z.ZodString>;
+        motion: z.ZodOptional<z.ZodObject<{
+            duration: z.ZodInt;
+            easing: z.ZodEnum<{
+                linear: "linear";
+                "ease-in": "ease-in";
+                "ease-out": "ease-out";
+                "ease-in-out": "ease-in-out";
+            }>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     plugin: z.ZodOptional<z.ZodObject<{
         id: z.ZodString;
         version: z.ZodString;
@@ -108,6 +124,22 @@ export type SpecFormat = 'json' | 'yaml' | 'yml';
 export declare const specSchema: z.core.ZodStandardJSONSchemaPayload<z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    explorer: z.ZodOptional<z.ZodObject<{
+        key: z.ZodString;
+        levels: z.ZodArray<z.ZodString>;
+        facets: z.ZodArray<z.ZodString>;
+        ranges: z.ZodArray<z.ZodString>;
+        search: z.ZodArray<z.ZodString>;
+        motion: z.ZodOptional<z.ZodObject<{
+            duration: z.ZodInt;
+            easing: z.ZodEnum<{
+                linear: "linear";
+                "ease-in": "ease-in";
+                "ease-out": "ease-out";
+                "ease-in-out": "ease-in-out";
+            }>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>;
     plugin: z.ZodOptional<z.ZodObject<{
         id: z.ZodString;
         version: z.ZodString;

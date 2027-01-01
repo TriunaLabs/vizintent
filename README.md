@@ -1,8 +1,8 @@
 # VizIntent
 
-**Choose a chart, diagram or sparkline from your data. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
+**Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -31,7 +31,7 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.7.0
+npm install vizintent@0.8.0
 npx vizintent --vocabulary
 ```
 
@@ -57,9 +57,40 @@ To install directly from this repository, use `npm install github:TriunaLabs/viz
 
 [![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
 
+## Interactive Explorer plugins
+
+**New in 0.8.0** · [Open the event explorer](https://triunalabs.github.io/vizintent/#explorer) · [Plugin contract and motion hooks](docs/EXPLORERS.md) · [View state schema](explorer.schema.json)
+
+[![Service event explorer showing a seven-day timeline, filters, team drill-down buttons and a selected release](docs/explorer.png)](https://triunalabs.github.io/vizintent/#explorer)
+
+Try **Incident** alone to narrow 55 fictional events down to 17. Choose **Payments** to see three incidents, drill into a service, then select a mark or log entry for details. Use **Data** to paste a local event log. The timeline uses a different shape for each event type and respects reduced-motion settings.
+
+```js
+import { createVizIntent } from 'vizintent'
+import { eventExplorer, eventRequest } from 'vizintent/examples/events'
+
+const app = createVizIntent()
+app.registerExplorer(eventExplorer)
+const plan = app.specify(eventRequest)
+const session = app.explore(plan, eventRequest.data)
+session.filter('type', ['Incident'])
+const payments = session.drill('Payments')
+console.log(payments.groups) // services and their counts
+session.select(payments.keys[0])
+const view = JSON.stringify(session.save())
+const html = session.render({ format: 'html' })
+
+// Replay the view in another session with the same plugin and rows.
+const replay = app.explore(app.parseSpec(app.serialize(plan)), eventRequest.data)
+replay.restore(JSON.parse(view))
+console.log(replay.render({ format: 'html' }) === html) // true
+```
+
+Keep the **plan**, **view state** and **records** separate. Plans carry field bindings and capabilities. Saved views contain filters, search text, drill path and selection, which can be sensitive. HTML includes the filtered data table. SVG and HTML exports are static. Your app controls interaction and animation through the session hooks.
+
 ## Review a visualization or add a plugin
 
-**New in 0.7.0** · [Live review](https://triunalabs.github.io/vizintent/#review) · [Goal Bars demo](https://triunalabs.github.io/vizintent/#plugins) · [API and rule guide](docs/QUALITY.md)
+**Quality checks and plugins** · [Live review](https://triunalabs.github.io/vizintent/#review) · [Goal Bars demo](https://triunalabs.github.io/vizintent/#plugins) · [API and rule guide](docs/QUALITY.md)
 
 [![Review the Goal Bars plugin, change a goal and inspect accessibility findings](docs/review.png)](https://triunalabs.github.io/vizintent/#plugins)
 

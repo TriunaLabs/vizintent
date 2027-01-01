@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VizIntent — Chart, diagram &amp; sparkline playground</title>
-  <meta name="description" content="Try the same data with a different question. Compare charts, diagrams and sparklines, explore scores, and export a visual.">
+  <meta name="description" content="Try the same data with a different question. Explore events, compare charts, diagrams and sparklines, explore scores, and export a visual.">
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./app.css">
   <script type="module" src="./app.js"></script>
@@ -16,6 +16,7 @@
     <button id="charts"><i data-icon="chart"></i>Charts</button>
     <button id="diagrams"><i data-icon="nodes"></i>Diagrams</button>
     <button id="sparklines"><i data-icon="mini"></i>Sparklines</button>
+    <button id="eventNav" aria-pressed="false"><i data-icon="events"></i>Explorer</button>
     <button id="mapNav" aria-pressed="false"><i data-icon="grid"></i>Mappings</button>
   </nav>
   <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
@@ -125,6 +126,52 @@
       <p id="mapSource"></p>
     </div>
   </article>
+</main>
+<main id="eventPanel" hidden>
+  <div class="evTop row">
+    <div><h1>Event explorer</h1><p id="evSource"></p></div>
+    <div class="evButtons">
+      <button id="evEdit"><i data-icon="edit"></i>Data</button>
+      <button id="evState"><i data-icon="code"></i>View state</button>
+      <button class="primary" id="evExport"><i data-icon="download"></i>Export</button>
+    </div>
+  </div>
+  <aside aria-label="Event filters">
+    <section>
+      <div class="row"><h2>Filters</h2><button class="link" id="evReset">Reset all</button></div>
+      <input type="search" id="evSearch" aria-label="Search by title, team, service or ID" placeholder="Search events or services">
+      <fieldset id="evTypes"><legend>Event type</legend></fieldset>
+      <button id="evToggle" class="link" aria-expanded="false" aria-controls="evDates evAnimation">Dates, duration &amp; motion <i data-icon="down"></i></button>
+    </section>
+    <section id="evDates">
+      <h2>Dates <small>UTC</small></h2>
+      <label class="evDate">From <input id="evStart" type="date"></label>
+      <label class="evDate">To <input id="evEnd" type="date"></label>
+      <p id="evError" role="alert"></p>
+      <label class="row" for="evDuration">Minimum duration <output id="evMinutes" for="evDuration"></output></label>
+      <input id="evDuration" type="range" min="0" step="1" value="0">
+    </section>
+    <section id="evAnimation">
+      <label class="evCheck"><input type="checkbox" id="evMotion" checked> Animate changes</label>
+      <p id="evPreference"></p>
+    </section>
+  </aside>
+  <div class="evResults">
+    <section class="canvas evChart">
+      <div class="row">
+        <h2 id="evPath" tabindex="-1"></h2><span id="evCount" role="status"></span>
+      </div>
+      <div id="evChart" tabindex="0" role="region" aria-label="Timeline by UTC day"></div>
+      <p id="evHelp">Select a mark or a log entry for details. Events appear in time order within each visible day.</p>
+      <div id="evGroups"></div>
+    </section>
+    <div class="evSplit">
+      <section class="canvas evLog"><div class="row"><h2>Event log</h2><span>Newest first · UTC</span></div>
+        <div id="evList" role="group" aria-label="Select an event"></div>
+      </section>
+      <section class="canvas evDetail" id="evDetail" aria-live="polite" aria-label="Event details"></section>
+    </div>
+  </div>
 </main>
 <footer><span>VizIntent by <a href="https://github.com/TriunaLabs">Triuna Labs</a></span>
   <a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md">Specification ↗</a>

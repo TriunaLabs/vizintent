@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.7.0",
-  "description": "Choose, lint and render visualizations with TypeScript, WCAG checks, custom rules, plugins and JSON or YAML specs.",
+  "version": "0.8.0",
+  "description": "Select, lint and render visualizations with TypeScript, WCAG checks, JSON or YAML specs and interactive Explorer plugins.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -17,7 +17,8 @@
     "sparklines",
     "recommendations",
     "agent-skills",
-    "data-visualization"
+    "data-visualization",
+    "interactive-visualization"
   ],
   "type": "module",
   "sideEffects": false,
@@ -36,7 +37,12 @@
     "./examples/goal-bars": {
       "types": "./examples/goal-bars.d.mts",
       "default": "./examples/goal-bars.mjs"
-    }
+    },
+    "./examples/events": {
+      "types": "./types/events.d.mts",
+      "default": "./skills/vizintent/scripts/events.mjs"
+    },
+    "./explorer.schema.json": "./explorer.schema.json"
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs"
@@ -55,7 +61,10 @@
     "renderer",
     "docs/spec-editor.png",
     "docs/QUALITY.md",
-    "docs/review.png"
+    "docs/review.png",
+    "explorer.schema.json",
+    "docs/EXPLORERS.md",
+    "docs/explorer.png"
   ],
   "engines": {
     "node": ">=20.19.0"

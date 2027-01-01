@@ -18,7 +18,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: git diff --exit-code -- skills types schema.json
+      - run: git diff --exit-code -- skills types schema.json explorer.schema.json
       - run: npm pack --ignore-scripts
       - name: Verify installed package
         run: |
@@ -34,3 +34,4 @@ jobs:
           ./node_modules/.bin/vizintent --lint node_modules/vizintent/examples/monitor.json --rules=node_modules/vizintent/examples/policies/report.json
           ./node_modules/.bin/vizintent --wcag plan.yml
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'; const app=createVizIntent(); app.registerVisualization(goalBars); const plan=app.specify({...goalRequest,prefer:goalBars.id}); if (!app.lint(plan,goalRequest.data).ok) process.exit(1)"
+          node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {eventExplorer,eventRequest} from 'vizintent/examples/events'; const app=createVizIntent(); app.registerExplorer(eventExplorer); const view=app.explore(app.specify(eventRequest),eventRequest.data); view.filter('type',['Incident']); view.drill(view.snapshot().groups[0].value); if (!view.render().includes('data-key=')) process.exit(1)"

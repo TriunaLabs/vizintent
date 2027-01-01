@@ -11,6 +11,75 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "explorer": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][\\w-]*$"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]*$"
+          }
+        },
+        "facets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]*$"
+          }
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]*$"
+          }
+        },
+        "search": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]*$"
+          }
+        },
+        "motion": {
+          "type": "object",
+          "properties": {
+            "duration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "easing": {
+              "type": "string",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ]
+            }
+          },
+          "required": [
+            "duration",
+            "easing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "key",
+        "levels",
+        "facets",
+        "ranges",
+        "search"
+      ],
+      "additionalProperties": false
+    },
     "plugin": {
       "type": "object",
       "properties": {

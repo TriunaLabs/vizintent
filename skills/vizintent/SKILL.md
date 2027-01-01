@@ -34,4 +34,6 @@ Example request for which states a booking actually visited
 
 The state diagram should be labelled as observed. For a traffic question, check for measured volumes before recommending a Sankey.
 
+For a question that calls for interactive event exploration, use the npm API with a trusted Explorer plugin. Verify a stable unique key, drill levels and filterable fields. Save the visualization plan and view state separately. Search terms, selected IDs and filter values may be sensitive. Keep keyboard access to each action, honor reduced motion and offer a table. See the [Explorer guide](https://github.com/TriunaLabs/vizintent/blob/main/docs/EXPLORERS.md).
+
 See [credits and license notices](references/credits.md) for the work of Yan Holtz, Conor Healy, Cathryn Lavery, Edward Tufte and Microsoft.

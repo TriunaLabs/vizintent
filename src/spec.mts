@@ -1,3 +1,4 @@
+import { explorerDefinition } from './explorer.mjs'
 import { z } from 'zod'
 import { parseDocument, stringify } from 'yaml'
 import {
@@ -34,6 +35,7 @@ const a11y = z.strictObject({shortDescription: text, longDescription: text})
 export const schema = z.strictObject({
   schema: z.literal('vizintent/1'),
   engine: text,
+  explorer: explorerDefinition.optional(),
   plugin: z.strictObject({id:text, version:text}).optional(),
   visualization: z.strictObject({
     family: z.enum(['charts','diagrams','sparklines','alternatives','explorers']),
@@ -136,6 +138,7 @@ export function validate(value:unknown, rows?:readonly object[]):ValidationResul
   const parsed = schema.safeParse(value)
   if (!parsed.success) return {valid:false, errors:parsed.error.issues.map(e=>e.path.join('.')+' '+e.message)}
   const spec = parsed.data
+  if (spec.explorer && !spec.plugin) return {valid:false,errors:['Missing explorer plugin.']}
   if (spec.plugin) return {valid:false,errors:['Use a registry with '+spec.plugin.id+' version '+spec.plugin.version+' registered.']}
   const {selection:s, visualization:{id,family}, encoding} = spec
   const invalid = (message:string):ValidationResult=>({valid:false,errors:[message]})

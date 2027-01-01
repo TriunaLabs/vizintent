@@ -1,6 +1,12 @@
 # VizIntent selection specification
 
-**Version 0.7.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.8.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Interactive views
+
+Version 0.8.0 adds [Explorer plugins](docs/EXPLORERS.md). A `vizintent/1` plan may include an `explorer` contract for a registered plugin in the `explorers` family. The ID, version, role bindings and declared capabilities must match. A stable, unique key identifies each row. Contract roles refer to the plugin’s `accepts` map. Capabilities include ordered drill levels, categorical facets, inclusive number and date ranges, search fields and optional motion timing.
+
+The separate [`vizintent-view/1` document](explorer.schema.json) records the plugin ID and version, filters, ranges, query, ordered path and selected key. Validate it against the active session with `restore`. The host provides the underlying records. Notifications, animation preferences and executable code stay local. Existing static plugins and plans remain supported.
 
 ## Quality and plugins
 

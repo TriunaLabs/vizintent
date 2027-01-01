@@ -13,6 +13,7 @@ const ctx = await context({
 await mkdir('dist', {recursive:true})
 await writeFile('dist/mappings.json',JSON.stringify({schema:'vizintent-library/1',sources,facts,forms,examples:library},null,2))
 for (const file of ['index.html','mark.svg']) await copyFile(file,'dist/'+file)
+await copyFile('../explorer.schema.json','dist/explorer.schema.json')
 await copyFile('../schema.json','dist/schema.json')
 await copyFile('node_modules/@fontsource-variable/dm-sans/LICENSE','dist/dm-sans-license.txt')
 // Keep the licenses of bundled visualization libraries alongside the published JS.

@@ -40,3 +40,20 @@ host.registerRule({id:'x',metric:'unknown',op:'gt',value:1,severity:'error',mess
 import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'
 host.registerVisualization(goalBars)
 host.lint(host.specify(goalRequest),goalRequest.data)
+
+import { eventExplorer, eventRequest } from 'vizintent/examples/events'
+import type { ExplorerSession, ExplorerState, MotionEvent } from 'vizintent'
+host.registerExplorer(eventExplorer)
+const session:ExplorerSession=host.explore(host.specify(eventRequest),eventRequest.data,{reducedMotion:true})
+session.filter('type',['Release'])
+session.range('minutes',{min:15})
+session.onMotion((motion:MotionEvent)=>motion.entered.join(','))
+session.subscribe(({view})=>view.keys)
+const saved:ExplorerState=session.save()
+session.restore(saved)
+// @ts-expect-error missing contract
+host.registerExplorer(plugin)
+// @ts-expect-error invalid range type
+session.range('minutes',{min:true})
+// @ts-expect-error selection is a string or numeric key
+session.select(false)

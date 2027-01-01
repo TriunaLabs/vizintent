@@ -4,6 +4,8 @@ import { asRule, ruleId, runLint, type LintRule, type PolicyRule, type LintOptio
 import { specify, schema, validate, encode, decode, type ValidationResult, type VisualizationSpec, type Accessibility,
   type VisualizationRequest, type SpecFormat } from './spec.mjs'
 import { render, exportVisual, type RenderOptions } from './render.mjs'
+import { checkContract, checkKeys, explorerDefinition, startExplorer,
+  type ExplorerContract, type ExplorerOptions, type ExplorerPlugin, type ExplorerSession, type ExplorerState } from './explorer.mjs'
 import { profile } from './profile.mjs'
 import { escapeText } from '#drawing'
 
@@ -11,12 +13,13 @@ import { escapeText } from '#drawing'
 // across JSON round trips. Only installed code can define a renderer.
 const num = z.number()
 const color = z.string().regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i)
+const key = z.string().min(1).optional()
 const xy = {x:num, y:num}
 const mark = z.discriminatedUnion('type',[
-  z.strictObject({type:z.literal('rect'),...xy,width:num.nonnegative(),height:num.nonnegative(),fill:color}),
-  z.strictObject({type:z.literal('circle'),cx:num,cy:num,r:num.nonnegative(),fill:color}),
-  z.strictObject({type:z.literal('line'),x1:num,y1:num,x2:num,y2:num,stroke:color,strokeWidth:num.positive()}),
-  z.strictObject({type:z.literal('text'),...xy,text:z.string(),fill:color,size:num.positive().optional(),anchor:z.enum(['start','middle','end']).optional()})
+  z.strictObject({key,type:z.literal('rect'),...xy,width:num.nonnegative(),height:num.nonnegative(),fill:color}),
+  z.strictObject({key,type:z.literal('circle'),cx:num,cy:num,r:num.nonnegative(),fill:color}),
+  z.strictObject({key,type:z.literal('line'),x1:num,y1:num,x2:num,y2:num,stroke:color,strokeWidth:num.positive()}),
+  z.strictObject({key,type:z.literal('text'),...xy,text:z.string(),fill:color,size:num.positive().optional(),anchor:z.enum(['start','middle','end']).optional()})
 ])
 const scene = z.strictObject({height:num.positive(),marks:z.array(mark).min(1)})
 export type Mark = z.infer<typeof mark>
@@ -25,6 +28,7 @@ export interface PluginContext {
   facts: readonly string[]
   rows?: readonly Row[]
   width:number
+  view?:ExplorerState
   intent?:string
 }
 export interface VisualizationPlugin {
@@ -32,6 +36,7 @@ export interface VisualizationPlugin {
   version:string
   title:string
   family:'charts'|'diagrams'|'sparklines'|'explorers'
+  explorer?:ExplorerContract
   accepts:Record<string,'number'|'string'|'boolean'|'date'>
   requires?:readonly string[]
   caution:string
@@ -72,8 +77,8 @@ export interface PreferenceRule {
 function svg(plugin:VisualizationPlugin,ctx:PluginContext & {rows:readonly Row[]}) {
   const {height,marks} = scene.parse(plugin.render(structuredClone(ctx)))
   const body = marks.map(m=>{
-    const attrs = Object.entries(m).filter(([k])=>k!=='type'&&k!=='text').map(([k,v])=>{
-      const name = k==='anchor'?'text-anchor':k==='size'?'font-size':k==='strokeWidth'?'stroke-width':k
+    const attrs = Object.entries(m).filter(([k,v])=>v!==undefined&&k!=='type'&&k!=='text').map(([k,v])=>{
+      const name = k==='key'?'data-key':k==='anchor'?'text-anchor':k==='size'?'font-size':k==='strokeWidth'?'stroke-width':k
       return ' '+name+'="'+escapeText(v)+'"'
     }).join('')
     return '<'+m.type+attrs+'>'+(m.type==='text'?escapeText(m.text):'')+'</'+m.type+'>'
@@ -95,6 +100,7 @@ function evaluate(plugin:VisualizationPlugin, ctx:PluginContext):string {
     })) throw Error('Expected '+type+' in '+column)
   }
   for (const fact of plugin.requires ?? []) if (!ctx.facts.includes(fact)) throw Error('Missing fact '+fact)
+  if (plugin.explorer && ctx.rows) checkKeys(ctx.rows,ctx.fields[plugin.explorer.key]!)
   const problems = plugin.validate?.(structuredClone(ctx))
   if (problems?.length) throw Error(problems.join(' '))
   const reason = plugin.recommend(structuredClone(ctx))
@@ -108,7 +114,8 @@ function planPlugin(plugin:VisualizationPlugin, request:EngineRequest, rows?:rea
   const ctx:PluginContext = {fields,rows,width:request.width??760,facts:request.facts??[],intent:request.intent}
   const reason = evaluate(plugin,ctx)
   return schema.parse({
-    schema:'vizintent/1',engine:'0.7.0',plugin:{id,version},
+    schema:'vizintent/1',engine:'0.8.0',plugin:{id,version},
+    ...(plugin.explorer ? {explorer:plugin.explorer} : {}),
     visualization:{family,id,title:request.title??title},
     data:{source:request.source??'data',mode:rows?'observed':'metadata',...(rows?{rowCount:rows.length}:{})},
     selection:{intent:request.intent??id,fields,facts:ctx.facts},
@@ -120,6 +127,7 @@ function planPlugin(plugin:VisualizationPlugin, request:EngineRequest, rows?:rea
 
 const definition = z.strictObject({
   id:ruleId,version:z.string().trim().min(1),title:z.string().trim().min(1),family:z.enum(['charts','sparklines','diagrams','explorers']),
+  explorer:explorerDefinition.optional(),
   accepts:z.record(z.string().regex(/^[a-zA-Z][\w-]*$/),z.enum(['number','boolean','string','date'])),
   requires:z.array(z.string().min(1)).optional(),caution:z.string().trim().min(1),
   recommend:z.function(),validate:z.function().optional(),describe:z.function(),render:z.function()
@@ -137,12 +145,17 @@ export function createVizIntent() {
   const reserved = new Set([...catalog(),...mappingCatalog()].map(r=>r.id))
   function registerVisualization(plugin:VisualizationPlugin) {
     definition.parse(plugin)
+    checkContract(plugin)
     if (!Object.keys(plugin.accepts).length) throw Error('Declare at least one field role.')
     if (plugins.has(plugin.id) || reserved.has(plugin.id)) throw Error('Duplicate visualization '+plugin.id)
     const id=plugin.id
-    const entry={...plugin,accepts:{...plugin.accepts},requires:[...plugin.requires??[]]}
+    const entry={...plugin,explorer:structuredClone(plugin.explorer),accepts:{...plugin.accepts},requires:[...plugin.requires??[]]}
     plugins.set(id,entry)
     return () => plugins.get(id)===entry && plugins.delete(id)
+  }
+  function registerExplorer(plugin:ExplorerPlugin) {
+    if (!plugin.explorer) throw Error('Declare an explorer contract.')
+    return registerVisualization(plugin)
   }
   function registerRule(input:LintRule|PolicyRule) {
     const rule=asRule(input)
@@ -227,6 +240,8 @@ export function createVizIntent() {
     if (!plugin || plugin.version!==parsed.data.plugin.version) return invalid('Missing plugin or version mismatch for '+parsed.data.plugin.id)
     if (plugin.id!==spec.visualization.id || plugin.family!==spec.visualization.family || !('intent' in spec.selection))
       return invalid('Plugin and visualization disagree.')
+    if (JSON.stringify(spec.explorer)!==JSON.stringify(explorerDefinition.optional().parse(plugin.explorer)))
+      return invalid('Explorer contract mismatch.')
     const keys=Object.keys(plugin.accepts)
     if (keys.length!==Object.keys(spec.encoding).length || keys.length!==Object.keys(spec.selection.fields).length ||
       keys.some(k=>!Object.hasOwn(spec.encoding,k) || spec.selection.fields[k]!==spec.encoding[k]))
@@ -249,9 +264,22 @@ export function createVizIntent() {
     const body=svg(plugins.get(spec.plugin!.id)!,{...pluginInput(spec),rows:rows as readonly Row[]})
     return exportVisual(spec,rows as readonly Row[],options.format??'svg',body)
   }
+  function explore(value:VisualizationSpec,rows:readonly object[],options:ExplorerOptions={}):ExplorerSession {
+    if (!rows?.length) throw Error('Provide records to explore.')
+    const spec=checked(value,rows)
+    const plugin=spec.plugin && plugins.get(spec.plugin.id)
+    if (!plugin?.explorer || !spec.explorer) throw Error('An interactive explorer plugin is required.')
+    return startExplorer(spec,plugin as ExplorerPlugin,rows,(visible,view,opts)=>{
+      if (plugins.get(plugin.id)!==plugin) throw Error('Explorer is no longer registered.')
+      const ctx={...pluginInput(spec),rows:visible,view}
+      const problems=plugin.validate?.(structuredClone(ctx))
+      if (problems?.length) throw Error(problems.join(' '))
+      return exportVisual(spec,visible,opts.format??'svg',svg(plugin,ctx))
+    },options)
+  }
   const host={validate:verify,render:draw}
   return {
-    registerVisualization,registerRule,registerPreference,
+    registerVisualization,registerExplorer,explore,registerRule,registerPreference,
     plugins:()=>[...plugins.keys()].sort(),
     recommend:select,specify:makeSpec,validate:verify,render:draw,
     serialize:(spec:VisualizationSpec,format:SpecFormat='json')=>encode(checked(spec),format),

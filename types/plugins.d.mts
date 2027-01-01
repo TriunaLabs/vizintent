@@ -3,20 +3,24 @@ import { type Row } from './index.mjs';
 import { type LintRule, type PolicyRule, type LintOptions } from './lint.mjs';
 import { type ValidationResult, type VisualizationSpec, type Accessibility, type SpecFormat } from './spec.mjs';
 import { type RenderOptions } from './render.mjs';
+import { type ExplorerContract, type ExplorerOptions, type ExplorerPlugin, type ExplorerSession, type ExplorerState } from './explorer.mjs';
 declare const mark: z.ZodDiscriminatedUnion<[z.ZodObject<{
     width: z.ZodNumber;
     height: z.ZodNumber;
     fill: z.ZodString;
     x: z.ZodNumber;
     y: z.ZodNumber;
+    key: z.ZodOptional<z.ZodString>;
     type: z.ZodLiteral<"rect">;
 }, z.core.$strict>, z.ZodObject<{
+    key: z.ZodOptional<z.ZodString>;
     type: z.ZodLiteral<"circle">;
     cx: z.ZodNumber;
     cy: z.ZodNumber;
     r: z.ZodNumber;
     fill: z.ZodString;
 }, z.core.$strict>, z.ZodObject<{
+    key: z.ZodOptional<z.ZodString>;
     type: z.ZodLiteral<"line">;
     x1: z.ZodNumber;
     y1: z.ZodNumber;
@@ -35,6 +39,7 @@ declare const mark: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }>>;
     x: z.ZodNumber;
     y: z.ZodNumber;
+    key: z.ZodOptional<z.ZodString>;
     type: z.ZodLiteral<"text">;
 }, z.core.$strict>], "type">;
 export type Mark = z.infer<typeof mark>;
@@ -43,6 +48,7 @@ export interface PluginContext {
     facts: readonly string[];
     rows?: readonly Row[];
     width: number;
+    view?: ExplorerState;
     intent?: string;
 }
 export interface VisualizationPlugin {
@@ -50,6 +56,7 @@ export interface VisualizationPlugin {
     version: string;
     title: string;
     family: 'charts' | 'diagrams' | 'sparklines' | 'explorers';
+    explorer?: ExplorerContract;
     accepts: Record<string, 'number' | 'string' | 'boolean' | 'date'>;
     requires?: readonly string[];
     caution: string;
@@ -92,6 +99,8 @@ export interface PreferenceRule {
 /** Registrations belong to one engine. No global mutations or code in plans. */
 export declare function createVizIntent(): {
     registerVisualization: (plugin: VisualizationPlugin) => () => boolean;
+    registerExplorer: (plugin: ExplorerPlugin) => () => boolean;
+    explore: (value: VisualizationSpec, rows: readonly object[], options?: ExplorerOptions) => ExplorerSession;
     registerRule: (input: LintRule | PolicyRule) => () => boolean;
     registerPreference: (input: PreferenceRule) => () => boolean;
     plugins: () => string[];
@@ -158,6 +167,17 @@ export declare function createVizIntent(): {
             warnings: string[];
             caution: string;
         };
+        explorer?: {
+            key: string;
+            levels: string[];
+            facets: string[];
+            ranges: string[];
+            search: string[];
+            motion?: {
+                duration: number;
+                easing: "linear" | "ease-in" | "ease-out" | "ease-in-out";
+            } | undefined;
+        } | undefined;
         plugin?: {
             id: string;
             version: string;

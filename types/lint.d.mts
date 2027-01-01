@@ -59,8 +59,8 @@ declare const policy: z.ZodObject<{
         width: "width";
         series: "series";
         rows: "rows";
-        missing: "missing";
         categories: "categories";
+        missing: "missing";
     }>;
     op: z.ZodEnum<{
         gt: "gt";
