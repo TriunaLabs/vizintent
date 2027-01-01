@@ -19,7 +19,7 @@ const automaticFacts={
   sparklines:['additive'],
   diagrams:['messages','branching','states','observed-events','authoritative-rules','components','payloads','prerequisites','reporting-lines','hierarchical']
 }
-const explanations={
+export const explanations={
   parts:'Values are nonnegative parts of a whole',additive:'Values can be added',absolute:'Absolute totals matter',
   'measured-flow':'Values measure link volumes',observations:'Rows are individual observations',deltas:'Values are signed changes',
   'authoritative-rules':'A policy defines the permitted transitions',states:'Links represent state transitions',
@@ -79,6 +79,7 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
   const defaultGoal=edit||view.intent==='auto'?view.intent:spark?'spark-trend':diagram?'process':'compare'
   dialog(edit?'View & edit data':'Import your data',
     '<p>Paste CSV with headers or a JSON array of rows. Up to 500 rows, processed in this tab.</p>'+
+    (view.intent==='auto'?'<p>Map the fields you want available. You can switch them on and off in the playground.</p>':'')+
     (spark?'<p>Use one row per period and series. A numeric target is optional for trends and volume. Leave missing readings blank.</p>':'')+
     (diagram?'<label>Input format<select id="format"><option value="data">CSV or JSON</option><option value="steps">Process description · one step per line</option></select></label>':'')+
     '<input type="file" id="file" aria-label="Choose local data file" accept=".csv,.tsv,.txt,.json"><label for="raw">Source data</label><textarea id="raw" spellcheck="false"></textarea>'+
@@ -131,7 +132,7 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
       const v={intent:goal(),fields,facts,label:title(goal()),title:spark?title(goal())+' · '+(fields.value||'Values'):'Custom '+title(goal()).toLowerCase()}
       const request=intent=>intent==='auto'?{family,fields,rows,facts,limit:4}:{intent,fields,rows,facts}
       const res=recommend(request(goal()))
-      if (!res.recommendation) {
+      if (!res.recommendation&&goal()!=='auto') {
         const best=[...res.exclusions].sort((a,b)=>a.reasons.length-b.reasons.length)[0]
         throw Error((best?title(best.id)+' — '+best.reasons.join(' '):res.question))
       }
@@ -145,6 +146,7 @@ export function editor({family,source,view,edit,dialog,esc,options,apply}){
         const alt=recommend(request(intent)).recommendation
         if(alt&&(alt.family!=='alternatives'||intent==='lookup'))views.push({...v,intent,label:title(intent),title:spark?title(intent)+' · '+fields.value:'Custom '+title(intent).toLowerCase()})
       }
+      if(goal()!=='auto'&&Object.keys(fields).length)views.push({...v,intent:'auto',label:title('auto'),title:'Selection from your data'})
       apply({custom:true,id:'custom',name:'Custom data',rows,views})
     }catch(e){error(e)}
   }

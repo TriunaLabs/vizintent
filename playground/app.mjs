@@ -3,10 +3,12 @@ import './style.css'
 import { recommend } from '../skills/vizintent/scripts/index.mjs'
 import { sets } from './samples.mjs'
 import { draw, date } from './charts.mjs'
-import { editor } from './editor.mjs'
+import { editor,explanations } from './editor.mjs'
+import { checkedKeys,describe,explain,fieldHint,fieldSet,labels,prepareInput,selectionKey } from './inputs.mjs'
 
 const $=s=>document.querySelector(s)
 const shapes={
+ grid:'M3 4h18v16H3z M3 10h18 M3 15h18 M10 10v10',
  mini:'M2 15l5-6 4 5 5-9 3 6 3-2 M2 20h20',
  'spark-trend':'m2 16 5-6 5 4 4-6 2 2 4-6',
  'spark-volume':'M3 19h18M5 15v-4m5 4V4m5 11V9m5 6V7',
@@ -47,7 +49,7 @@ modal.onclick=e=>{if(e.target===modal){
 const state=Object.fromEntries(Object.keys(sets).map(key=>[key,[0,0]]))
 let perRow=false
 let family,source,view,req,result,choices,current,visual
-const options=(list,i)=>list.map((name,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>'+esc(name)+'</option>').join('')
+const options=(list,i)=>list.map((name,j)=>name==null?'':'<option value="'+j+'"'+(i===j?' selected':'')+'>'+esc(name)+'</option>').join('')
 function preview(rows){
   const names=Object.keys(rows[0]).slice(0,3)
   const cell=(v,key)=>{
@@ -59,7 +61,88 @@ function preview(rows){
   return '<table><thead><tr>'+names.map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.slice(0,4).map(r=>'<tr>'+names.map(n=>'<td title="'+esc(date(r[n]??'—'))+'">'+esc(cell(r[n],n))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
-function setMode(mode,ds=state[mode][0],vi=state[mode][1]){
+let controls,enabled,shape,hint,displayTitle,reason
+const saved=new Map()
+const firstExample=f=>f==='charts'?3:0
+const exampleIndex=f=>sets[f].findIndex(s=>s.id==='inputs')
+function goToInputs(f){
+  const index=exampleIndex(f)
+  setMode(f,index,firstExample(f))
+}
+function selectInputs(query){
+  controls=fieldSet(family,source,view)
+  enabled=checkedKeys(controls,query)
+  const types=describe({fields:controls.available,rows:controls.rows}).columns
+  function check(k,name,type=''){
+    return '<label><input type="checkbox" value="'+esc(k)+'"'+(enabled.has(k)?' checked':'')+'><span>'+esc(name)+'</span>'+
+      (type?'<small>'+esc(type)+'</small>':'')+'</label>'
+  }
+  $('#fieldList').innerHTML=controls.roles.map(k=>{
+    const name=controls.available[k]
+    const field=name===k?labels[k]:name+' ('+labels[k]+')'
+    return check(k,field,types.find(c=>c.role===k)?.type)
+  }).join('')
+  $('#meaning').hidden=!controls.evidence.length
+  $('#factList').innerHTML=controls.evidence.map(k=>check(k,explanations[k]??k)).join('')
+}
+function showShape(){
+  shape=describe(req)
+  $('#size').textContent=shape.size
+  $('#shape').textContent=shape.summary
+  const cell=v=>'<td>'+esc(v)+'</td>'
+  $('#profile').innerHTML=shape.columns.length?
+    '<div tabindex="0" role="region" aria-label="Selected column statistics"><table><thead><tr>'+
+    ['Field','Role','Type','Distinct','Missing','Range or examples'].map(k=>'<th scope="col">'+k+'</th>').join('')+
+    '</tr></thead><tbody>'+shape.columns.map(c=>'<tr>'+[c.name,labels[c.role]??c.role,c.type,c.distinct,c.missing,c.sample].map(cell).join('')+'</tr>').join('')+
+    '</tbody></table></div>':'Select at least one field to inspect its values.'
+}
+function refreshSelection(){
+  const [ds,vi]=state[family]
+  let note='',key=null
+  displayTitle=view.title
+  if(controls){
+    const prepared=prepareInput(controls,enabled)
+    req=prepared.req
+    note=prepared.note
+    key=selectionKey(controls,enabled)
+    $('#resetFields').disabled=key===null
+    if(!source.custom&&key!==null){
+      const f=req.fields
+      if(controls.collapse==='station'&&!f.series)displayTitle='Mean wait time in minutes at North'
+      if(controls.collapse==='time')displayTitle=f.series?'Monthly requests by source':'Monthly requests'
+      if(controls.collapse==='category'&&!f.series)displayTitle='Requests by type'
+      if(controls.available.step)displayTitle='Order processing'
+      if(controls.available.from)displayTitle=controls.available.order?'Reservation services':'Review workflow'
+      if(controls.available.size)displayTitle=f.size?'Hours, cost and order size':'Hours and material cost'
+      if(f.category&&!controls.collapse)displayTitle=view.title.includes('stage')?'Requests by stage':'Requests by type'
+    }
+  }
+  result=recommend(req)
+  choices=[result.recommendation,...result.alternatives].filter(Boolean)
+  hint=controls?fieldHint(req,result,controls.available):''
+  if(result.recommendation&&hint)note=[note,hint].filter(Boolean).join(' ')
+  $('#inputNote').hidden=!note
+  $('#inputNote').textContent=note
+  showShape()
+  $('#choices').classList.toggle('four',choices.length===4)
+  saved.set(family,{ds,vi,key})
+  const url='#'+family+(source.custom?'':'/'+source.id+'/'+vi+(key===null?'':'?inputs='+key))
+  history.replaceState(null,'',url)
+  choose(0)
+}
+$('#fieldPanel').onchange=e=>{
+  if(!e.target.matches('input[type=checkbox]'))return
+  if(e.target.checked)enabled.add(e.target.value)
+  else enabled.delete(e.target.value)
+  refreshSelection()
+}
+$('#resetFields').onclick=()=>{
+  enabled=new Set(controls.initial)
+  for(const box of $('#fieldPanel').querySelectorAll('input'))box.checked=enabled.has(box.value)
+  refreshSelection()
+  $('#fieldList input')?.focus({preventScroll:true})
+}
+function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
   family=mode
   state[mode]=[ds,vi]
   source=sets[mode][ds]
@@ -67,25 +150,30 @@ function setMode(mode,ds=state[mode][0],vi=state[mode][1]){
   const {intent,fields,facts,prepare}=view
   if(view.rows)source={...source,rows:view.rows}
   const automatic=intent==='auto'
-  req={...(automatic?{family,limit:4}:{intent}),fields,facts,rows:prepare?prepare(source.rows):source.rows}
-  $('#pick').hidden=automatic&&!source.custom
-  $('#prompt').textContent=automatic&&!source.custom?'Which inputs are available?':'What do you want to show?'
+  controls=null
+  document.querySelector('aside').classList.toggle('picking',automatic)
+  $('#fieldPanel').hidden=!automatic
+  $('#pick').hidden=automatic
+  $('#prompt').textContent=automatic?(source.custom?'Mode':'Starting example'):'What do you want to show?'
   $('#mobileView').setAttribute('aria-label',$('#prompt').textContent)
-  $('#inputBasis').hidden=!automatic
-  $('#inputBasis').innerHTML=automatic?'<strong>Inputs</strong>'+[...Object.keys(fields),...facts].map(k=>'<span>'+esc(k)+'</span>').join(''):''
+  $('#dataPeek').hidden=automatic
+  if(automatic)selectInputs(query)
+  else req={intent,fields,facts,rows:prepare?prepare(source.rows):source.rows}
   for(const f of Object.keys(sets))$('#'+f).setAttribute('aria-pressed',String(f===mode))
   $('#sample').innerHTML=options(sets[mode].map(s=>s.name),ds)
-  $('#rowCount').textContent=source.rows.length+' rows'
-  $('#dataPeek').innerHTML=preview(source.rows)
-  const labels=source.views.map(v=>v.label)
-  $('#views').innerHTML=labels.map((s,i)=>'<button aria-pressed="'+(i===vi)+'" data-view="'+i+'">'+icon(automatic?(family==='sparklines'?'mini':family==='diagrams'?'nodes':'chart'):shapes[source.views[i].intent]?source.views[i].intent:family==='charts'?'chart':(['hierarchy','architecture','reporting','connections'].includes(source.views[i].intent)?'nodes':'process'))+esc(s)+'<span class="radio">'+(vi===i?icon('check'):'')+'</span></button>').join('')
-  $('#mobileView').innerHTML=options(labels,vi)
-  $('#mobileView').disabled=labels.length===1
-  result=recommend(req)
-  choices=[result.recommendation,...result.alternatives].filter(Boolean)
-  $('#choices').classList.toggle('four',choices.length===4)
-  history.replaceState(null,'','#'+family+(source.custom?'':'/'+source.id+'/'+vi))
-  choose(0)
+  $('#rowCount').textContent=(automatic?controls.rows:source.rows).length+' rows'
+  $('#dataPeek').innerHTML=automatic?'':preview(source.rows)
+  // The separate Pick from inputs button already opens the automatic view.
+  const titles=source.views.map(v=>!automatic&&v.intent==='auto'?null:v.label)
+  $('#views').innerHTML=automatic?'':titles.map((s,i)=>s==null?'':'<button aria-pressed="'+(i===vi)+'" data-view="'+i+'">'+icon(shapes[source.views[i].intent]?source.views[i].intent:family==='charts'?'chart':(['hierarchy','architecture','reporting','connections'].includes(source.views[i].intent)?'nodes':'process'))+esc(s)+'<span class="radio">'+(vi===i?icon('check'):'')+'</span></button>').join('')
+  $('#mobileView').innerHTML=options(titles,vi)
+  if(automatic&&family==='charts'&&!source.custom){
+    const other=sets.charts.find(s=>s.id===(source.id==='inputs'?'monitor':'inputs'))
+    $('#mobileView').insertAdjacentHTML('beforeend','<optgroup label="'+(other.id==='monitor'?'Monitoring fields':'Other chart examples')+'">'+
+      other.views.map((v,i)=>'<option value="'+other.id+'/'+i+'">'+esc(v.label)+'</option>').join('')+'</optgroup>')
+  }
+  $('#mobileView').disabled=titles.length===1
+  refreshSelection()
 }
 function replot(){
   const target=$('#graphic')
@@ -95,6 +183,10 @@ function replot(){
   target.removeAttribute('tabindex')
   target.removeAttribute('aria-label')
   if(!current){
+    if(controls){
+      target.innerHTML='<div class="empty">'+icon('help')+'<h3>More input needed</h3><p>'+esc(hint||result.question)+'</p></div>'
+      return
+    }
     target.innerHTML='<div class="empty">'+icon('help')+'<h3>'+esc(result.question)+'</h3><p>'+esc(result.exclusions[0]?.reasons.join(' ')??'Check the field mappings.')+'</p></div>'
     return
   }
@@ -161,15 +253,15 @@ function choose(i){
   current=choices[i]
   $('#sparkControls').hidden=family!=='sparklines'||!current||current.id==='spark-win-loss'||!(result.profile.seriesCount>1)
   $('#full').hidden=!current
-  $('#title').textContent=view.title
-  $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')
-  $('#choices').innerHTML=choices.map((c,j)=>'<button data-choice="'+j+'" aria-pressed="'+(i===j)+'">'+thumbnail(c.id)+'<span>'+esc(c.title)+'<small><b>'+c.score+'</b> / 100</small></span>'+(j===0?'<span class="top" title="Top recommendation" aria-label="Top recommendation">'+icon('spark')+'</span>':'')+'</button>').join('')||'<p>Review the exclusions for this question.</p>'
-  $('#explanation').innerHTML=icon('spark')+'<div><strong>'+(current?i===0?'Why this works':'Why consider it':'Evidence matters')+'</strong> '+esc(current?.reasons[0].reason??(view.intent==='allowed-transitions'?'A log tells you what happened. The policy tells you what was allowed.':'Check the required fields in scoring details.'))+'</div>'
-  if(result.basis){
-    const explanation=$('#explanation div')
-    explanation.innerHTML='<strong>'+(i===0?'Why this works':'Why consider it')+'</strong> '+esc(result.basis)+' '+esc(current?.reasons[0].reason??'Check the exclusions.')
-  }
-  $('#status').textContent=current?current.title+' selected. Score '+current.score+' out of 100.':result.question
+  $('#title').textContent=displayTitle
+  $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')+(controls&&current?' · '+current.score+'/100':'')
+  $('#choices').innerHTML=choices.map((c,j)=>'<button data-choice="'+j+'" aria-pressed="'+(i===j)+'">'+thumbnail(c.id)+'<span>'+esc(c.title)+'<small><b>'+c.score+'</b> / 100</small></span>'+(j===0?'<span class="top" title="Top recommendation" aria-label="Top recommendation">'+icon('spark')+'</span>':'')+'</button>').join('')||'<p>No eligible visual yet. Change the inputs to see a new ranking.</p>'
+  reason=current?explain(req,result,current,shape):hint||result.question
+  const caption=current?i===0?'Why this fits':'Why consider it':'Evidence matters'
+  const message=current?reason:view.intent==='allowed-transitions'?'A log tells you what happened. The policy tells you what was allowed.':'Check the required fields in scoring details.'
+  $('#explanation').innerHTML=icon('spark')+'<div><strong>'+caption+'</strong> '+esc(message)+'</div>'
+  $('#explanation').hidden=!!controls&&!current
+  $('#status').textContent=(current?current.title+' selected. Score '+current.score+' out of 100. ':reason+' ')+shape.size+'. '+shape.summary
   replot()
 }
 function scaleMode(independent){
@@ -182,19 +274,34 @@ function scaleMode(independent){
 $('#shared').onclick=()=>scaleMode(false)
 $('#independent').onclick=()=>scaleMode(true)
 scaleMode(false)
-$('#pick').onclick=()=>setMode(family,sets[family].findIndex(s=>s.id==='inputs'),0)
-$('#sample').onchange=e=>setMode(family,+e.target.value,0)
+$('#pick').onclick=()=>{
+  const auto=source.views.findIndex(v=>v.intent==='auto')
+  if(source.custom&&auto>=0)setMode(family,state[family][0],auto)
+  else goToInputs(family)
+}
+$('#sample').onchange=e=>{
+  const ds=+e.target.value
+  setMode(family,ds,sets[family][ds].id==='inputs'?firstExample(family):0)
+}
 $('#views').onclick=e=>{
   const b=e.target.closest('button')
   if(b){setMode(family,state[family][0],+b.dataset.view);$('#views [aria-pressed=true]').focus({preventScroll:true})}
 }
-$('#mobileView').onchange=e=>setMode(family,state[family][0],+e.target.value)
+$('#mobileView').onchange=e=>{
+  const [key,n]=e.target.value.split('/')
+  if(n===undefined)setMode(family,state[family][0],+key)
+  else setMode(family,sets[family].findIndex(s=>s.id===key),+n)
+}
 $('#choices').onclick=e=>{
   const b=e.target.closest('button')
   if(b){choose(+b.dataset.choice);$('#choices [aria-pressed=true]').focus({preventScroll:true})}
 }
-for(const f of Object.keys(sets))$('#'+f).onclick=()=>setMode(f)
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose Pick from inputs to see how fields change the result. Switch between a measure alone, a target, two cutoffs, supplied bounds and a standard deviation. With all references present, choose any ranked alternative to inspect its encoding.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+for(const f of Object.keys(sets))$('#'+f).onclick=()=>{
+  const previous=saved.get(f)
+  if(controls&&(!previous||sets[f][previous.ds].views[previous.vi].intent!=='auto'))return goToInputs(f)
+  setMode(f,...state[f],previous?.key)
+}
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -214,7 +321,7 @@ function exportSVG(){
   page.setAttribute('width',w+52)
   page.setAttribute('height',h+108)
   page.setAttribute('viewBox','0 0 '+(w+52)+' '+(h+108))
-  page.innerHTML='<rect width="100%" height="100%" fill="white"/><text x="26" y="34" fill="#152f2a" font-family="Arial,sans-serif" font-weight="bold" font-size="18">'+esc(view.title)+'</text><text x="26" y="56" fill="#4c645d" font-size="13" font-family="Arial,sans-serif">'+esc($('#kicker').textContent)+'</text>'
+  page.innerHTML='<rect width="100%" height="100%" fill="white"/><text x="26" y="34" fill="#152f2a" font-family="Arial,sans-serif" font-weight="bold" font-size="18">'+esc(displayTitle)+'</text><text x="26" y="56" fill="#4c645d" font-size="13" font-family="Arial,sans-serif">'+esc($('#kicker').textContent)+'</text>'
   v.setAttribute('x',26);v.setAttribute('y',75)
   page.append(v)
   return new XMLSerializer().serializeToString(page)
@@ -231,7 +338,7 @@ async function download(type){
   const text={
     json:data,
     mjs:"import { recommend } from 'vizintent'\n\nconst input = JSON.parse("+JSON.stringify(data)+")\nconsole.log(recommend(input))\n",
-    md:['# '+view.title,'Goal — '+result.intent,result.basis,...choices.map(c=>'## '+c.title+' ('+c.score+'/100)\n\n'+c.reasons.map(r=>r.reason).join(' ')+'\n\n'+c.caution+'\n\n'+JSON.stringify(c.mapping).replaceAll('<','&lt;')),...result.warnings,...result.exclusions.map(e=>e.id+' — '+e.reasons.join(' ')),result.question].filter(Boolean).join('\n\n')
+    md:['# '+displayTitle,'Data shape — '+shape.size+' '+shape.summary,result.intent?'Goal — '+result.intent:'',reason,...choices.map(c=>'## '+c.title+' ('+c.score+'/100)\n\n'+c.reasons.map(r=>r.reason).join(' ')+'\n\n'+c.caution+'\n\n'+JSON.stringify(c.mapping).replaceAll('<','&lt;')),...result.warnings,...result.exclusions.map(e=>e.id+' — '+e.reasons.join(' ')),result.question].filter(Boolean).join('\n\n')
   }
   if(text[type]) save(new Blob([text[type]],{type:'text/plain;charset=utf-8'}),type)
   else{
@@ -261,7 +368,7 @@ $('#export').onclick=()=>{
 }
 $('#full').onclick=()=>{
   if(!current)return
-  dialog(view.title,'<div id="large"></div>')
+  dialog(displayTitle,'<div id="large"></div>')
   modal.classList.add('expanded')
   try{$('#large').append(draw(current,req,$('#large').clientWidth,source.unit,perRow))}catch{$('#large').textContent='Check the source fields and try again.'}
 }
@@ -314,7 +421,9 @@ graphic.onkeydown=e=>{
 }
 document.addEventListener('scroll',()=>tooltip.hidden=true,true)
 function start(edit){
-  editor({family,source,view,edit,dialog,esc,options,apply:custom=>{
+  const editing=controls&&edit
+  editor({family,source:editing?{...source,rows:controls.rows}:source,
+    view:editing?{...view,fields:controls.available,facts:req.facts}:view,edit,dialog,esc,options,apply:custom=>{
     const items=sets[family]
     if(items.at(-1).custom)items.pop()
     items.push(custom)
@@ -325,10 +434,11 @@ function start(edit){
 $('#import').onclick=()=>start(false)
 $('#edit').onclick=()=>start(true)
 function route(){
-  const [mode,sourceId,num]=location.hash.slice(1).split('/')
+  const [path,query]=location.hash.slice(1).split('?')
+  const [mode,sourceId,num]=path.split('/')
   const f=Object.hasOwn(sets,mode)?mode:mode==='sparkline'?'sparklines':'charts'
   const ds=Math.max(0,sets[f].findIndex(s=>s.id===sourceId))
-  setMode(f,ds,Number.isInteger(+num)&&sets[f][ds].views[+num]?+num:0)
+  setMode(f,ds,Number.isInteger(+num)&&sets[f][ds].views[+num]?+num:0,new URLSearchParams(query).get('inputs'))
 }
 window.addEventListener('hashchange',route)
 route()

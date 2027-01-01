@@ -36,6 +36,14 @@
       <div id="views"></div>
       <select id="mobileView" aria-label="Question to answer"></select>
     </section>
+    <section id="fieldPanel" hidden>
+      <div class="row"><h2 id="fieldTitle">Available fields</h2><button class="link" id="resetFields">Reset</button></div>
+      <div id="fieldList" role="group" aria-labelledby="fieldTitle"></div>
+      <div id="meaning" hidden>
+        <h2 id="meaningTitle">Data meaning</h2>
+        <div id="factList" role="group" aria-labelledby="meaningTitle"></div>
+      </div>
+    </section>
     <div class="privacy"><i data-icon="lock"></i>Data stays in your browser</div>
   </aside>
   <article>
@@ -47,7 +55,11 @@
           <button class="primary" id="export"><i data-icon="download"></i>Export<i data-icon="down"></i></button>
         </div>
       </div>
-      <div id="inputBasis" hidden></div>
+      <details id="inputBasis">
+        <summary><i data-icon="grid"></i><strong>Data shape</strong><span id="size"></span><span id="shape"></span><i data-icon="down"></i></summary>
+        <div id="profile"></div>
+      </details>
+      <p id="inputNote" hidden></p>
       <div id="sparkControls" class="row" hidden>
         <span id="scaleHint"></span>
         <div role="group" aria-label="Vertical scale">

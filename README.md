@@ -6,7 +6,7 @@
 
 [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
-[![VizIntent playground showing monthly revenue and three scored recommendations](docs/playground.png)](https://triunalabs.github.io/vizintent/)
+[![Pick from inputs showing a heatmap for eight request types across five stages](docs/playground.png)](https://triunalabs.github.io/vizintent/#charts/inputs/3)
 
 - **Charts** — Switch store revenue from *Trend over time* to *Share of total* and watch the monthly series become annual totals. Select an alternative to compare it with the top pick.
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
@@ -44,9 +44,15 @@ To install directly from this repository, use `npm install github:TriunaLabs/viz
 
 ## Pick from inputs
 
-Choose a family and supply the fields. VizIntent selects a goal, checks the evidence and ranks eligible visuals. If you already know the reader’s question, use `intent` instead of `family`. Both paths use the same scoring rules.
+Choose **Pick from inputs** and a starting example. Check or clear a field to update the preview and rankings immediately. **Data meaning** lets you confirm facts the values alone can’t establish, such as whether categories are parts of a whole. **Reset** restores the starting selection.
 
-[Chart inputs](https://triunalabs.github.io/vizintent/#charts/inputs/0) · [Chart references](https://triunalabs.github.io/vizintent/#charts/monitor/5) · [Sparkline inputs](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [Diagram inputs](https://triunalabs.github.io/vizintent/#diagrams/inputs/0)
+- [Charts](https://triunalabs.github.io/vizintent/#charts/inputs/3) — Clear **Series**. The 40 cells of the heatmap become eight bars, one total per request type.
+- [Sparklines](https://triunalabs.github.io/vizintent/#sparklines/inputs/0) — Check **Target**, then **Standard deviation**. Compare the target line with the band showing variation around the mean. Try [the same references on a chart](https://triunalabs.github.io/vizintent/#charts/monitor/5).
+- [Diagrams](https://triunalabs.github.io/vizintent/#diagrams/inputs/0) — Check **Owner** to organize the steps into swimlanes. Add **Start** and **End** to see a Gantt chart.
+
+Expand **Data shape** to inspect the selected fields, types, distinct counts, missing values and ranges. **Why this fits** explains how the data supports the selected visual. If a required field is missing, the preview tells you what to add. Copy the URL to share a built-in example with your checkboxes selected. Imported data stays in the current tab.
+
+In the package, use `family` to let VizIntent select a goal or `intent` if you already know the reader’s question. Both paths use the same scoring rules.
 
 | With these inputs | The examples select |
 | --- | --- |

@@ -177,7 +177,7 @@ export function draw(candidate, req, width, unit='', perRow=false) {
       if(cw>43&&ch>22)label(x+cw/2-1,y+ch/2+3,short(r.value),{fill:d.lab(fill).l>57?'#112a24':'white','text-anchor':'middle','font-size':11})
     }
     groups.forEach((s,i)=>label(0,(i+.5)*ch+3,trim(s,11)))
-    xLabels(cats,c=>90+(cats.indexOf(c)+.5)*cw,String,42)
+    xLabels(cats,c=>90+(cats.indexOf(c)+.5)*cw,String,Math.max(42,Math.min(cw,96)))
   }
   function shares(){
     const total=d.sum(rows,r=>r.value)

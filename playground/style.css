@@ -38,9 +38,6 @@ select{appearance:none;font-weight:580;font-size:.92rem;width:100%;padding:0 34p
 #sample{margin:11px 0 15px}
 #sample:has(+#pick:not([hidden])){margin-bottom:6px}
 #pick{margin:-4px 0 10px;font-size:.81rem}
-#inputBasis{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;color:var(--muted);font-size:.76rem}
-#inputBasis strong{margin-right:3px}
-#inputBasis span{background:#edf4f1;color:#205b50;border-radius:5px;padding:3px 8px;font-weight:580;overflow-wrap:anywhere}
 #graphic .monitor-point:hover{fill-opacity:.06}
 @media(min-width:611px){#choices.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:880px){#pick{display:flex;margin:6px 0 0}}
@@ -224,3 +221,62 @@ textarea{display:block;width:100%;border:1px solid #b2c0ba;border-radius:8px;min
  .wide span,#content,.file,.primary{overflow-wrap:anywhere;min-width:0}
  dialog .modalHead{flex-wrap:nowrap}
 }
+
+/* The field controls stay mounted while the selection and preview change. */
+.picking #views{display:none}
+.picking #mobileView{display:block;margin-top:9px}
+.picking .wide{border:none;border-radius:7px;min-height:32px;padding-inline:0}
+.picking #sample{margin-bottom:4px}
+.picking section:first-child{padding-bottom:12px}
+.picking .intent{padding-block:17px}
+#fieldPanel{padding-block:16px}
+#resetFields:disabled{color:var(--muted);cursor:default;text-decoration:none}
+#fieldList,#factList{display:grid;gap:4px;margin-top:10px}
+#fieldPanel label{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:8px;min-width:0;cursor:pointer;padding:7px 9px;min-height:38px;font-size:.875rem;letter-spacing:-.01em;font-weight:530;line-height:1.35}
+#fieldPanel label:has(:checked){background:#eef7f2;color:var(--dark);font-weight:620}
+#fieldPanel label:hover{border-color:#a2bfb5}
+#fieldPanel input{margin:0;flex:none;width:16px;height:16px;cursor:pointer;accent-color:var(--green)}
+#fieldPanel label span{min-width:0;overflow-wrap:anywhere}
+#fieldPanel small{margin-left:auto;font-weight:460;color:var(--muted);font-size:.74rem}
+#meaning{border-top:1px solid var(--line);margin-top:15px;padding-top:16px}
+#inputBasis{border-block:1px solid #e1eae5;margin-top:18px;font-size:.82rem;color:#445d54;overflow-wrap:anywhere}
+#inputBasis summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;padding:12px 2px;gap:5px 12px;list-style:none}
+#inputBasis summary::-webkit-details-marker{display:none}
+#inputBasis summary strong{color:var(--dark);font-weight:700}
+#inputBasis summary:hover strong{text-decoration:underline}
+#inputBasis summary .icon{color:var(--green);width:16px}
+#inputBasis summary .icon:last-child{margin-left:auto}
+#inputBasis[open] summary .icon:last-child{transform:rotate(180deg)}
+#size{font-variant-numeric:tabular-nums}
+#shape:not(:empty){padding-left:12px;border-left:1px solid #c7d4ce}
+#profile{padding-bottom:12px}
+#profile>div{overflow:auto;scrollbar-width:thin}
+#profile table{table-layout:auto}
+#profile th,#profile td{max-width:190px;text-align:left;overflow-wrap:anywhere;white-space:normal;font-size:.78rem}
+#profile th{font-weight:680;white-space:nowrap}
+#profile td:first-child{font-weight:650}
+#inputNote{font-size:.84rem;margin-top:10px;color:#485e57}
+#choices>p{grid-column:1/-1;font-size:.9rem;color:var(--muted)}
+#graphic:has(.empty){min-height:180px}
+@media(max-width:880px){
+ #fieldPanel{grid-column:1/-1;border-top:1px solid var(--line)}
+ #fieldList,#factList{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #fieldPanel label{padding:7px;gap:8px}
+ #fieldPanel small{display:none}
+ .picking .intent{padding-top:14px}
+}
+@media(max-width:610px){
+ .picking .intent{padding-block:0 12px}
+ .picking section:first-child{padding-bottom:5px}
+ .picking #mobileView{margin-top:5px}
+ #fieldPanel{padding-block:11px 13px}
+ #fieldList,#factList{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+ #fieldPanel label{font-size:.81rem;min-height:40px;padding:6px;gap:7px;border-color:#e4ebe6}
+ #meaning{padding-top:12px;margin-top:12px}
+ #inputBasis{font-size:.79rem;margin-top:12px}
+ #inputBasis summary{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px}
+ #inputBasis summary .icon:last-child{grid-column:3;grid-row:1}
+ #size,#shape:not(:empty){grid-column:1/-1;padding:0;border:none}
+ #shape:empty{display:none}
+}
+@media(forced-colors:active){#fieldPanel label:has(:checked){border-color:Highlight}}
