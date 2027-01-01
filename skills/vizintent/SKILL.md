@@ -16,6 +16,8 @@ Identify the decision the reader needs to make. An event log might support a ran
 
 With the installed npm package, use `vizintent --yaml request.json` to produce a portable spec or `vizintent --html plan.yml records.json` to render it. A metadata-only plan describes the comparison without asserting observed findings. Review short and long descriptions before distribution. HTML includes data values. A copied skill alone supports the original selection CLI.
 
+For a review with the installed package, run `vizintent --lint plan.yml records.json` or `vizintent --wcag plan.yml records.json`. Distinguish errors and warnings from human review. Check the real color pairs, text equivalent and reading order. Never infer full WCAG conformance from an automated result.
+
 When asked to select directly from inputs, use `family` instead of `intent` and check the returned basis. For a series, distinguish targets, warning and critical thresholds, supplied low and high bounds, and standard deviations paired with means. Never describe a standard deviation band as a confidence interval. A field named status alone cannot establish allowed transitions.
 
 For compact rows, choose a sparkline goal based on whether the reader needs direction, volume, crossings, distance from target or streaks. Confirm the target before comparing against it. Align dates, preserve gaps, mark ties separately and share scales when comparing magnitudes. Label any independent scales.

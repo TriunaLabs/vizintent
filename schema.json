@@ -11,6 +11,26 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "plugin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
     "visualization": {
       "type": "object",
       "properties": {
@@ -20,7 +40,8 @@
             "charts",
             "diagrams",
             "sparklines",
-            "alternatives"
+            "alternatives",
+            "explorers"
           ]
         },
         "id": {

@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.6.0",
-  "description": "Profile data, choose charts, diagrams and sparklines, export JSON/YAML plans and render accessible SVG or HTML from records.",
+  "version": "0.7.0",
+  "description": "Choose, lint and render visualizations with TypeScript, WCAG checks, custom rules, plugins and JSON or YAML specs.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -32,7 +32,11 @@
       "types": "./types/index.d.mts",
       "default": "./skills/vizintent/scripts/index.mjs"
     },
-    "./schema.json": "./schema.json"
+    "./schema.json": "./schema.json",
+    "./examples/goal-bars": {
+      "types": "./examples/goal-bars.d.mts",
+      "default": "./examples/goal-bars.mjs"
+    }
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs"
@@ -49,7 +53,9 @@
     "docs/sparklines.png",
     "schema.json",
     "renderer",
-    "docs/spec-editor.png"
+    "docs/spec-editor.png",
+    "docs/QUALITY.md",
+    "docs/review.png"
   ],
   "engines": {
     "node": ">=20.19.0"
@@ -67,6 +73,7 @@
     "@dagrejs/dagre": "^3.1.5",
     "d3": "^7.9.0",
     "d3-sankey": "^0.12.3",
+    "parse5": "^7.3.0",
     "topojson-client": "^3.1.0",
     "us-atlas": "^3.0.1",
     "yaml": "^2.9.1",

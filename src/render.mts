@@ -48,11 +48,12 @@ function details(spec:VisualizationSpec, rows:readonly Row[], names:string[]) {
     observation,...ranges,missing ? missing+(missing===1?' missing value.':' missing values.') : ''].filter(Boolean).join(' ')
 }
 
-function svgText(spec:VisualizationSpec, rows:readonly Row[], description:string):string {
+function svgText(spec:VisualizationSpec, rows:readonly Row[], description:string, customSVG?:string):string {
   const title = escape(spec.accessibility.shortDescription)
   const desc = escape(description)
   let raw:string
-  if (spec.visualization.family === 'alternatives' && spec.visualization.id === 'sentence') {
+  if (customSVG !== undefined) raw = customSVG
+  else if (spec.visualization.family === 'alternatives' && spec.visualization.id === 'sentence') {
     if (rows.length !== 1) throw Error('A single fact needs one row.')
     const sentence = Object.entries(rows[0]!).map(([k,v])=>k+' '+(v??'Missing')).join(', ') + '.'
     const width = Math.max(300, sentence.length * 10 + 28)
@@ -78,13 +79,16 @@ export function render(plan:VisualizationSpec, data:readonly object[], options:R
   if (!Array.isArray(data) || !data.length) throw Error('Provide records to render this plan.')
   const result = validate(plan,data)
   if (!result.valid) throw Error(result.errors.join('\n'))
-  const spec = result.spec
-  const rows = data as readonly Row[]
+  return exportVisual(result.spec,data as readonly Row[],format)
+}
+
+export function exportVisual(spec:VisualizationSpec, rows:readonly Row[], format:RenderFormat, customSVG?:string):string {
+  if (format !== 'svg' && format !== 'html') throw Error('Choose svg or html.')
   const {visualization:visual, encoding} = spec
   const mapped = new Set(Object.values(encoding))
   const names = [...new Set(rows.flatMap(Object.keys))].filter(k=>visual.family === 'alternatives' || mapped.has(k))
   const description = details(spec,rows,names)
-  const svg = svgText(spec,rows,description)
+  const svg = svgText(spec,rows,description,customSVG)
   const title = escape(visual.title)
   const output = format === 'svg' ? svg :
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+

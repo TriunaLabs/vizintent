@@ -1,3 +1,4 @@
+import { review } from './review.mjs'
 import { parse } from './editor.mjs'
 import { specify, profile, parseSpec, serialize, render, validate } from '../skills/vizintent/scripts/api.mjs'
 import './studio.css'
@@ -31,7 +32,7 @@ export function studio(dialog,request) {
             <button id="saveSVG">Download SVG</button><button id="saveHTML">Standalone HTML</button>
           </div>
         </div>
-        <h3>Text alternative</h3>
+        <div class="row"><h3>Text alternative</h3><button id="reviewSpec" class="link">Review spec</button></div>
         <label for="specShort">Short description</label><input id="specShort" type="text">
         <label for="specLong">Long description</label><textarea id="specLong"></textarea>
         <p id="accessHint">Review the takeaway, units and context. HTML includes a table of source values.</p>
@@ -78,7 +79,7 @@ export function studio(dialog,request) {
     $('specError').textContent=error?.message??''
     $('specStatus').textContent=error?'Check input':metadata.checked?'Metadata only':'Valid · '+rows.length+' rows'
     $('specStatus').classList.toggle('invalid',!!error)
-    for(const b of [$('copySpec'),$('saveSpec'),$('saveSVG'),$('saveHTML')])b.disabled=!valid
+    for(const b of [$('reviewSpec'),$('copySpec'),$('saveSpec'),$('saveSVG'),$('saveHTML')])b.disabled=!valid
     if (error) {
       $('specPreview').textContent=error.message
       $('specDescription').textContent=''
@@ -151,6 +152,7 @@ export function studio(dialog,request) {
   $('saveSpec').onclick=()=>save(content(),mode==='yaml'?'yaml':'json')
   $('saveSVG').onclick=()=>save(svg,'svg')
   $('saveHTML').onclick=()=>save(render(plan,rows,{format:'html'}),'html')
+  $('reviewSpec').onclick=()=>review(plan,metadata.checked?undefined:rows)
   $('specReset').onclick=reset
   try{reset()}catch(e){status(e)}
 }

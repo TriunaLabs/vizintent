@@ -40,15 +40,20 @@ declare const a11y: z.ZodObject<{
     shortDescription: z.ZodString;
     longDescription: z.ZodString;
 }, z.core.$strict>;
-declare const schema: z.ZodObject<{
+export declare const schema: z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    plugin: z.ZodOptional<z.ZodObject<{
+        id: z.ZodString;
+        version: z.ZodString;
+    }, z.core.$strict>>;
     visualization: z.ZodObject<{
         family: z.ZodEnum<{
             charts: "charts";
             diagrams: "diagrams";
             sparklines: "sparklines";
             alternatives: "alternatives";
+            explorers: "explorers";
         }>;
         id: z.ZodString;
         title: z.ZodString;
@@ -103,12 +108,17 @@ export type SpecFormat = 'json' | 'yaml' | 'yml';
 export declare const specSchema: z.core.ZodStandardJSONSchemaPayload<z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    plugin: z.ZodOptional<z.ZodObject<{
+        id: z.ZodString;
+        version: z.ZodString;
+    }, z.core.$strict>>;
     visualization: z.ZodObject<{
         family: z.ZodEnum<{
             charts: "charts";
             diagrams: "diagrams";
             sparklines: "sparklines";
             alternatives: "alternatives";
+            explorers: "explorers";
         }>;
         id: z.ZodString;
         title: z.ZodString;
@@ -153,5 +163,7 @@ export declare const specSchema: z.core.ZodStandardJSONSchemaPayload<z.ZodObject
 export declare function specify<T extends object = Row>(input: VisualizationRequest<T>): VisualizationSpec;
 export declare function validate(value: unknown, rows?: readonly object[]): ValidationResult;
 export declare function serialize(spec: VisualizationSpec, format?: SpecFormat): string;
+export declare function encode(value: VisualizationSpec, format: SpecFormat): string;
 export declare function parseSpec(input: string, format?: SpecFormat): VisualizationSpec;
+export declare function decode(input: string, format: SpecFormat): unknown;
 export {};

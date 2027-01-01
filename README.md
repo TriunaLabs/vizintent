@@ -1,10 +1,10 @@
 # VizIntent
 
-**Choose a chart, diagram or sparkline from your data. Export a typed JSON or YAML spec, or render it as SVG or standalone HTML.**
+**Choose a chart, diagram or sparkline from your data. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
 ### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
-[**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
+[**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
 [![VizIntent rendering three violin plots from the 90 sample observations](docs/playground.png)](https://triunalabs.github.io/vizintent/#mappings/charts/samples/violin)
 
@@ -31,7 +31,7 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.6.0
+npm install vizintent@0.7.0
 npx vizintent --vocabulary
 ```
 
@@ -56,6 +56,55 @@ console.log(result.basis)
 To install directly from this repository, use `npm install github:TriunaLabs/vizintent`.
 
 [![Calculated critical path and task slack for the schedule network](docs/schedule-network.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/schedule-network/schedule-network)
+
+## Review a visualization or add a plugin
+
+**New in 0.7.0** · [Live review](https://triunalabs.github.io/vizintent/#review) · [Goal Bars demo](https://triunalabs.github.io/vizintent/#plugins) · [API and rule guide](docs/QUALITY.md)
+
+[![Review the Goal Bars plugin, change a goal and inspect accessibility findings](docs/review.png)](https://triunalabs.github.io/vizintent/#plugins)
+
+Select **Review** on a chart, sparkline or diagram. Try low contrast, enable the JSON row limit, then download the findings. In **Goal Bars plugin**, clear **Include the Goal field** to see the built-in column chart take over.
+
+```js
+import { specify, lint, checkAccessibility } from 'vizintent'
+
+const data = [{ time: 1, value: 38 }, { time: 2, value: 51 }]
+const spec = specify({ family: 'charts', data })
+const report = lint(spec, data)
+console.log(report.summary, report.findings)
+console.log(checkAccessibility(spec, data, {
+  contrast: [{ foreground: '#777777', background: '#fff', role: 'text' }]
+}).contrast) // Below the threshold for normal text
+```
+
+`lint` checks the plan, data and rendered HTML with its SVG. `checkAccessibility` focuses on accessible names, descriptions, HTML structure and supplied contrast pairs. Reports separate errors, warnings and human review. A clean automated result cannot establish WCAG conformance. [Read the coverage and limits](docs/QUALITY.md).
+
+```sh
+npx vizintent --lint node_modules/vizintent/examples/monitor.json
+npx vizintent --wcag plan.yml records.json
+npx vizintent --lint plan.yml records.json --rules=team.json --strict
+```
+
+Create an isolated registry for your application. Preferences apply only to eligible visuals. Use the same registry to validate, serialize, parse, review and render plugin plans.
+
+```js
+import { createVizIntent } from 'vizintent'
+import { goalBars, goalRequest } from 'vizintent/examples/goal-bars'
+
+const app = createVizIntent()
+app.registerVisualization(goalBars)
+app.registerPreference({
+  id: 'team.goals', family: 'charts', prefer: goalBars.id,
+  reason: 'Compare each store with its own goal.'
+})
+const plan = app.specify(goalRequest)
+const rows = goalRequest.data
+console.log(plan.visualization.id) // team.goal-bars
+console.log(app.lint(plan, rows).summary)
+const svg = app.render(plan, rows)
+```
+
+See the [complete plugin](examples/goal-bars.mjs) and [example JSON policy](examples/policies/report.json). Plugin code runs locally and must be trusted. Portable plans contain the plugin ID and version. The built-in selector and all 291 mappings work without registration.
 
 ## Render your data as SVG or HTML
 

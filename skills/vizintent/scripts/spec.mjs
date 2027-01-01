@@ -5,11 +5,12 @@ import { profile } from './profile.mjs';
 const text = z.string().min(1).regex(/\S/);
 const fields = z.record(text, text);
 const a11y = z.strictObject({ shortDescription: text, longDescription: text });
-const schema = z.strictObject({
+export const schema = z.strictObject({
     schema: z.literal('vizintent/1'),
     engine: text,
+    plugin: z.strictObject({ id: text, version: text }).optional(),
     visualization: z.strictObject({
-        family: z.enum(['charts', 'diagrams', 'sparklines', 'alternatives']),
+        family: z.enum(['charts', 'diagrams', 'sparklines', 'alternatives', 'explorers']),
         id: text, title: text
     }),
     data: z.strictObject({
@@ -124,6 +125,8 @@ export function validate(value, rows) {
     if (!parsed.success)
         return { valid: false, errors: parsed.error.issues.map(e => e.path.join('.') + ' ' + e.message) };
     const spec = parsed.data;
+    if (spec.plugin)
+        return { valid: false, errors: ['Use a registry with ' + spec.plugin.id + ' version ' + spec.plugin.version + ' registered.'] };
     const { selection: s, visualization: { id, family }, encoding } = spec;
     const invalid = (message) => ({ valid: false, errors: [message] });
     const matches = (fields) => Object.keys(fields).length === Object.keys(encoding).length &&
@@ -170,7 +173,9 @@ function checked(value) {
     return result.spec;
 }
 export function serialize(spec, format = 'json') {
-    const value = checked(spec);
+    return encode(checked(spec), format);
+}
+export function encode(value, format) {
     if (format === 'json')
         return JSON.stringify(value, null, 2);
     if (format === 'yaml' || format === 'yml')
@@ -178,15 +183,18 @@ export function serialize(spec, format = 'json') {
     throw Error('Expected json, yaml or yml.');
 }
 export function parseSpec(input, format = 'yaml') {
+    return checked(decode(input, format));
+}
+export function decode(input, format) {
     if (typeof input !== 'string' || input.length > 1_000_000)
         throw Error('Expected a spec of at most 1,000,000 characters.');
     if (format === 'json')
-        return checked(JSON.parse(input));
+        return JSON.parse(input);
     if (format !== 'yml' && format !== 'yaml')
         throw Error('Expected json, yaml or yml.');
     // YAML 1.2 also accepts JSON. Reject aliases, duplicate keys and custom tags.
     const doc = parseDocument(input, { schema: 'core', resolveKnownTags: false });
     if (doc.errors.length || doc.warnings.length)
         throw doc.errors[0] ?? doc.warnings[0];
-    return checked(doc.toJS({ maxAliasCount: 0 }));
+    return doc.toJS({ maxAliasCount: 0 });
 }

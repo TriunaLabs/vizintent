@@ -1,0 +1,11 @@
+[
+  {
+    "id": "team.source",
+    "metric": "source",
+    "op": "eq",
+    "value": 0,
+    "severity": "warning",
+    "message": "No data source was named.",
+    "fix": "Set source to the dataset name before publishing."
+  }
+]

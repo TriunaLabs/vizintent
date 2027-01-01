@@ -1,6 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.6.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.7.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Quality and plugins
+
+Version 0.7.0 adds [lint and accessibility reports, custom policies and scoped visualization plugins](docs/QUALITY.md). Existing `vizintent/1` plans remain supported. A plugin plan includes a `plugin` object with the ID and version. The selection stores its intent (or plugin ID), field roles and facts. The encoding must match the plugin’s declared roles. Loading and rendering require the same registration in a local registry. Registry settings and executable functions stay outside the plan.
 
 ## Portable visualization plan
 

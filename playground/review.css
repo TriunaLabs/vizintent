@@ -1,0 +1,59 @@
+#quality{width:min(1152px,96vw);max-height:94dvh;overflow:auto}
+#quality .modalHead{flex-wrap:nowrap}
+#dismissReview{font-size:1.6rem;font-weight:400}
+#quality .reviewBody{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:28px;padding:22px 26px 28px;font-size:.9rem;overflow-wrap:anywhere}
+#quality h3{font-size:1rem;margin:0}
+#quality p{font-size:.86rem;color:#435e55;margin:8px 0}
+#quality a{font-size:.81rem;color:var(--green);text-decoration:underline;text-underline-offset:2px}
+#quality label{display:block;font-weight:600;font-size:.87rem;margin:12px 0 5px}
+#quality input{accent-color:var(--green)}
+#quality .reviewToggle,#quality .reviewTabs{display:flex;align-items:center;gap:4px;border-radius:11px;background:#edf2ef;padding:4px;margin-bottom:16px;flex-wrap:wrap}
+#quality .reviewToggle button,#quality .reviewTabs button{flex:1 0 auto;min-height:35px;border:none;background:none;color:#39564c;font-size:.86rem;padding-inline:8px}
+#quality button[aria-pressed=true]{color:var(--dark);box-shadow:0 1px 3px #12332725;background:white}
+#quality .reviewFigure{padding:18px 18px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+#quality #reviewMeta{font-size:.74rem;color:#12624c;margin:0 0 4px}
+#quality #reviewTitle{font-size:1.18rem;letter-spacing:-.025em}
+#reviewPreview{max-height:35dvh;overflow:auto;margin:14px 0 10px}
+#reviewPreview svg{display:block;width:100%;height:auto}
+#quality .reviewTools,#quality #tally{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#quality .reviewTools button{font-size:.84rem;min-height:37px;padding:0 12px}
+#quality #tally span{border-radius:6px;padding:5px 10px;font-size:.85rem;font-weight:640;color:#476258;background:#eff4f0}
+#quality #tally .error,#quality .finding.error span{color:#a13323;background:#fcece6}
+#quality #tally .warning,#quality .finding.warning span{color:#78450b;background:#fff1d9}
+#quality #tally .review,#quality .finding.review span{color:#4e4493;background:#f0eefe}
+#quality .finding{padding:12px 0;border-top:1px solid var(--line)}
+#quality .finding span{display:inline-block;font:12px/1.55 Consolas,monospace;padding:2px 7px;border-radius:4px}
+#quality .finding strong{display:block;font-weight:650;margin:7px 0 3px}
+#quality .finding a{margin-left:8px;white-space:nowrap}
+#quality .finding p{margin:0}
+#quality .reviewFooter,#quality #eligibility{font-size:.8rem;padding:10px 12px;background:#f2f6f3;border-radius:8px}
+#quality #reviewError{color:#94271a}
+#quality .reviewColors{display:flex;gap:18px}
+#quality .reviewColors label{flex:1;min-width:0}
+#quality input[type=color]{display:block;cursor:pointer;height:50px;width:100%;margin:4px 0;background:white;border:1px solid var(--line);border-radius:6px}
+#quality select{width:100%;margin:6px 0}
+#contrastSwatch{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:14px;border:1px solid var(--line);border-radius:8px}
+#contrastSwatch i{display:block;width:11%;background:currentColor;height:25px;border-radius:3px}
+#contrastSwatch i:nth-child(2){height:38px}
+#contrastSwatch i:nth-child(3){height:19px}
+#contrastSwatch i:nth-child(4){height:45px}
+#contrastSwatch i:nth-child(5){height:36px}
+#quality #contrastSummary{font-weight:650}
+#quality #policyText{min-height:244px;background:#f5f9f7;font-size:13px}
+#quality label.row{display:flex}
+#quality input[type=range]{width:44%}
+#quality #reviewDescriptions strong{display:block;margin-top:8px}
+@media(max-width:920px){
+ #quality .reviewBody{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 18px}
+ #quality .reviewFigure{padding:12px}
+ #quality .reviewTools button{padding:0 8px}
+ .canvasHead .actions,#mapWorkspace .mapFiles{flex-wrap:wrap}
+ #openReview .icon,#mapReview .icon{display:none}
+ #openReview,#mapReview{padding:0 8px}
+}
+@media(max-width:600px){
+ .canvasHead:has(#openReview){display:flex;flex-wrap:wrap}
+ .canvasHead:has(#openReview) h2{width:100%;order:1}
+ .canvasHead:has(#openReview) .actions{order:2}
+ #quality .reviewTabs button{font-size:.8rem;padding-inline:5px}
+}

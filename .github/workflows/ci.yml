@@ -31,3 +31,6 @@ jobs:
           ./node_modules/.bin/vizintent --yaml node_modules/vizintent/examples/monitor.json > plan.yml
           ./node_modules/.bin/vizintent --validate plan.yml > plan.json
           ./node_modules/.bin/vizintent --html node_modules/vizintent/examples/monitor.json | grep '<table>' >/dev/null
+          ./node_modules/.bin/vizintent --lint node_modules/vizintent/examples/monitor.json --rules=node_modules/vizintent/examples/policies/report.json
+          ./node_modules/.bin/vizintent --wcag plan.yml
+          node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'; const app=createVizIntent(); app.registerVisualization(goalBars); const plan=app.specify({...goalRequest,prefer:goalBars.id}); if (!app.lint(plan,goalRequest.data).ok) process.exit(1)"

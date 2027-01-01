@@ -6,6 +6,7 @@ export interface RenderOptions {
 }
 export type OutputFormat = 'spec' | SpecFormat | RenderFormat;
 export declare function render(plan: VisualizationSpec, data: readonly object[], options?: RenderOptions): string;
+export declare function exportVisual(spec: VisualizationSpec, rows: readonly Row[], format: RenderFormat, customSVG?: string): string;
 export declare function visualize<T extends object = Row>(input: VisualizationRequest<T> & {
     output?: 'spec';
 }): VisualizationSpec;

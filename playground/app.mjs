@@ -1,3 +1,4 @@
+import { reviewRequest } from './review.mjs'
 import {studio} from './studio.mjs'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
@@ -256,7 +257,7 @@ function thumbnail(id){
 function choose(i){
   current=choices[i]
   $('#sparkControls').hidden=family!=='sparklines'||!current||current.id==='spark-win-loss'||!(result.profile.seriesCount>1)
-  $('#openSpec').disabled=!current
+  $('#openReview').disabled=$('#openSpec').disabled=!current
   $('#full').hidden=!current
   $('#title').textContent=displayTitle
   $('#kicker').textContent=(current?current.title:'More evidence needed')+(source.unit?'   /   '+source.unit:'')+(controls&&current?' · '+current.score+'/100':'')
@@ -440,9 +441,16 @@ $('#import').onclick=()=>start(false)
 $('#edit').onclick=()=>start(true)
 $('#openSpec').onclick=()=>studio(dialog,{...req,title:displayTitle,prefer:current.id,unit:source.unit??'',scale:perRow?'independent':'shared'})
 $('#mapSpec').onclick=()=>studio(dialog,mappings.plan())
+$('#openReview').onclick=()=>reviewRequest({...req,title:displayTitle,prefer:current.id,unit:source.unit??'',scale:perRow?'independent':'shared'})
+$('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
   const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='review' || mode==='plugins'){
+    setMode('charts',0,0)
+    reviewRequest({...req,title:displayTitle,prefer:current.id,unit:source.unit??''},mode==='plugins')
+    return
+  }
   if(mode==='studio'){
     setMode('charts',0,0)
     $('#openSpec').click()

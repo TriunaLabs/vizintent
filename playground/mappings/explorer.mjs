@@ -101,7 +101,7 @@ export function explorer(esc){
     $('mapReset').disabled=defaultState&&chosen===recommendation
     $('mapStatus').textContent=eligible.length+' of '+options.length+' options fit. '+(form?form.title+' selected.':'No match.')
     const visuals=new Map(eligible.map(o=>[o.type,drawMapping(s,o.type,rows)]))
-    $('mapSpec').disabled=$('mapSVG').disabled=!form
+    $('mapReview').disabled=$('mapSpec').disabled=$('mapSVG').disabled=!form
     $('mapResult').innerHTML=form?
       '<div class="resultTop"><p class="kicker">'+
         (chosen===recommendation?'Top match':'Alternative')+'</p><h3>'+esc(form.title)+'</h3></div><figure tabindex="0" aria-label="Scrollable visualization">'+visuals.get(chosen)+'</figure><div class="resultNotes">'+
