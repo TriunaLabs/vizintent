@@ -2,6 +2,7 @@ import { reviewRequest } from './review.mjs'
 import {studio} from './studio.mjs'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import {chatBrowser} from './chat.mjs'
 import { agentBrowser } from './agents.mjs'
 import { eventBrowser } from './events.mjs'
 import { explorer } from './mappings/explorer.mjs'
@@ -13,6 +14,7 @@ import { checkedKeys,describe,explain,fieldHint,fieldSet,labels,prepareInput,sel
 
 const $=s=>document.querySelector(s)
 const shapes={
+ chat:'M4 4h16v12H9l-5 4z M8 9h8M8 12h5',send:'M3 11 21 3l-8 18-2-8z M11 13 21 3',
  events:'M3 6h18M3 12h18M3 18h18M7 4v4m8 2v4m-5 2v4',
  grid:'M3 4h18v16H3z M3 10h18 M3 15h18 M10 10v10',
  mini:'M2 15l5-6 4 5 5-9 3 6 3-2 M2 20h20',
@@ -43,6 +45,7 @@ $('#guide').setAttribute('aria-label','How it works')
 const mappings=explorer(esc)
 const events=eventBrowser(esc,icon,dialog)
 const agents=agentBrowser(esc,icon,dialog)
+const chat=chatBrowser(esc,icon,dialog)
 const modal=$('#modal')
 function dialog(title,body){
   $('#modalTitle').textContent=title
@@ -152,6 +155,7 @@ $('#resetFields').onclick=()=>{
   $('#fieldList input')?.focus({preventScroll:true})
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
+  chat.leave()
   agents.leave()
   events.leave()
   mappings.leave(mode)
@@ -453,6 +457,12 @@ $('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
   const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='chat'){
+    agents.leave()
+    events.leave()
+    return chat.open(sourceId)
+  }
+  chat.leave()
   if(mode==='rankings')return agents.open('rankings',sourceId)
   if(mode==='evals'||mode==='evaluations')return agents.open(true)
   if(mode==='agents'||mode==='mcp')return agents.open()

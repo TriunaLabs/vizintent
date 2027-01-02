@@ -20,7 +20,7 @@
     <button id="agentNav" aria-pressed="false"><i data-icon="code"></i>Agent tools</button>
     <button id="mapNav" aria-pressed="false"><i data-icon="grid"></i>Mappings</button>
   </nav>
-  <div class="links"><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
+  <div class="links"><a id="chatNav" href="#chat"><i data-icon="chat"></i>Chat</a><button id="guide"><i data-icon="help"></i><span>How it works</span></button>
     <a href="https://github.com/TriunaLabs/vizintent" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i><span>GitHub</span><i data-icon="out"></i></a>
   </div>
 </div></header>
@@ -173,6 +173,43 @@
       <section class="canvas evDetail" id="evDetail" aria-live="polite" aria-label="Event details"></section>
     </div>
   </div>
+</main>
+<main id="chatPanel" hidden>
+  <div class="row agHeading">
+    <div><h1>Chat with your data</h1><p>Ask a question, add numbers or paste a table. Follow up to change the view.</p></div>
+    <div class="chatActions">
+      <button id="chatHelp"><i data-icon="help"></i>How it works</button>
+      <button id="chatNew">New chat</button>
+    </div>
+  </div>
+  <section class="canvas chatThread" aria-label="Chart conversation">
+    <div class="row chatSource">
+      <label for="chatSample">Data</label>
+      <select id="chatSample" aria-label="Start from a sample"></select>
+      <button id="chatImport" title="Import CSV, TSV or JSON"><i data-icon="upload"></i>Import</button>
+      <input type="file" id="chatFile" accept=".csv,.tsv,.json" hidden>
+    </div>
+    <div id="chatLog" role="log" aria-label="Messages" aria-live="polite" tabindex="0"></div>
+    <div id="chatQuick" aria-label="Suggested follow-ups"></div>
+    <form id="chatComposer">
+      <label class="sr" for="chatInput">Ask a question or paste data</label>
+      <textarea id="chatInput" rows="2" maxlength="300000" placeholder="Ask a question or paste data…"></textarea>
+      <button class="primary" id="chatSend" type="submit" aria-label="Send message"><i data-icon="send"></i></button>
+    </form>
+    <div id="chatPrivacy"></div>
+  </section>
+  <section class="canvas chatOutput" aria-label="Visualization">
+    <div id="chatEmpty"><i data-icon="chart"></i><h2>Ready for your data</h2><p>Try a row of numbers, a table with column names or a sample from the data menu.</p></div>
+    <div id="chatResult" hidden>
+      <div class="row chatTop"><div><span id="chatBadge"></span><h2 id="chatTitle"></h2></div>
+        <div class="chatActions"><button class="link" id="chatSvg"><i data-icon="download"></i>SVG</button><button class="link" id="chatSpec">JSON</button></div>
+      </div>
+      <img id="chatGraphic" alt="">
+      <p id="chatInsight"></p>
+      <details id="chatWhy" open><summary>Why this visual?</summary><p id="chatReason"></p><div id="chatTrace"></div></details>
+      <details id="chatTable"><summary id="chatFields">Data</summary><div id="chatRows" tabindex="0" role="region" aria-label="Source records"></div></details>
+    </div>
+  </section>
 </main>
 <main id="agentPanel" hidden>
   <div class="agHeading row">

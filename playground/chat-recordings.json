@@ -1,0 +1,373 @@
+{
+  "model": "convaiinnovations/laya",
+  "revision": "55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851",
+  "laya": "0.3.11",
+  "recordings": [
+    {
+      "question": "How did weekly orders compare with our target?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. A dashed benchmark shows where readings cross the target and how both move through time.",
+          "C": "Threshold line. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "B",
+        "probabilities": {
+          "A": 0.2933,
+          "B": 0.4865,
+          "C": 0.2202
+        },
+        "ms": 2196.32
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.3144,
+          "B": 0.2575,
+          "A": 0.4281
+        },
+        "ms": 1468.14
+      }
+    },
+    {
+      "question": "Show the gap above or below the target.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Deviation bars. Bars above and below zero show how far each reading was from its target.",
+          "B": "Target line. The solid line shows the reading and the dashed line shows the target in the same units.",
+          "C": "Win/loss. Equal-height marks reveal runs above or below the target. A center mark identifies a tie."
+        }
+      },
+      "original": {
+        "choice": "B",
+        "probabilities": {
+          "A": 0.2974,
+          "B": 0.3521,
+          "C": 0.3505
+        },
+        "ms": 147.08
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.2042,
+          "B": 0.3522,
+          "A": 0.4436
+        },
+        "ms": 134.42
+      }
+    },
+    {
+      "question": "When did values leave the expected range?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. A dashed benchmark shows where readings cross the target and how both move through time.",
+          "C": "Threshold line. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "A",
+        "probabilities": {
+          "A": 0.5746,
+          "B": 0.2238,
+          "C": 0.2016
+        },
+        "ms": 144.39
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.2234,
+          "B": 0.1226,
+          "A": 0.654
+        },
+        "ms": 156.9
+      }
+    },
+    {
+      "question": "Which periods crossed the warning threshold?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. A dashed benchmark shows where readings cross the target and how both move through time.",
+          "C": "Threshold line. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "C",
+        "probabilities": {
+          "A": 0.2087,
+          "B": 0.2554,
+          "C": 0.5359
+        },
+        "ms": 144.08
+      },
+      "reversed": {
+        "choice": "C",
+        "probabilities": {
+          "C": 0.7844,
+          "B": 0.1174,
+          "A": 0.0983
+        },
+        "ms": 173.7
+      }
+    },
+    {
+      "question": "Make it a sparkline against the target.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band sparkline. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. The solid line shows the reading and the dashed line shows the target in the same units.",
+          "C": "Threshold line sparkline. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "B",
+        "probabilities": {
+          "A": 0.2173,
+          "B": 0.6334,
+          "C": 0.1493
+        },
+        "ms": 157.39
+      },
+      "reversed": {
+        "choice": "B",
+        "probabilities": {
+          "C": 0.1162,
+          "B": 0.7594,
+          "A": 0.1244
+        },
+        "ms": 160.71
+      }
+    },
+    {
+      "question": "When did orders leave the expected range?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. A dashed benchmark shows where readings cross the target and how both move through time.",
+          "C": "Threshold line. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "A",
+        "probabilities": {
+          "A": 0.5535,
+          "B": 0.2667,
+          "C": 0.1797
+        },
+        "ms": 142.61
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.1977,
+          "B": 0.1279,
+          "A": 0.6744
+        },
+        "ms": 166.5
+      }
+    },
+    {
+      "question": "Which weeks crossed the warning threshold?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Range band. The shaded interval shows when the reading falls inside or outside two supplied bounds.",
+          "B": "Target line. A dashed benchmark shows where readings cross the target and how both move through time.",
+          "C": "Threshold line. A dashed warning level and optional dotted critical level make crossings easy to locate."
+        }
+      },
+      "original": {
+        "choice": "C",
+        "probabilities": {
+          "A": 0.2017,
+          "B": 0.2592,
+          "C": 0.5391
+        },
+        "ms": 144.06
+      },
+      "reversed": {
+        "choice": "C",
+        "probabilities": {
+          "C": 0.738,
+          "B": 0.1322,
+          "A": 0.1298
+        },
+        "ms": 159.22
+      }
+    },
+    {
+      "question": "Show the streaks of missed targets.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Deviation bars. Bars above and below zero show how far each reading was from its target.",
+          "B": "Target line. The solid line shows the reading and the dashed line shows the target in the same units.",
+          "C": "Win/loss. Equal-height marks reveal runs above or below the target. A center mark identifies a tie."
+        }
+      },
+      "original": {
+        "choice": "A",
+        "probabilities": {
+          "A": 0.4194,
+          "B": 0.3419,
+          "C": 0.2387
+        },
+        "ms": 148.13
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.1384,
+          "B": 0.2985,
+          "A": 0.5631
+        },
+        "ms": 148.52
+      }
+    },
+    {
+      "question": "Which regions brought in the most sales?",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+          "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+          "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking.",
+          "D": "Table. Rows and columns keep exact values available for inspection."
+        }
+      },
+      "original": {
+        "choice": "D",
+        "probabilities": {
+          "A": 0.2431,
+          "B": 0.2161,
+          "C": 0.2367,
+          "D": 0.3041
+        },
+        "ms": 159.24
+      },
+      "reversed": {
+        "choice": "B",
+        "probabilities": {
+          "D": 0.2802,
+          "C": 0.2655,
+          "B": 0.3049,
+          "A": 0.1494
+        },
+        "ms": 168.88
+      }
+    },
+    {
+      "question": "Rank the categories from highest to lowest.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+          "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+          "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking.",
+          "D": "Table. Rows and columns keep exact values available for inspection."
+        }
+      },
+      "original": {
+        "choice": "D",
+        "probabilities": {
+          "A": 0.2687,
+          "B": 0.1778,
+          "C": 0.2311,
+          "D": 0.3224
+        },
+        "ms": 159.51
+      },
+      "reversed": {
+        "choice": "B",
+        "probabilities": {
+          "D": 0.2232,
+          "C": 0.2376,
+          "B": 0.2714,
+          "A": 0.2678
+        },
+        "ms": 149.51
+      }
+    },
+    {
+      "question": "Compare the category values.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+          "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+          "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking."
+        }
+      },
+      "original": {
+        "choice": "A",
+        "probabilities": {
+          "A": 0.4941,
+          "B": 0.2787,
+          "C": 0.2272
+        },
+        "ms": 129.38
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.2205,
+          "B": 0.2867,
+          "A": 0.4927
+        },
+        "ms": 146.39
+      }
+    },
+    {
+      "question": "Use a dot at the end of a thin stem for each category.",
+      "choice": {
+        "type": "choice",
+        "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+        "criteria": {
+          "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+          "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+          "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking."
+        }
+      },
+      "original": {
+        "choice": "C",
+        "probabilities": {
+          "A": 0.2101,
+          "B": 0.1679,
+          "C": 0.622
+        },
+        "ms": 156.32
+      },
+      "reversed": {
+        "choice": "A",
+        "probabilities": {
+          "C": 0.3438,
+          "B": 0.2384,
+          "A": 0.4179
+        },
+        "ms": 158.31
+      }
+    }
+  ]
+}

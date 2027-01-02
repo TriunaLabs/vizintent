@@ -2,7 +2,7 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Chat with your data →](https://triunalabs.github.io/vizintent/#chat) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -12,6 +12,16 @@
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
 - **Sparklines** — [Compare five stores over 21 days](https://triunalabs.github.io/vizintent/#sparklines/orders/0). Switch from *Spot the trend* to *Measure the gap* or *Find streaks* to see why the recommendation changes. Try [weekly signups with gaps](https://triunalabs.github.io/vizintent/#sparklines/signups/2) or [match results with ties](https://triunalabs.github.io/vizintent/#sparklines/matches/4).
 - **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
+
+## Chat with your data
+
+[Try weekly orders](https://triunalabs.github.io/vizintent/#chat) · [Start with your data](https://triunalabs.github.io/vizintent/#chat/new) · [Run live LAYA locally](docs/CHAT.md)
+
+Paste a table or a list of numbers, answer a follow-up and watch the visual change. Try **“Are we meeting our target?”**, send **14, 21, 16, 34, 29**, then answer **20**. Ask for a sparkline or change the bounds. Each chart explains its selection and can be downloaded as SVG or a JSON plan.
+
+[![A chat about weekly orders showing the threshold line selected from three eligible visuals](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/chat.png)](https://triunalabs.github.io/vizintent/#chat)
+
+The guided chat uses VizIntent 0.11.0. GitHub Pages runs the rules on your data and replays LAYA only for matching recorded questions and candidate descriptions. The optional local Python server ranks new questions with LAYA. If the model changes its mind when the options are reversed, VizIntent falls back to its rules.
 
 ## Compare recommendations
 
