@@ -177,7 +177,7 @@
 <main id="agentPanel" hidden>
   <div class="agHeading row">
     <div><h1>Agent tools</h1><p>Try the tools an AI agent can call. Runs locally in your browser without a model.</p></div>
-    <div class="benchButtons"><a href="#evals" class="benchLink">Evaluations <i data-icon="arrow"></i></a><button id="agConnect"><i data-icon="code"></i>Connect MCP</button></div>
+    <div class="benchButtons"><a href="#rankings" class="benchLink">Ranking lab</a><a href="#evals" class="benchLink">Evaluations <i data-icon="arrow"></i></a><button id="agConnect"><i data-icon="code"></i>Connect MCP</button></div>
   </div>
   <section class="canvas agInput">
     <div class="row"><h2>Request</h2><button id="agReset" class="link">Reset sample</button></div>
@@ -212,10 +212,52 @@
     </div>
   </section>
 </main>
+<main id="rankPanel" hidden>
+  <div class="agHeading row">
+    <div><h1>Ranking lab</h1><p>Same data, different questions. Compare deterministic rules with two recorded LAYA runs.</p></div>
+    <div class="benchButtons">
+      <a href="#evals" class="benchLink">Agent evaluations</a>
+      <button id="rankGuide">Method</button>
+      <button class="primary" id="rankDownload">Get report <i data-icon="download"></i></button>
+    </div>
+  </div>
+  <div class="rankTools">
+    <label>Family<select id="rankFamily"><option value="">All families</option><option value="charts">Charts</option><option value="diagrams">Diagrams</option><option value="sparklines">Sparklines</option></select></label>
+    <label>Split<select id="rankSplit"><option value="">All cases</option><option value="development">Development</option><option value="holdout">Holdout</option></select></label>
+    <label>LAYA choice order<select id="rankOrder"><option value="original">Original</option><option value="reversed">Reversed</option></select></label>
+    <label>Browse<select id="rankFocus"><option value="">Every question</option><option value="different">Different picks</option><option value="same">Same pick</option><option value="changed">Order changed the pick</option><option value="rules">Only rules matched</option><option value="laya">Only LAYA matched</option></select></label>
+    <label class="rankToggle"><input type="checkbox" id="rankBlind"> Hide answers</label>
+  </div>
+  <div id="rankStats"></div>
+  <section class="canvas rankViewer">
+    <div class="row rankBar">
+      <span id="rankCase"></span>
+      <div class="benchButtons">
+        <button id="rankPrev" aria-label="Previous question">←</button>
+        <select id="rankJump" aria-label="Jump to question"></select>
+        <button id="rankNext" aria-label="Next question">→</button>
+      </div>
+    </div>
+    <h2 id="rankQuestion" aria-live="polite"></h2>
+    <div id="rankMeta"></div>
+    <div id="rankPair"></div>
+    <div id="rankVote">
+      <div class="benchButtons">
+        <b>Which answers the question better?</b>
+        <button data-vote="0">Left</button><button data-vote="1">Right</button><button data-vote="tie">Tie</button><button data-vote="neither">Neither</button>
+      </div>
+      <span id="rankNotice" role="status"></span>
+      <button id="rankVotes" class="link" disabled>Export votes</button>
+    </div>
+    <details id="rankDetails"><summary>Sample data and field bindings</summary><pre id="rankRows"></pre></details>
+  </section>
+  <div class="row rankBottom"><span>Votes stay in this tab until you export them. Reloading clears them.</span><button class="link" id="rankMD">Get Markdown summary</button></div>
+</main>
 <main id="evalPanel" hidden>
   <div class="agHeading row">
     <div><h1>Agent evaluations</h1><p>Compare answers with 40 curated cases. Reference runs use local tools without a language model.</p></div>
     <div class="benchButtons">
+      <a href="#rankings" class="benchLink">Ranking lab</a>
       <button id="benchSkills">Skills</button>
       <button id="benchLoad"><i data-icon="upload"></i>Score answers</button>
       <button id="benchRun" class="primary">Run reference <i data-icon="arrow"></i></button>

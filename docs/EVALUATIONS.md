@@ -2,6 +2,8 @@
 
 [Open Agent evaluations](https://triunalabs.github.io/vizintent/#evals) · [Connect the tools](AGENTS.md) · [Inspect the full dataset](../evaluations/cases.json)
 
+For the 309 additional visual ranking cases, see the [ranking experiment](RANKING.md) and [interactive comparison](https://triunalabs.github.io/vizintent/#rankings). The original suite below continues to use the same answer format.
+
 VizIntent ships 40 synthetic cases under the repository's MIT license. Use them to compare a prompt, a skill or a tool integration against the same expectations. The case format is `vizintent-eval/1` and the dataset version is `1.0.0`. Record the package and dataset versions alongside the model, settings, skill revision and tool access.
 
 | Task | Cases | What earns a pass |
@@ -15,7 +17,7 @@ Use the 30 development cases while iterating. Reserve the 10 holdout cases for c
 ## Run the reference
 
 ```sh
-npm install vizintent@0.10.0
+npm install vizintent@0.11.0
 npx vizintent-eval
 npx vizintent-eval --split holdout --json
 ```

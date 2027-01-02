@@ -453,6 +453,7 @@ $('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
   const [path,query]=location.hash.slice(1).split('?')
   const [mode,sourceId,num,type]=path.split('/')
+  if(mode==='rankings')return agents.open('rankings',sourceId)
   if(mode==='evals'||mode==='evaluations')return agents.open(true)
   if(mode==='agents'||mode==='mcp')return agents.open()
   agents.leave()

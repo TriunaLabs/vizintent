@@ -56,3 +56,7 @@ SOFTWARE.
 VizIntent uses [Zod](https://zod.dev/) for its typed JSON Schema and [YAML](https://eemeli.org/yaml/) for serialization. Rendering uses [D3](https://d3js.org/), [d3-sankey](https://github.com/d3/d3-sankey) and [Dagre](https://github.com/dagrejs/dagre). The description and table design follows [W3C WAI guidance on complex images](https://www.w3.org/WAI/tutorials/images/complex/).
 
 The MCP server uses the [Model Context Protocol TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk). [parse5](https://github.com/inikulin/parse5) parses documents for structural checks. The [runtime notices](runtime/NOTICES.txt) list bundled third-party software with its versions and license text. The agent evaluation cases use synthetic scenarios written for VizIntent.
+
+## LAYA experiment
+
+The [ranking experiment](docs/RANKING.md) uses [LAYA by NandhaKishorM and contributors](https://github.com/NandhaKishorM/laya) and the [convaiinnovations/laya English model](https://huggingface.co/convaiinnovations/laya). See M, N. and M, A., [From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities](https://doi.org/10.20944/preprints202611.0781.v1). VizIntent includes the measured predictions, original evaluation questions and a local runner. Model weights and the Python library remain separate. The chart and diagram catalog credits above also apply to the underlying sample shapes.

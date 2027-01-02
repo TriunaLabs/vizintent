@@ -38,6 +38,9 @@ jobs:
           ./node_modules/.bin/vizintent-mcp --version
           VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test "$GITHUB_WORKSPACE/test/mcp.test.mjs"
           ./node_modules/.bin/vizintent-eval
+          ./node_modules/.bin/vizintent-eval --compare deterministic,laya --split holdout
+          ./node_modules/.bin/vizintent-eval --compare deterministic,laya --reverse --markdown
+          node --input-type=module -e "import {compareRankings} from 'vizintent/benchmarks';if(compareRankings().summary.total!==309)process.exit(1)"
           node -e "const deps=Object.keys(require('./package-lock.json').packages).filter(Boolean).sort();require('node:assert/strict').deepEqual(deps,['node_modules/vizintent','node_modules/zod'])"
           cp "$GITHUB_WORKSPACE/type-tests/api.mts" ./consumer.mts
           "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext consumer.mts

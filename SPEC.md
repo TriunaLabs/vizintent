@@ -1,6 +1,12 @@
 # VizIntent selection specification
 
-**Version 0.10.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.11.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Optional ranking contract
+
+`vizintent/ranking` accepts a structured selection request, a reader question and trusted ranking plugins. It first runs the deterministic engine without truncating the eligible set. A plugin receives copies of key-sorted options with titles, descriptions and families. It must return every eligible key exactly once or abstain. A mapping key includes the shape and visual ID. Explicit preferences, empty and single-option decisions bypass plugins. Invalid results, exceptions, abstentions and asynchronous timeouts retain the baseline order with an explicit status. Existing `recommend()` and MCP behavior is unchanged.
+
+`vizintent/benchmarks` scores [309 ranking questions](docs/RANKING.md) independently of the agent evaluation contract. The `vizintent-ranking/1` dataset groups questions by shape and split. Every eligible option is targeted once per group. The `vizintent-choices/1` model input omits the targets. Recorded `vizintent-predictions/1` results map case IDs to a letter choice, probabilities and elapsed milliseconds. Reports include the ordering, source, top-one and top-three counts, mean reciprocal rank, disagreements and fallback counts.
 
 ## Agent evaluation contract
 

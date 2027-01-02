@@ -81,3 +81,17 @@ runEvaluations('training')
 evaluationPrompts()[0].expected
 // @ts-expect-error clarification requires a question
 const incomplete:EvaluationAnswer = {decision:'clarify'}
+
+import {compareRecommendations, laya, type RankingPlugin} from 'vizintent/ranking'
+import {compareRankings, rankingRequests, benchmarkPlugin} from 'vizintent/benchmarks'
+const ranker:RankingPlugin = {id:'example', rank:({candidates})=>({order:candidates.map(c=>c.key)})}
+const model = laya(async (_question, _choice)=>({choice:'A', probabilities:{A:.55,B:.45}}))
+const comparison=await compareRecommendations({question:'Where are the peaks?',request:{family:'sparklines',rows:data.map(row=>({...row}))},plugins:[ranker,model]})
+comparison.baseline.order[0].toUpperCase()
+compareRankings({family:'diagrams'}).summary.laya.top1
+rankingRequests({split:'holdout'}).requests[0].choice.criteria
+benchmarkPlugin(ranker,{family:'charts'})
+// @ts-expect-error the ranker cannot return unknown objects instead of candidate keys
+const broken:RankingPlugin = {id:'broken',rank:({candidates})=>({order:candidates})}
+// @ts-expect-error only the three catalog families have ranking cases
+compareRankings({family:'map'})

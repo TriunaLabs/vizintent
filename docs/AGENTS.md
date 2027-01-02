@@ -13,15 +13,15 @@ Install Node.js 20.19 or later. For clients supporting the following configurati
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.10.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.11.0", "vizintent-mcp"]
     }
   }
 }
 ```
 
-The first run of npx may download the pinned package. If your host cannot launch npx directly, run `npm install vizintent@0.10.0` in a project. Set the host's command to `node` and its sole argument to the absolute path of `node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs`. This works with Windows hosts that require a native executable.
+The first run of npx may download the pinned package. If your host cannot launch npx directly, run `npm install vizintent@0.11.0` in a project. Set the host's command to `node` and its sole argument to the absolute path of `node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs`. This works with Windows hosts that require a native executable.
 
-For a terminal check, run `npx -y --package=vizintent@0.10.0 vizintent-mcp --version`. Without options the process waits for an MCP client on stdin. It writes protocol messages to stdout. No HTTP port, model account or API key is needed.
+For a terminal check, run `npx -y --package=vizintent@0.11.0 vizintent-mcp --version`. Without options the process waits for an MCP client on stdin. It writes protocol messages to stdout. No HTTP port, model account or API key is needed.
 
 In an existing Node host, import `createMcpServer` from `vizintent/mcp` and call `await server.connect(transport)` on the returned SDK server. Each server has independent protocol state. See the [official TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [MCP tool specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools).
 
@@ -95,6 +95,6 @@ Use [vizintent](../skills/vizintent/SKILL.md) to decide what to show, [vizintent
 
 The [evaluation guide](EVALUATIONS.md) explains how to export 40 prompts, keep the answer key separate, run a reference replay and score your own agent's decisions. Try an edit in the [evaluation playground](https://triunalabs.github.io/vizintent/#evals).
 
-## Future experiments
+## Optional ranking experiments
 
-A later experiment could rank the eligible candidates with an optional learned model. Measure agreement with human choices, handling of missing evidence, latency and cost against the deterministic baseline. Keep hard eligibility and accessibility checks in the engine and preserve the deterministic default. The current release does not train a model or collect examples.
+Compare the deterministic default with recorded local LAYA decisions in the [ranking lab](https://triunalabs.github.io/vizintent/#rankings). The [ranking guide](RANKING.md) covers 309 additional questions, plugin contracts, results, position sensitivity and offline replication. The MCP server continues to expose nine deterministic tools. An application can use the optional ranking entry point alongside those tools.

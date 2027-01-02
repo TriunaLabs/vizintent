@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.10.0",
-  "description": "Choose, author, review and evaluate visualizations with agent tools, three skills, TypeScript and a local MCP server.",
+  "version": "0.11.0",
+  "description": "Choose, rank and render charts, sparklines and diagrams with deterministic rules, optional ranking plugins, local MCP and agent evaluations.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -58,7 +58,16 @@
       "types": "./types/evals.d.mts",
       "default": "./skills/vizintent/scripts/evals.mjs"
     },
-    "./evaluations.json": "./evaluations/cases.json"
+    "./evaluations.json": "./evaluations/cases.json",
+    "./ranking": {
+      "types": "./types/ranking.d.mts",
+      "default": "./skills/vizintent/scripts/ranking.mjs"
+    },
+    "./benchmarks": {
+      "types": "./types/benchmarks.d.mts",
+      "default": "./skills/vizintent/scripts/benchmarks.mjs"
+    },
+    "./ranking.json": "./evaluations/ranking.json"
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs",
@@ -82,7 +91,9 @@
     "skills/vizintent-author",
     "skills/vizintent-review",
     "docs/EVALUATIONS.md",
-    "evaluations"
+    "evaluations",
+    "docs/RANKING.md",
+    "experiments/run_laya.py"
   ],
   "engines": {
     "node": ">=20.19.0"
@@ -127,6 +138,18 @@
     "#cases": {
       "types": "./tools/cases.d.mts",
       "default": "./evaluations/cases.json"
+    },
+    "#rank-data": {
+      "types": "./tools/rank-data.d.mts",
+      "default": "./evaluations/ranking.json"
+    },
+    "#laya-results": {
+      "types": "./tools/laya-results.d.mts",
+      "default": "./evaluations/laya.json"
+    },
+    "#laya-reverse": {
+      "types": "./tools/laya-results.d.mts",
+      "default": "./evaluations/laya-reversed.json"
     }
   }
 }

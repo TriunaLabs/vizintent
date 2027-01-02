@@ -1,0 +1,825 @@
+{
+  "schema": "vizintent-ranking/1",
+  "version": "1.0.0",
+  "groups": [
+    {
+      "shape": "charts/single",
+      "split": "development",
+      "goals": {
+        "histogram": "How many observations fall inside each equal-width interval?",
+        "boxplot": "Where are the median, middle half and unusually high values?",
+        "density": "Where does the sample concentrate if I smooth away the bin boundaries?"
+      }
+    },
+    {
+      "shape": "charts/pairs",
+      "split": "holdout",
+      "goals": {
+        "scatter": "Are larger values of the first measurement associated with larger values of the second?",
+        "histogram": "How often does the first reading fall within each interval?",
+        "boxplot": "Summarize the quartiles and extremes of the first measurement."
+      }
+    },
+    {
+      "shape": "charts/dense",
+      "split": "development",
+      "goals": {
+        "density2d": "Reveal hotspots in both dimensions where individual observations overlap.",
+        "joint": "Show the relationship flanked by the distribution of each variable.",
+        "scatter": "I need to inspect individual x and y positions, even if some overlap.",
+        "density": "Trace a smooth concentration curve along the first axis alone.",
+        "violin": "Compare the thickness of the distributions and their tails."
+      }
+    },
+    {
+      "shape": "charts/ordered",
+      "split": "development",
+      "goals": {
+        "line": "How does the measured value change as the index increases?",
+        "connectedscatter": "Connect each successive position to show the route through two measurements.",
+        "area": "Emphasize how much lies between the ordered curve and the zero baseline.",
+        "scatter": "Keep individual positions separate so I can see gaps without implying interpolation."
+      }
+    },
+    {
+      "shape": "charts/three",
+      "split": "development",
+      "goals": {
+        "bubble": "Show x versus y and give larger third measurements larger marks.",
+        "scatter3d": "Place each of the three measures on a spatial axis so I can inspect the point cloud.",
+        "scatter": "Focus on the association of the first pair and omit the third dimension.",
+        "boxplot": "Compare central spread using a median and quartiles.",
+        "violin": "Where are the multiple peaks in the sample distributions? Use mirrored widths."
+      }
+    },
+    {
+      "shape": "charts/surface",
+      "split": "holdout",
+      "goals": {
+        "surface": "What does the continuous terrain look like across this elevation grid?",
+        "scatter3d": "Keep the measured positions as distinct points with height as the third axis.",
+        "heatmap": "Let me scan the grid from above for warm and cool cells.",
+        "scatter": "Show only where the horizontal coordinates were sampled."
+      }
+    },
+    {
+      "shape": "charts/two-series",
+      "split": "development",
+      "goals": {
+        "stackedarea": "Show the changing combined total with each part layered above the previous one.",
+        "streamgraph": "Emphasize how the two contributions swell and recede around a flowing center.",
+        "line": "Compare when the two series cross on the same vertical scale.",
+        "smallareas": "Give each measure its own filled mini panel so neither overlaps.",
+        "area": "Show the magnitude above zero as a filled silhouette.",
+        "connectedscatter": "Trace the joint path of one measure against the other in sequence."
+      }
+    },
+    {
+      "shape": "charts/wide",
+      "split": "development",
+      "goals": {
+        "stackedarea": "How did the total and its several components grow together?",
+        "streamgraph": "Which contributions flow in and out around a shifting middle over time?",
+        "line": "Compare the slopes of each measure on common axes.",
+        "smallareas": "Separate the measures into panels with the space below each curve filled.",
+        "area": "Emphasize distance from zero with a shaded region beneath the curve."
+      }
+    },
+    {
+      "shape": "charts/multi",
+      "split": "development",
+      "goals": {
+        "parallel": "Follow each observation across a row of separate vertical scales.",
+        "boxplot": "Compare the middle half and outliers of each measure.",
+        "violin": "Compare thick and thin sections of mirrored distributions across measures.",
+        "ridgeline": "Show a stack of overlapping smooth distribution curves.",
+        "correlogram": "Which variables move together most strongly according to pairwise coefficients?",
+        "pca": "Project the observations onto two directions capturing the most variation.",
+        "heatmap": "Locate high readings across a grid of observations and measures.",
+        "dendrogram": "Show how similar observations merge into progressively larger clusters.",
+        "scatter": "Let me inspect the first pair of measurements point by point."
+      }
+    },
+    {
+      "shape": "charts/counts",
+      "split": "holdout",
+      "goals": {
+        "donut": "Show category shares around an open center reserved for a total.",
+        "pie": "Use slices of a full disk to explain how the whole divides.",
+        "treemap": "Fit the category shares into a rectangle with a tile sized by frequency.",
+        "circularpacking": "Represent the relative counts as tightly packed circles.",
+        "barplot": "Compare exact counts using lengths starting at zero.",
+        "lollipop": "Mark each frequency with a dot and a thin stem to the baseline.",
+        "wordcloud": "Which category names deserve the largest type because they recur most often?",
+        "heatmap": "Use a colored cell per category to highlight frequent labels."
+      }
+    },
+    {
+      "shape": "charts/sets",
+      "split": "development",
+      "goals": {
+        "venn": "Which entries belong to both lists and which are exclusive to either?",
+        "barplot": "Compare the sizes of the lists as lengths along a common scale."
+      }
+    },
+    {
+      "shape": "charts/nested-counts",
+      "split": "development",
+      "goals": {
+        "dendrogram": "Trace the branch from each individual category to its parent.",
+        "treemap": "Divide a rectangular space into nested tiles sized by count.",
+        "circularpacking": "Compare the sizes of nested groups using circles inside larger circles.",
+        "sunburst": "Show each level as a ring radiating outward from its parent.",
+        "barplot": "Compare leaf frequencies on a shared zero baseline."
+      }
+    },
+    {
+      "shape": "charts/cross-counts",
+      "split": "development",
+      "goals": {
+        "parallel": "Trace category profiles from one vertical scale to the next.",
+        "spider": "Compare profiles around a shared center with a spoke for each dimension.",
+        "heatmap": "Which combinations of the two categories create the darkest cells?",
+        "grouped": "Compare subcategory counts side by side within each category.",
+        "lollipop": "Place one endpoint on a thin line for each category count.",
+        "stacked": "Show totals split into adjacent segments on the same column.",
+        "sankey": "Represent how many records connect each pair as bands of varying thickness.",
+        "groupedscatter": "How do individual coordinate pairs separate by group color?",
+        "barplot": "Compare overall frequencies with simple lengths from zero."
+      }
+    },
+    {
+      "shape": "charts/relations",
+      "split": "holdout",
+      "goals": {
+        "network": "Which categories are hubs and how are their neighbors connected?",
+        "arc": "Order the categories on a single baseline and curve the links above it.",
+        "heatmap": "Locate the strongest pairings by looking across a colored matrix.",
+        "chord": "Arrange the categories around a ring and show exchanges as ribbons.",
+        "sankey": "How much moves from each source to each destination, left to right?",
+        "barplot": "Compare aggregate volumes without drawing the links."
+      }
+    },
+    {
+      "shape": "charts/groups",
+      "split": "development",
+      "goals": {
+        "treemap": "Show shares as rectangles with areas proportional to group totals.",
+        "donut": "Reserve space in the middle of a ring of category shares.",
+        "pie": "Display each group's fraction as a wedge meeting at the center.",
+        "circularpacking": "Use the areas of closely arranged disks to convey magnitudes.",
+        "barplot": "Which groups have the largest absolute values on a common baseline?",
+        "lollipop": "Compare magnitudes using a dot at the end of each slender stem.",
+        "heatmap": "Make extreme groups stand out by coloring their cells.",
+        "wordcloud": "Make the most heavily weighted group names appear in the largest lettering.",
+        "boxplot": "Summarize the median and interquartile range across group values."
+      }
+    },
+    {
+      "shape": "charts/samples",
+      "split": "development",
+      "goals": {
+        "violin": "Show the full distribution of each group with width on both sides of its axis.",
+        "ridgeline": "Can I scan rows of partly overlapping smooth curves for shifts between groups?",
+        "boxplot": "Compare medians, quartiles and potential outliers by group.",
+        "density": "Draw a smooth frequency profile so I can compare peaks.",
+        "histogram": "Count the samples in each interval of the measurement scale."
+      }
+    },
+    {
+      "shape": "charts/profiles",
+      "split": "development",
+      "goals": {
+        "spider": "Connect scores around radial axes to reveal each group's strengths.",
+        "parallel": "Follow a group across multiple upright scales in a row.",
+        "grouped": "Put groups next to one another for each measure to compare lengths.",
+        "heatmap": "Help me locate high and low combinations in a color-coded grid.",
+        "barplot": "Compare the group totals by their length from zero.",
+        "lollipop": "Use a thin guide and a dot to highlight each group's endpoint."
+      }
+    },
+    {
+      "shape": "charts/by-group",
+      "split": "holdout",
+      "goals": {
+        "groupedscatter": "How do the groups separate in the plane of two variables? Color the points by group.",
+        "pca": "Reduce the measurements to the two most informative directions.",
+        "correlogram": "Show all pairwise correlations between the measurements.",
+        "boxplot": "Summarize each group's spread using the middle half and median.",
+        "violin": "Reveal multiple modes in each group with symmetric widths.",
+        "density2d": "Where do observations pile up in both coordinates?",
+        "scatter": "Plot individual positions on the first two axes and ignore group differences."
+      }
+    },
+    {
+      "shape": "charts/subgroups",
+      "split": "development",
+      "goals": {
+        "stacked": "Compare the total per parent while keeping the subgroup segments visible.",
+        "sankey": "Connect parents to subgroups with widths proportional to the amount.",
+        "parallel": "Follow each subgroup's profile along aligned vertical scales.",
+        "spider": "Compare the shape of subgroup profiles across spokes on a circle.",
+        "heatmap": "Which group and subgroup combinations are especially high or low by color?",
+        "grouped": "Compare subgroups within each parent with side-by-side lengths.",
+        "lollipop": "Guide the eye from zero to a highlighted endpoint for each amount.",
+        "groupedscatter": "Show the relationship between two numeric positions with colors for subgroups.",
+        "barplot": "Compare overall category magnitudes against a shared baseline."
+      }
+    },
+    {
+      "shape": "charts/repeat",
+      "split": "development",
+      "goals": {
+        "boxplot": "Which subgroups have the widest middle half and the most extreme readings?",
+        "violin": "Reveal the shape and tails of each subgroup distribution with mirrored curves.",
+        "ridgeline": "Stack smoothed subgroup profiles vertically so shifts across rows are visible.",
+        "histogram": "How many repeated readings land in each numeric bucket?"
+      }
+    },
+    {
+      "shape": "charts/leaves",
+      "split": "development",
+      "goals": {
+        "treemap": "Nest rectangles in proportion to leaf values under each parent.",
+        "sunburst": "Show a path from the central root through outward rings of descendants.",
+        "circularpacking": "Fit leaf circles into their parent circles according to size.",
+        "dendrogram": "Highlight ancestry as a branching tree without emphasizing values.",
+        "barplot": "Rank individual leaf magnitudes on a linear scale."
+      }
+    },
+    {
+      "shape": "charts/nested-repeat",
+      "split": "holdout",
+      "goals": {
+        "boxplot": "Compare the median and central spread of repeated values within groups.",
+        "violin": "Make the peaks in each nested group's distribution visible through width.",
+        "ridgeline": "Compare the outlines of many smooth distributions in overlapping rows.",
+        "histogram": "Count repeated observations in consecutive numeric intervals."
+      }
+    },
+    {
+      "shape": "charts/cyclic",
+      "split": "development",
+      "goals": {
+        "circularbarplot": "Wrap the sequence around a circle so the last season touches the first and magnitude extends outward.",
+        "barplot": "Compare the seasonal totals on a straight baseline with separate lengths.",
+        "line": "Trace how the readings change in order from one season to the next."
+      }
+    },
+    {
+      "shape": "charts/links",
+      "split": "development",
+      "goals": {
+        "sankey": "How much travels from left-hand sources to right-hand destinations?",
+        "chord": "Show bilateral exchange with widths drawn across the inside of a circle.",
+        "heatmap": "Compare pair weights by shading intersections of rows and columns.",
+        "network": "Find highly connected nodes and their direct neighbors.",
+        "arc": "Align the nodes in a row and arch weighted links above them."
+      }
+    },
+    {
+      "shape": "charts/points",
+      "split": "development",
+      "goals": {
+        "hexbinmap": "Which geographic areas have the densest clusters when nearby locations are binned into six-sided cells?",
+        "map": "Place a marker at each recorded coordinate without grouping nearby points."
+      }
+    },
+    {
+      "shape": "charts/places",
+      "split": "holdout",
+      "goals": {
+        "bubblemap": "Make larger measurements appear as larger circles at their locations.",
+        "map": "Show the position of each place without emphasizing its size.",
+        "hexbinmap": "Aggregate neighboring places into regular six-sided geographic cells."
+      }
+    },
+    {
+      "shape": "charts/routes",
+      "split": "development",
+      "goals": {
+        "connection": "Trace a path on the geography between each origin and destination.",
+        "map": "Locate the endpoints without drawing the routes between them."
+      }
+    },
+    {
+      "shape": "charts/regions",
+      "split": "development",
+      "goals": {
+        "choropleth": "Shade each region by its rate while preserving its geographic boundaries.",
+        "cartogram": "Resize the regions by total volume, even if their outlines change.",
+        "barplot": "Compare precise regional totals by length without a geographic layout."
+      }
+    },
+    {
+      "shape": "charts/timeline",
+      "split": "development",
+      "goals": {
+        "line": "Follow the direction and turning points through successive dates.",
+        "area": "Shade from the baseline up to each reading to emphasize magnitude over time.",
+        "barplot": "Compare each period as a separate vertical length starting at zero.",
+        "lollipop": "Mark each period with a dot and a thin vertical stem.",
+        "boxplot": "Summarize the median and outliers across the entire history.",
+        "violin": "Where do values over the period cluster? Show the distribution with mirrored sides.",
+        "ridgeline": "Show recurring concentrations as overlapping rows of smooth curves."
+      }
+    },
+    {
+      "shape": "charts/series",
+      "split": "holdout",
+      "goals": {
+        "stackedarea": "Show the total over time divided into layers for each series.",
+        "streamgraph": "Let each series rise and fall around a flowing central axis.",
+        "line": "Which series cross, and when do their slopes diverge?",
+        "heatmap": "Scan dates against series in a matrix colored by measurement.",
+        "smallareas": "Use one filled panel per series to avoid overlap.",
+        "connectedscatter": "Follow the trajectory of two readings against one another in date order.",
+        "area": "Emphasize magnitude over time with a filled region down to zero.",
+        "boxplot": "Compare the medians and quartiles of the different histories.",
+        "violin": "Compare the shape of each history's distribution with symmetric widths.",
+        "ridgeline": "Compare smooth distributions across the series in stacked, partially overlapping rows."
+      }
+    },
+    {
+      "shape": "charts/edges",
+      "split": "development",
+      "goals": {
+        "hive": "Group nodes on radiating axes by their attributes and connect them across axes.",
+        "sankey": "Show total volumes transferred between source and destination columns.",
+        "chord": "Wrap the groups around a circle and show ribbons of exchange.",
+        "heatmap": "Show the strongest relationships as the darkest intersections in a grid.",
+        "network": "Explore neighbor relationships and clusters in a freely positioned graph.",
+        "arc": "Curve the connections over one ordered row of nodes."
+      }
+    },
+    {
+      "shape": "charts/matrix",
+      "split": "development",
+      "goals": {
+        "sankey": "Read off the amounts carried left to right from each origin to each destination.",
+        "heatmap": "Keep the row and column layout and shade cells by their strength.",
+        "chord": "Place each participant on the perimeter of a circle and draw ribbons between them.",
+        "arc": "Draw links above a single row of labels.",
+        "network": "Explore the connectivity of the entities as nodes and links."
+      }
+    },
+    {
+      "shape": "charts/hierarchy",
+      "split": "development",
+      "goals": {
+        "treemap": "Allocate nested rectangular tiles in proportion to each path's value.",
+        "sunburst": "Read the hierarchy from the center toward the outermost ring.",
+        "circularpacking": "How large are the leaf groups as disks nested inside their ancestors?",
+        "sankey": "Follow the volume through successive stages as bands split across levels.",
+        "dendrogram": "Trace ancestry by following branches from the root to each leaf."
+      }
+    },
+    {
+      "shape": "charts/transfers",
+      "split": "holdout",
+      "goals": {
+        "sankey": "Show how much weight is carried across each branching path with varying band widths.",
+        "chord": "Compare exchanges with curved bands connecting segments on a circle.",
+        "dendrogram": "Focus on which children share an ancestor using a branching layout.",
+        "network": "Show all direct node connections without imposing a strict tree layout."
+      }
+    },
+    {
+      "shape": "charts/bundles",
+      "split": "development",
+      "goals": {
+        "bundle": "Route cross-links along shared ancestor paths to reduce clutter between groups.",
+        "network": "Focus on the direct neighbors of each node without routing edges through ancestors.",
+        "arc": "Arrange endpoints along a straight line and arch their links above it."
+      }
+    },
+    {
+      "shape": "diagrams/architecture-delta",
+      "split": "development",
+      "goals": {
+        "architecture-delta": "Which system connections changed between the old and the new design?",
+        "architecture": "Show the overall structure of the systems and their connections in a single view."
+      }
+    },
+    {
+      "shape": "diagrams/it-state",
+      "split": "holdout",
+      "goals": {
+        "it-state": "Which tools does each department currently use? Highlight overlap between teams.",
+        "nested": "Which tools sit inside each organizational boundary? Show containment."
+      }
+    },
+    {
+      "shape": "diagrams/sequence",
+      "split": "development",
+      "goals": {
+        "sequence": "Who sends the first message and which participant replies next?",
+        "data-flow": "What information is transferred between participants, irrespective of time?",
+        "architecture": "Which systems communicate directly? Leave out message ordering."
+      }
+    },
+    {
+      "shape": "diagrams/state",
+      "split": "development",
+      "goals": {
+        "state": "What events and guards permit a transition out of the current status?",
+        "flowchart": "Which branch does the procedure take when each condition is met?"
+      }
+    },
+    {
+      "shape": "diagrams/git-graph",
+      "split": "development",
+      "goals": {
+        "git-graph": "Where did the revision history fork and merge again?",
+        "dependency": "Which revisions have to exist before a later one can be created?"
+      }
+    },
+    {
+      "shape": "diagrams/swimlane",
+      "split": "holdout",
+      "goals": {
+        "swimlane": "Who takes responsibility when this work changes hands?",
+        "steps": "What actions should a beginner take in order? Leave out ownership."
+      }
+    },
+    {
+      "shape": "diagrams/quadrant",
+      "split": "development",
+      "goals": {
+        "quadrant": "Classify initiatives as quick wins or major efforts using the two cutoffs.",
+        "scatter": "How closely do effort and impact move together? Ignore the cutoffs."
+      }
+    },
+    {
+      "shape": "diagrams/radar",
+      "split": "development",
+      "goals": {
+        "radar": "Show each team's strengths as a closed outline on shared spokes.",
+        "bar": "Compare exact ratings as lengths from the same baseline."
+      }
+    },
+    {
+      "shape": "diagrams/polar",
+      "split": "development",
+      "goals": {
+        "polar": "Place the last interval next to the first to highlight the repeating cycle.",
+        "line": "Trace how the signal rises and falls over the ordered periods.",
+        "bar": "Compare individual period magnitudes by length from zero."
+      }
+    },
+    {
+      "shape": "diagrams/loop",
+      "split": "holdout",
+      "goals": {
+        "loop": "How does the last activity feed back into the beginning of the next round?",
+        "steps": "Walk through one round as a numbered list of actions."
+      }
+    },
+    {
+      "shape": "diagrams/nested",
+      "split": "development",
+      "goals": {
+        "nested": "Place each scope inside its enclosing scope so the boundaries are explicit.",
+        "tree": "Trace each parent and child relationship with branches."
+      }
+    },
+    {
+      "shape": "diagrams/org-chart",
+      "split": "development",
+      "goals": {
+        "org-chart": "Who reports to which manager and how many levels separate them?",
+        "tree": "Show the parent and child structure as branches without job details."
+      }
+    },
+    {
+      "shape": "diagrams/exploded",
+      "split": "development",
+      "goals": {
+        "exploded": "Separate parts along the assembly direction so I can see how they align.",
+        "layers": "Which layer sits above each other layer in the finished stack?"
+      }
+    },
+    {
+      "shape": "diagrams/axonometric-plan",
+      "split": "holdout",
+      "goals": {
+        "axonometric-plan": "Show how the rooms fit together in space using their floor dimensions.",
+        "scatter": "Plot the x and y positions of room origins without dimensions."
+      }
+    },
+    {
+      "shape": "diagrams/pyramid",
+      "split": "development",
+      "goals": {
+        "pyramid": "How does the population narrow as people progress through the stages?",
+        "bar": "Compare the counts at each stage against a zero baseline.",
+        "steps": "Describe the sequence of stages without the counts."
+      }
+    },
+    {
+      "shape": "diagrams/waterfall",
+      "split": "development",
+      "goals": {
+        "waterfall": "Which positive and negative changes explain the difference between the opening and closing balances?",
+        "bar": "Compare each signed contribution directly against zero, ignoring the running total."
+      }
+    },
+    {
+      "shape": "diagrams/treemap",
+      "split": "development",
+      "goals": {
+        "treemap": "How is the whole budget divided into tiles grouped by department?",
+        "heatmap": "Highlight large amounts by shading the category cells."
+      }
+    },
+    {
+      "shape": "diagrams/line",
+      "split": "holdout",
+      "goals": {
+        "line": "How does the measurement change between successive readings?",
+        "bar": "Show each reading independently as a length starting from zero."
+      }
+    },
+    {
+      "shape": "diagrams/gantt",
+      "split": "development",
+      "goals": {
+        "gantt": "Which work intervals overlap and how long will each task last?",
+        "timeline": "Place key task dates in chronological order as milestones."
+      }
+    },
+    {
+      "shape": "diagrams/high-level",
+      "split": "development",
+      "goals": {
+        "high-level": "Which services and storage systems fall inside the cluster boundary?",
+        "architecture": "Which components connect directly across the overall system?"
+      }
+    },
+    {
+      "shape": "diagrams/process",
+      "split": "development",
+      "goals": {
+        "process": "Which output of each step becomes the next input?",
+        "swimlane": "Who owns each stage, and where are handoffs between teams?",
+        "steps": "Show only the order of the operations for a quick start guide."
+      }
+    },
+    {
+      "shape": "diagrams/medallion",
+      "split": "holdout",
+      "goals": {
+        "medallion": "How does data progress from raw ingestion to validated and curated tiers?",
+        "layers": "Present the tiers as a stack of layers without the quality checks."
+      }
+    },
+    {
+      "shape": "diagrams/data-flow",
+      "split": "development",
+      "goals": {
+        "data-flow": "Which payload leaves each producer and who receives it?",
+        "architecture": "Show how the participating components fit together, omitting payload details."
+      }
+    },
+    {
+      "shape": "diagrams/dp-integration",
+      "split": "development",
+      "goals": {
+        "dp-integration": "Which data sources feed the common platform, and who consumes its output?",
+        "architecture": "Outline the connected systems without focusing on the integration hub."
+      }
+    },
+    {
+      "shape": "diagrams/sankey",
+      "split": "development",
+      "goals": {
+        "sankey": "Show volumes splitting and merging with band width proportional to each transfer.",
+        "heatmap": "Shade a grid to highlight the largest source and destination totals."
+      }
+    },
+    {
+      "shape": "diagrams/fishbone",
+      "split": "holdout",
+      "goals": {
+        "fishbone": "Group the potential root causes into branches pointing at one shared effect.",
+        "tree": "I need a hierarchy of cause categories with branches to the individual items."
+      }
+    },
+    {
+      "shape": "diagrams/wardley",
+      "split": "development",
+      "goals": {
+        "wardley": "Place the chain of user needs against component maturity and visibility.",
+        "dependency": "Show which components must be present before others can operate.",
+        "scatter": "Plot maturity versus visibility as individual points without connecting them."
+      }
+    },
+    {
+      "shape": "diagrams/journey",
+      "split": "development",
+      "goals": {
+        "journey": "What is the customer's experience at each stage, including actions and feelings?",
+        "steps": "List the actions in order, leaving out the satisfaction ratings.",
+        "line": "Trace the sentiment score over successive stages."
+      }
+    },
+    {
+      "shape": "diagrams/service-blueprint",
+      "split": "development",
+      "goals": {
+        "service-blueprint": "Align customer actions with visible responses and the hidden work behind them.",
+        "steps": "Give me a simple ordered checklist of the customer actions only."
+      }
+    },
+    {
+      "shape": "diagrams/deployment",
+      "split": "holdout",
+      "goals": {
+        "deployment": "Which software runs on each host, in which network zone and with which connections?",
+        "nested": "Show how hosts are contained inside zones, without the network links.",
+        "architecture": "Which components connect to one another in the system?"
+      }
+    },
+    {
+      "shape": "diagrams/uml-class",
+      "split": "development",
+      "goals": {
+        "uml-class": "What properties and methods belong to each class, and what does it inherit?",
+        "tree": "Limit the view to parent and child branches in the inheritance hierarchy."
+      }
+    },
+    {
+      "shape": "diagrams/event-modeling",
+      "split": "development",
+      "goals": {
+        "event-modeling": "How does each command generate a recorded event and update the read view?",
+        "steps": "Give only the chronological sequence of actions."
+      }
+    },
+    {
+      "shape": "diagrams/unit-grid",
+      "split": "development",
+      "goals": {
+        "unit-grid": "Show the fraction as individual filled squares out of one hundred.",
+        "bar": "Compare the totals directly using lengths along a common horizontal scale."
+      }
+    },
+    {
+      "shape": "diagrams/schedule-network",
+      "split": "holdout",
+      "goals": {
+        "schedule-network": "Which chain of tasks governs the completion date and where is there slack?",
+        "dependency": "Which tasks depend on which predecessors, ignoring their durations?"
+      }
+    },
+    {
+      "shape": "diagrams/procedure-chart",
+      "split": "development",
+      "goals": {
+        "procedure-chart": "How does a document move through checks, delays and transfers?",
+        "swimlane": "Which team takes over each document at every handoff?",
+        "steps": "What is the order of actions, omitting departments and document details?"
+      }
+    },
+    {
+      "shape": "diagrams/slope",
+      "split": "development",
+      "goals": {
+        "slope": "Which items gained or lost ground between the two snapshots?",
+        "bar": "Compare levels as separate lengths from a shared baseline."
+      }
+    },
+    {
+      "shape": "diagrams/punch",
+      "split": "development",
+      "goals": {
+        "punch": "Represent how many events happen at each intersection using circle area.",
+        "heatmap": "Highlight high counts by coloring the cells of the table."
+      }
+    },
+    {
+      "shape": "diagrams/bubble",
+      "split": "holdout",
+      "goals": {
+        "bubble": "Show the third quantity through circle size at each pair of coordinates.",
+        "scatter": "Plot the relationship between the two coordinates without encoding size."
+      }
+    },
+    {
+      "shape": "diagrams/ridgeline",
+      "split": "development",
+      "goals": {
+        "ridgeline": "Show how peaks shift from day to day in rows of smooth overlapping curves.",
+        "boxplot": "Compare median values and interquartile ranges by day."
+      }
+    },
+    {
+      "shape": "diagrams/arc",
+      "split": "development",
+      "goals": {
+        "arc": "Show long-range connections as curves above a single ordered row.",
+        "dependency": "Which components require other components before they can operate?"
+      }
+    },
+    {
+      "shape": "sparklines/orders",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "Are average daily order counts keeping up with our goal?",
+        "spark-threshold-line": "On which days did order volume breach warning or critical levels?",
+        "spark-range-band": "How often do daily orders fall outside the agreed operating corridor?",
+        "spark-spread-band": "Show how widely order counts vary around each day's mean."
+      }
+    },
+    {
+      "shape": "sparklines/latency",
+      "split": "holdout",
+      "goals": {
+        "spark-target-line": "Show average response time relative to the service objective.",
+        "spark-threshold-line": "Flag periods when mean latency triggered either of the alert cutoffs.",
+        "spark-range-band": "Which average latencies stayed between the lower and upper limits?",
+        "spark-spread-band": "How dispersed are response times around the mean across periods?"
+      }
+    },
+    {
+      "shape": "sparklines/energy",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "Compare average consumption with the planned energy budget over time.",
+        "spark-threshold-line": "Mark average demand passing either escalation level.",
+        "spark-range-band": "Highlight whether usage stays within the normal operating interval.",
+        "spark-spread-band": "How does one standard deviation around mean power usage evolve?"
+      }
+    },
+    {
+      "shape": "sparklines/inventory",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "Does average stock track our desired inventory level?",
+        "spark-threshold-line": "Which periods set off inventory warning and emergency alerts?",
+        "spark-range-band": "When does average inventory leave the minimum to maximum window?",
+        "spark-spread-band": "Show the typical dispersion of stock counts on each date."
+      }
+    },
+    {
+      "shape": "sparklines/queue",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "How close is the average queue length to its goal each hour?",
+        "spark-threshold-line": "Show where queue length exceeds the alert and critical triggers.",
+        "spark-range-band": "Did the mean queue stay inside its acceptable band?",
+        "spark-spread-band": "Show one standard deviation on either side of the hourly mean queue."
+      }
+    },
+    {
+      "shape": "sparklines/output",
+      "split": "holdout",
+      "goals": {
+        "spark-target-line": "Track the line's mean hourly output against production targets.",
+        "spark-threshold-line": "Were there any overproduction warnings or critical events?",
+        "spark-range-band": "Is output within both tolerance bounds throughout the shift?",
+        "spark-spread-band": "How does the variability of unit output around its average change?"
+      }
+    },
+    {
+      "shape": "sparklines/temperature",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "How closely did average temperature follow the set point?",
+        "spark-threshold-line": "When did average heat rise above caution or emergency levels?",
+        "spark-range-band": "Was the mean temperature kept between the minimum and maximum readings allowed?",
+        "spark-spread-band": "Draw the standard deviation envelope around each average temperature."
+      }
+    },
+    {
+      "shape": "sparklines/duration",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "Does the typical delivery time meet our target duration?",
+        "spark-threshold-line": "Which time periods cross either limit for escalating late deliveries?",
+        "spark-range-band": "Which average delivery times lie outside the contractual window?",
+        "spark-spread-band": "How variable are individual delivery times around the mean?"
+      }
+    },
+    {
+      "shape": "sparklines/traffic",
+      "split": "development",
+      "goals": {
+        "spark-target-line": "Show visits versus the traffic goal for each day.",
+        "spark-threshold-line": "Where did the traffic warning and overload triggers fire?",
+        "spark-range-band": "Are average visits above or below the expected range?",
+        "spark-spread-band": "Show the spread of visit counts around each average over time."
+      }
+    },
+    {
+      "shape": "sparklines/spend",
+      "split": "holdout",
+      "goals": {
+        "spark-target-line": "Has mean daily spending followed the planned amount?",
+        "spark-threshold-line": "Mark spending that exceeds the caution and critical thresholds.",
+        "spark-range-band": "Check average spending against the lower and upper budget bounds.",
+        "spark-spread-band": "Show mean spend together with its standard deviation over time."
+      }
+    }
+  ]
+}

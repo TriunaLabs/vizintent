@@ -1,4 +1,5 @@
 import './agents.css'
+import {rankingBrowser} from './rankings.mjs'
 import { evaluationBrowser } from './evaluations.mjs'
 import { listTools, invokeTool, functionTools } from '../skills/vizintent/scripts/agent.mjs'
 import { version } from '../skills/vizintent/scripts/version.mjs'
@@ -46,6 +47,7 @@ async function copy(el,button){
 }
 
 export function agentBrowser(esc,icon,dialog){
+  const ranking=rankingBrowser(esc,dialog,save)
   const bench=evaluationBrowser(esc,dialog,save)
   const panel=$('agentPanel'),sample=$('agSample'),tool=$('agTool'),editor=$('agArgs')
   const output=$('agVisual'),next=$('agNext')
@@ -222,14 +224,16 @@ export function agentBrowser(esc,icon,dialog){
   }
   $('agentNav').onclick=()=>{if(panel.hidden)location.hash='agents'}
   return {
-    open(evals=false){
+    open(evals=false,caseId){
       $('workbench').hidden=$('mappingPanel').hidden=$('eventPanel').hidden=true
       for(const b of document.querySelectorAll('header nav button'))b.setAttribute('aria-pressed',String(b.id==='agentNav'))
       panel.hidden=evals
-      $('evalPanel').hidden=!evals
+      $('rankPanel').hidden=evals!=='rankings'
+      $('evalPanel').hidden=evals!==true
+      if(evals==='rankings')return ranking.open(caseId)
       if(evals)return bench.open()
       if(!last)reset()
     },
-    leave(){panel.hidden=$('evalPanel').hidden=true;$('agentNav').setAttribute('aria-pressed','false')}
+    leave(){$('rankPanel').hidden=panel.hidden=$('evalPanel').hidden=true;$('agentNav').setAttribute('aria-pressed','false')}
   }
 }

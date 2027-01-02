@@ -2,7 +2,7 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -12,6 +12,24 @@
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
 - **Sparklines** — [Compare five stores over 21 days](https://triunalabs.github.io/vizintent/#sparklines/orders/0). Switch from *Spot the trend* to *Measure the gap* or *Find streaks* to see why the recommendation changes. Try [weekly signups with gaps](https://triunalabs.github.io/vizintent/#sparklines/signups/2) or [match results with ties](https://triunalabs.github.io/vizintent/#sparklines/matches/4).
 - **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
+
+## Compare recommendations
+
+**New in 0.11.0** · [Open the ranking lab](https://triunalabs.github.io/vizintent/#rankings) · [Experiment guide](docs/RANKING.md) · [Ranking dataset](evaluations/ranking.json)
+
+How much does the reader’s question change a recommendation? Compare 309 questions across 85 groups of chart, diagram and sparkline inputs. Pick a case, inspect both rendered visuals, switch the order shown to LAYA or hide the engine names and export your preferences.
+
+[![Ranking lab comparing a doughnut chart and a treemap for the same category counts](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/rankings.png)](https://triunalabs.github.io/vizintent/#rankings/r047)
+
+The experiment uses two **recorded local LAYA runs**. In the original order LAYA matched 161 of 309 synthetic targets. Rules matched 85. Each group assigns one question to each eligible visual, so a fixed ranking gets one match per group by construction. LAYA also sees the question. Reversing the options changed 133 first picks. These results measure agreement with authored targets. Human preferences still need testing. The deterministic engine remains the default.
+
+```sh
+npx vizintent-eval --compare deterministic,laya
+npx vizintent-eval --compare deterministic,laya --split holdout --markdown
+npx vizintent-eval --compare deterministic,laya --family sparklines --reverse --json
+```
+
+Try a [diagram](https://triunalabs.github.io/vizintent/#rankings/r237) or [sparkline](https://triunalabs.github.io/vizintent/#rankings/r274) comparison. The [ranking plugin contract](docs/RANKING.md) supports local models and custom rankers. Plugins can reorder eligible visuals. Missing evidence, explicit preferences, invalid rankings, timeouts and abstentions preserve the rules’ decision. No model download or Python installation is needed for replay.
 
 ## Explore the mappings
 
@@ -31,12 +49,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.10.0
+npm install vizintent@0.11.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.10.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The evaluation dataset loads through `vizintent/evals`.
+Version 0.11.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -62,7 +80,7 @@ To install directly from this repository, use `npm install github:TriunaLabs/viz
 
 ## Evaluate an agent
 
-**New in 0.10.0** · [Open the evaluation playground](https://triunalabs.github.io/vizintent/#evals) · [Evaluation guide](docs/EVALUATIONS.md) · [Three agent skills](#agent-skills)
+[Open the evaluation playground](https://triunalabs.github.io/vizintent/#evals) · [Evaluation guide](docs/EVALUATIONS.md) · [Three agent skills](#agent-skills)
 
 Would your agent ask for an approval policy before treating observed transitions as rules? Can it distinguish a sales target from a range, or flag a missing SVG description? Test 40 synthetic cases covering 16 selection decisions, 12 authoring requests and 12 reviews.
 
@@ -93,7 +111,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.10.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.11.0", "vizintent-mcp"]
     }
   }
 }
