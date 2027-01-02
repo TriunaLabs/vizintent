@@ -5,7 +5,18 @@ const field=z.string().min(1).max(128).refine(k=>k===k.trim()&&!['constructor','
 const list=z.array(field).refine(a=>new Set(a).size===a.length)
 const value=z.union([z.string().min(1).max(512).refine(s=>!!s.trim()),z.int()])
 const action=z.enum(['read','sort','filter','search','aggregate','drill','select','reveal','export'])
+export const fileFormat=z.enum(['csv','json','yaml','html','svg'])
+export type ExportFormat=z.infer<typeof fileFormat>
+const summary=z.strictObject({
+  subject:field,groupBy:field,measures:list.refine(a=>a.length<=12),
+  minSubjects:z.int().min(2).max(1000000)
+})
+const download=z.strictObject({
+  formats:z.array(fileFormat).min(1),maxRows:z.int().min(1).max(10000),
+  columns:list.refine(a=>a.length>0).optional(),bulk:z.boolean().optional()
+})
 const grant=z.strictObject({
+  summary:summary.optional(),download:download.optional(),
   columns:list,actions:z.array(action),
   where:z.record(field,field).optional(),
   masks:z.record(field,z.enum(['redact','last4'])).optional(),
@@ -25,7 +36,11 @@ export type AccessIdentity=z.infer<typeof identity>
 type Policy=z.infer<typeof accessPolicySchema>
 type Grant=z.infer<typeof grant>
 export type AccessPolicy=Omit<Policy,'roles'>&{
-  roles:Record<string,Omit<Grant,'columns'|'actions'>&{columns:readonly string[],actions:readonly AccessAction[]}>
+  roles:Record<string,Omit<Grant,'columns'|'actions'|'summary'|'download'>&{
+    columns:readonly string[],actions:readonly AccessAction[],
+    summary?:Omit<z.infer<typeof summary>,'measures'>&{measures:readonly string[]},
+    download?:Omit<z.infer<typeof download>,'formats'|'columns'>&{formats:readonly ExportFormat[],columns?:readonly string[]}
+  }>
 }
 export interface AccessEvent{
   dataset:string
@@ -75,17 +90,24 @@ export function projectRow(row:object,plan:Pick<AccessPlan,'columns'|'masks'>):D
     return [k,Object.hasOwn(plan.masks,k)?maskedValue(v,plan.masks[k]!):v??null]
   }))
 }
-function compile(config:Config,policy:Policy,user:AccessIdentity){
-  const {key,columns}=config
+function scopeFor(policy:Policy,user:AccessIdentity){
   if(user.dataset!==policy.dataset||!Object.hasOwn(policy.roles,user.role))deny()
   const role=policy.roles[user.role]!
   const can=(a:AccessAction)=>role.actions.includes(a)
-  if(!can('read')||role.purpose!==undefined&&role.purpose!==user.purpose)deny()
+  if(role.purpose!==undefined&&role.purpose!==user.purpose)deny()
   const scope:Scope={[policy.tenant]:user.tenant}
   for(const [column,claim] of Object.entries(role.where??{})){
     if(column===policy.tenant||!user.claims||!Object.hasOwn(user.claims,claim))deny()
     scope[column]=user.claims[claim]!
   }
+  if(role.download&&!can('export'))deny()
+  return {role,can,scope}
+}
+
+function compile(config:Config,policy:Policy,user:AccessIdentity){
+  const {key,columns}=config
+  const {role,can,scope}=scopeFor(policy,user)
+  if(role.summary||!can('read'))deny()
   const masks=role.masks??{}
   const visible=role.columns
   const clear=(k:string)=>visible.includes(k)&&policy.fields[k]==='public'
@@ -107,11 +129,14 @@ function compile(config:Config,policy:Policy,user:AccessIdentity){
     facets:can('filter')?(config.facets??[]).filter(clear):[],
     search:can('search')?(config.search??[]).filter(clear):[]
   }
-  return {can,plan}
+  const files=role.download
+  const exported=files?.columns??plan.columns
+  if(files&&exported.some(k=>!visible.includes(k)||!clear(k)&&!Object.hasOwn(masks,k)))deny()
+  return {can,plan,files,exported}
 }
 
 /** Bind one provider to one trusted identity and policy revision. Never change its scope in place. */
-export function bindAccess(config:Config,access:DataAccess){
+export function bindPolicy(access:DataAccess){
   try{
     const policy=accessPolicySchema.parse(access.policy)
     const read=()=>{
@@ -120,7 +145,7 @@ export function bindAccess(config:Config,access:DataAccess){
       return user
     }
     const user=read()
-    const {can,plan}=compile(config,policy,user)
+    const {role,can,scope}=scopeFor(policy,user)
     const stamp=JSON.stringify(user),rules=JSON.stringify(policy)
     let revoked=false
     function assertAccess(){
@@ -140,9 +165,17 @@ export function bindAccess(config:Config,access:DataAccess){
       report(operation,'deny')
       deny()
     }
-    function check(q:DataQuery,op:Operation){
+    return {role,can,scope,policy,user,assertAccess,report,reject}
+  }catch{deny()}
+}
+
+export function bindAccess(config:Config,access:DataAccess){
+  try{
+    const {policy,user,assertAccess,report,reject}=bindPolicy(access)
+    const {can,plan,files,exported}=compile(config,policy,user)
+    function check(q:DataQuery,op:Operation|'file'){
       assertAccess()
-      if((op==='export'&&!can('export'))||
+      if((op!=='query'&&!can('export'))||
         (q.sort&&!plan.sortable.includes(q.sort.column))||
         (q.selected!==null&&!can('select'))||
         (q.path.length&&(!can('drill')||q.path.length>plan.levels.length))||
@@ -150,7 +183,7 @@ export function bindAccess(config:Config,access:DataAccess){
         Object.keys(q.filters).some(k=>!plan.facets.includes(k))||
         Object.keys(q.ranges).some(k=>!can('filter')||!plan.measures.includes(k)))deny()
     }
-    function complete(page:DataPage,op:Operation){
+    function complete(page:DataPage,op:Operation|'file'){
       assertAccess()
       const exact=(obj:object,names:string[])=>Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k))
       if(page.level!==(plan.levels[page.query.path.length]??null))deny()
@@ -166,10 +199,14 @@ export function bindAccess(config:Config,access:DataAccess){
         for(const k of plan.columns)if(Object.hasOwn(plan.scope,k)&&row[k]!==plan.scope[k])deny()
       }
       if(page.selected&&String(page.selected[plan.key])!==page.query.selected)deny()
-      report(op,'allow')
+      if(op==='export'&&files){
+        if(page.rows.length>files.maxRows)deny()
+        page.rows=page.rows.map(row=>Object.fromEntries(exported.map(k=>[k,row[k]!])))
+      }
+      if(op!=='file')report(op,'allow')
       assertAccess()
       return page
     }
-    return {plan,check,complete,assertAccess,reject}
+    return {plan,check,complete,assertAccess,reject,report,files,exported}
   }catch{deny()}
 }

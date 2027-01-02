@@ -1,4 +1,5 @@
-import { type DataAccess } from './access-policy.mjs';
+import { type ExportSource } from './downloads.mjs';
+import { type ExportFormat, type DataAccess } from './access-policy.mjs';
 import { z } from 'zod';
 declare const scalar: z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>;
 export declare const dataQuerySchema: z.ZodObject<{
@@ -67,7 +68,7 @@ export interface DataPage {
     selected: DataRow | null;
 }
 /** An application can implement this same contract with server-side aggregation. */
-export interface DataProvider {
+export interface DataProvider extends ExportSource {
     assertAccess?(): void;
     exportPage?(query: DataQuery, signal?: AbortSignal): DataRow[] | Promise<DataRow[]>;
     query(query: DataQuery, signal?: AbortSignal): DataPage | Promise<DataPage>;
@@ -75,6 +76,7 @@ export interface DataProvider {
 export declare function dataQuery(patch?: Partial<DataQuery>): DataQuery;
 /** Cache just the most recent filtered population and ordering, never every page. */
 export declare function createDataProvider<T extends object>(records: readonly T[], config: DataConfig<NoInfer<T>>): {
+    exportData: (request: import("./downloads.mjs").ExportRequest, signal?: AbortSignal) => Promise<import("./downloads.mjs").ExportFile>;
     query: (q: DataQuery, signal?: AbortSignal) => DataPage;
     exportPage: (q: DataQuery, signal?: AbortSignal) => DataRow[];
     assertAccess: () => void | undefined;
@@ -101,6 +103,10 @@ export declare function createDataExplorer<T extends object>(records: readonly T
     restore: (input: DataQuery) => DataPage;
     update: (patch: Partial<DataQuery>) => DataPage;
     exportPage: () => DataRow[];
+    exportData: (input: {
+        format: ExportFormat;
+        all?: boolean;
+    }, signal?: AbortSignal) => Promise<import("./downloads.mjs").ExportFile>;
     reset: () => DataPage;
     page: (page: number) => DataPage;
     pageSize: (pageSize: number) => DataPage;

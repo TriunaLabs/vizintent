@@ -1,3 +1,6 @@
+import {endpointURL,media,json,isJSON,type HttpProviderOptions} from './transport.mjs'
+export type {HttpProviderOptions} from './transport.mjs'
+import {rowDownload} from './downloads.mjs'
 import {AccessDeniedError,bindAccess,matchesScope,projectRow,type AccessPlan,type DataAccess} from './access-policy.mjs'
 import type {DataConfig,DataRow} from './data-explorer.mjs'
 import {z} from 'zod'
@@ -52,7 +55,7 @@ export function createAccessProvider<T extends object>(
        !plan.columns.every(k=>Object.hasOwn(row,k)))throw new AccessDeniedError()
     return projectRow(row,plan)
   }
-  async function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'){
+  async function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'|'file'){
     signal?.throwIfAborted()
     try{
       const q=dataQuerySchema.parse(input)
@@ -64,10 +67,11 @@ export function createAccessProvider<T extends object>(
       return guard.complete(page,operation)
     }catch{
       signal?.throwIfAborted()
+      if(operation==='file')throw new AccessDeniedError()
       return guard.reject(operation)
     }
   }
-  return {query:(q,signal)=>run(q,signal,'query'),assertAccess:guard.assertAccess,
+  return {exportData:rowDownload(guard,run),query:(q,signal)=>run(q,signal,'query'),assertAccess:guard.assertAccess,
     exportPage:async(q,signal)=>(await run(q,signal,'export')).rows}
 }
 
@@ -157,40 +161,9 @@ export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=3
 }
 
 export type QuerySession=ReturnType<typeof createQuerySession>
-export interface HttpProviderOptions {
-  url:string
-  headers?:Readonly<Record<string,string>>
-  credentials?:RequestCredentials
-  fetch?:typeof fetch
-}
-
-const media='application/json'
 const version='vizintent-query/1'
-async function json(body:ReadableStream<Uint8Array>|null,limit:number){
-  if(!body)throw Error('Empty query message.')
-  const reader=body.getReader()
-  const decoder=new TextDecoder()
-  let bytes=0,text=''
-  try{
-    for(;;){
-      const {done,value}=await reader.read()
-      if(done)break
-      bytes+=value.byteLength
-      if(bytes>limit){await reader.cancel();throw Error('Query message exceeds size limit.')}
-      text+=decoder.decode(value,{stream:true})
-    }
-    return JSON.parse(text+decoder.decode())
-  }finally{reader.releaseLock()}
-}
-function isJSON(h:Headers){
-  return h.get('content-type')?.split(';')[0]?.trim().toLowerCase()===media
-}
-
 export function httpProvider({url,headers,credentials='same-origin',fetch:send=globalThis.fetch}:HttpProviderOptions):DataProvider{
-  const endpoint=new URL(url,globalThis.location?.href)
-  if(endpoint.username||endpoint.password||endpoint.hash||
-     !(endpoint.protocol==='https:'||endpoint.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(endpoint.hostname)))
-    throw Error('Choose an HTTPS or loopback endpoint.')
+  const endpoint=endpointURL(url)
   return {async query(input,signal){
     const query=dataQuerySchema.parse(input)
     const response=await send(endpoint.href,{method:'POST',signal,credentials,cache:'no-store',redirect:'error',

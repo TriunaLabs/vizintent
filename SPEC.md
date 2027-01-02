@@ -1,6 +1,12 @@
 # VizIntent selection specification
 
-**Version 0.16.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.17.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Aggregate-only reports and exports
+
+[Protected reports](docs/REPORTS.md) use `vizintent-summary/1`. A single fixed policy specifies the tenant, any claim constraints, grouping dimension, subject identifier, measures and minimum distinct subjects. The response contains only the public group field name, measure names, minimum, disclosure status and released groups with distinct subject counts and sums. Suppress any group with too few subjects or too few non-null contributors to a measure. With exactly one suppressed group, also suppress the smallest qualifying group. No grand totals, input rows, selection keys, individual drill paths or withheld labels are permitted.
+
+`vizintent-export/1` requests a freshly authorized file via a separate POST handler. Permit only the configured format, scope, columns, masks and row limit. Build output from authorized data on the server. Apply suppression identically to the screen and the files. Reject changes of authorization before delivery. See the [wire protocol](docs/REPORTS.md#http).
 
 ## Data Explorer contract
 

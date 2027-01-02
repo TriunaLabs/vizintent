@@ -1,4 +1,5 @@
-import {AccessDeniedError,bindAccess,matchesScope,projectRow,type DataAccess} from './access-policy.mjs'
+import {rowDownload,type ExportSource} from './downloads.mjs'
+import {type ExportFormat,AccessDeniedError,bindAccess,matchesScope,projectRow,type DataAccess} from './access-policy.mjs'
 import {z} from 'zod'
 
 const field=z.string().min(1).refine(s=>s.trim()===s&&!['__proto__','prototype','constructor'].includes(s))
@@ -56,7 +57,7 @@ export interface DataPage{
   selected:DataRow|null
 }
 /** An application can implement this same contract with server-side aggregation. */
-export interface DataProvider{
+export interface DataProvider extends ExportSource{
   assertAccess?():void
   exportPage?(query:DataQuery,signal?:AbortSignal):DataRow[]|Promise<DataRow[]>
   query(query:DataQuery,signal?:AbortSignal):DataPage|Promise<DataPage>
@@ -90,19 +91,23 @@ export function createDataProvider<T extends object>(records:readonly T[],config
     if(guard)throw new AccessDeniedError()
     throw error
   }
-  function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'){
+  function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'|'file'){
     signal?.throwIfAborted()
     if(!guard){
-      if(operation==='export')throw new AccessDeniedError()
+      if(operation!=='query')throw new AccessDeniedError()
       return source.query(input,signal)
     }
     try{
       const q=dataQuerySchema.parse(input)
       guard.check(q,operation)
       return guard.complete(source.query(q,signal),operation)
-    }catch{return guard.reject(operation)}
+    }catch{
+      if(operation==='file')throw new AccessDeniedError()
+      return guard.reject(operation)
+    }
   }
   return {
+    exportData:rowDownload(guard,run),
     query:(q:DataQuery,signal?:AbortSignal)=>run(q,signal,'query'),
     exportPage:(q:DataQuery,signal?:AbortSignal)=>run(q,signal,'export').rows,
     assertAccess:()=>guard?.assertAccess()
@@ -252,6 +257,8 @@ export function createDataExplorer<T extends object>(records:readonly T[],config
   return {
     snapshot,save:()=>snapshot().query,restore,update,
     exportPage:()=>provider.exportPage(current.query),
+    exportData:(input:{format:ExportFormat,all?:boolean},signal?:AbortSignal)=>
+      provider.exportData({...input,query:{...current.query,selected:null}},signal),
     reset:()=>restore(initial),
     page:(page:number)=>update({page,selected:null}),
     pageSize:(pageSize:number)=>update({pageSize}),

@@ -2,7 +2,52 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Access controls →](https://triunalabs.github.io/vizintent/#explorer/access) · [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Protected reports →](https://triunalabs.github.io/vizintent/#explorer/reports) · [Access controls →](https://triunalabs.github.io/vizintent/#explorer/access) · [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Protected summaries and exports in 0.17.0
+
+[**Explore the summary viewer →**](https://triunalabs.github.io/vizintent/#explorer/reports) · [Policy and provider guide](docs/REPORTS.md) · [Record access](docs/ACCESS-PLAN.md)
+
+[![Summary viewer showing approved channel revenue and the six-customer threshold](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/protected-reports.png)](https://triunalabs.github.io/vizintent/#explorer/reports)
+
+Try **Test row access** in Harbor. The summary viewer can see published groups, and the server rejects an attempt to read individual orders. Compare Cedar to see a workspace where every group meets the threshold. Download a summary or switch to **Sales manager** to export a page or all permitted matches. Both paths in this demo run locally with synthetic data.
+
+```sh
+npm install vizintent@0.17.0
+```
+
+```js
+import {createSummaryExplorer} from 'vizintent/reports'
+
+const policy = {
+  dataset: 'sales', revision: 'r17', tenant: 'workspace',
+  fields: {customer: 'private', channel: 'public', revenue: 'public'},
+  roles: {
+    viewer: {
+      columns: ['channel', 'revenue'], actions: ['aggregate', 'export'],
+      summary: {subject: 'customer', groupBy: 'channel', measures: ['revenue'], minSubjects: 3},
+      download: {formats: ['csv', 'json'], maxRows: 20}
+    }
+  }
+}
+
+// Replace this demo identity with trusted server session state.
+const access = {policy, resolve: () => ({dataset: 'sales', tenant: 'A', role: 'viewer'})}
+const rows = ['Online', 'Online', 'Online', 'Online', 'Retail', 'Retail', 'Retail', 'Other']
+  .map((channel, i) => ({workspace: 'A', customer: 'c' + i, channel, revenue: 10}))
+
+const report = createSummaryExplorer(rows, access)
+const result = report.snapshot()
+console.log(result.status, result.groups[0].label, result.groups[0].sums.revenue)
+const csv = await report.exportData({format: 'csv'})
+console.log(csv.filename)
+```
+
+The example prints `partial Online 40`. Only one customer used Other. The report also withholds Retail, the smallest qualifying group, to reduce the risk of reconstructing Other by subtraction. The output omits both labels, their values, grand totals and underlying rows.
+
+- **Fixed reports** use distinct subjects per group and per contributing measure. Use an array, SQLite or a trusted adapter behind HTTP.
+- **Controlled exports** recheck authorization and apply configured formats, field projection, masking and size limits. Choose CSV, JSON, YAML, HTML or SVG.
+- **Deployment** requires server-side identity and policy enforcement. The threshold is an example. Review other reports, external totals and releases over time before sharing.
 
 ## Access controls in 0.16.0
 
@@ -13,7 +58,7 @@
 Switch from **Regional analyst** to **Sales manager** to see the same workspace expand from 24 orders to 72. Try **Test private sort**, select a status bar or revoke access. **Billing support** can see contact email for assigned orders for five minutes. **Policy admin** has no order access. Compare Data Explorer with an in-browser HTTP handler. All demo data is synthetic.
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 ```
 
 The same optional `access` configuration works with Data Explorer, in-memory query providers and SQLite. Run protected queries on a trusted server. Resolve identity from the host session. Keep roles, scope and policy out of the client request.
@@ -65,7 +110,7 @@ Trace how a paid order reaches the warehouse. Switch between **Compact** and **P
 - [Pickup board](https://triunalabs.github.io/vizintent/#mappings/diagrams/kanban/kanban) identifies blocked work, team limits and completed tasks.
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 ```
 
 ```js
@@ -92,7 +137,7 @@ Choose **Online** and **Jul**, then set minimum revenue to **750**. The 22,566 m
 The hosted demo generates synthetic orders in a browser worker. For real HTTP pagination and SQL aggregation over the same million orders, run the local demo on Node 22.13+ and open the URL it prints.
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 npx vizintent-query
 ```
 
@@ -125,7 +170,7 @@ The server owns the source, allowed columns and row scope. [Apply a policy](docs
 The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 ```
 
 ```js
@@ -235,12 +280,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.16.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.17.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -297,7 +342,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.16.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.17.0", "vizintent-mcp"]
     }
   }
 }

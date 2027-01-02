@@ -160,3 +160,28 @@ queries.clear()
 // @ts-expect-error the resolver is synchronous
 const badAccess:DataAccess={policy,resolve:async()=>actor}
 void badAccess
+
+import {createSummaryExplorer,createSummaryProvider,createExportHandler,createSummaryHandler,
+  createSummaryAdapter,requestExport,httpSummaryProvider,type SummaryReport,type ExportRequest} from 'vizintent/reports'
+import {sqliteSummaryProvider} from 'vizintent/query-sqlite'
+const rollup:AccessPolicy={dataset:'sales',tenant:'tenant',revision:'17',fields:{group:'public',user:'private',value:'public'},
+ roles:{viewer:{columns:['group','value'],actions:['aggregate','export'],
+  summary:{groupBy:'group',measures:['value'],subject:'user',minSubjects:5},download:{formats:['json'],maxRows:5}}}}
+const summaryAccess={...access,policy:rollup}
+const summaryView=createSummaryExplorer([],summaryAccess)
+const summary:SummaryReport=summaryView.snapshot()
+summary.groups.map(g=>g.subjects)
+createSummaryHandler(()=>createSummaryProvider([],summaryAccess))
+createExportHandler(()=>sqliteSummaryProvider({file:'demo.db',table:'sales',access:summaryAccess}))
+createExportHandler(()=>sqliteProvider({...config,access}))
+createSummaryAdapter(summaryAccess,plan=>[{label:plan.groupBy,subjects:5,measures:{value:{sum:10,subjects:5}}}])
+const download:ExportRequest={format:'json'}
+await requestExport({url:'https://example.test/export'},download)
+await httpSummaryProvider({url:'https://example.test/summary'}).summary()
+await scoped.exportData({format:'csv',all:true})
+// @ts-expect-error aggregate access has no detail method
+summaryView.select('1')
+// @ts-expect-error aggregate output has no individual records
+summary.rows
+// @ts-expect-error filenames are server owned
+await summaryView.exportData({format:'json',filename:'data.txt'})

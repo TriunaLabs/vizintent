@@ -2,6 +2,12 @@
 
 [Open the 50,000-account demo](https://triunalabs.github.io/vizintent/#explorer/data) · [Event explorer and motion hooks](EXPLORERS.md) · [Connected chat](CONVERSATION.md)
 
+## Choose a summary or a record view
+
+[Compare workspaces](https://triunalabs.github.io/vizintent/#explorer/reports) · [Protected reports and downloads](REPORTS.md)
+
+Give summary-only readers `createSummaryExplorer(records, access)` from `vizintent/reports`. It has no record selection, search, filtering or drill API. Use `snapshot()` for a fixed report and `await exportData({format: 'csv'})` on that explorer for a new permission check. A record explorer supports `await view.exportData({format: 'json', all: true})` when the role allows bulk export. Omit `all` for the current page. The 50,000-account sample is an unrestricted synthetic example. Use the Reports tab to test protected downloads.
+
 ## Protect the source
 
 [Switch roles in the access demo](https://triunalabs.github.io/vizintent/#explorer/access) · [Read the policy and PII guide](ACCESS-PLAN.md)
@@ -23,7 +29,7 @@ The period controls the revenue, target, attainment and performance filters. The
 ## Install and query
 
 ```sh
-npm install vizintent@0.16.0
+npm install vizintent@0.17.0
 ```
 
 ```js

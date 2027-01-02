@@ -11,7 +11,51 @@ declare const action: z.ZodEnum<{
     reveal: "reveal";
     export: "export";
 }>;
+export declare const fileFormat: z.ZodEnum<{
+    html: "html";
+    svg: "svg";
+    json: "json";
+    csv: "csv";
+    yaml: "yaml";
+}>;
+export type ExportFormat = z.infer<typeof fileFormat>;
+declare const summary: z.ZodObject<{
+    subject: z.ZodString;
+    groupBy: z.ZodString;
+    measures: z.ZodArray<z.ZodString>;
+    minSubjects: z.ZodInt;
+}, z.core.$strict>;
+declare const download: z.ZodObject<{
+    formats: z.ZodArray<z.ZodEnum<{
+        html: "html";
+        svg: "svg";
+        json: "json";
+        csv: "csv";
+        yaml: "yaml";
+    }>>;
+    maxRows: z.ZodInt;
+    columns: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    bulk: z.ZodOptional<z.ZodBoolean>;
+}, z.core.$strict>;
 declare const grant: z.ZodObject<{
+    summary: z.ZodOptional<z.ZodObject<{
+        subject: z.ZodString;
+        groupBy: z.ZodString;
+        measures: z.ZodArray<z.ZodString>;
+        minSubjects: z.ZodInt;
+    }, z.core.$strict>>;
+    download: z.ZodOptional<z.ZodObject<{
+        formats: z.ZodArray<z.ZodEnum<{
+            html: "html";
+            svg: "svg";
+            json: "json";
+            csv: "csv";
+            yaml: "yaml";
+        }>>;
+        maxRows: z.ZodInt;
+        columns: z.ZodOptional<z.ZodArray<z.ZodString>>;
+        bulk: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>>;
     columns: z.ZodArray<z.ZodString>;
     actions: z.ZodArray<z.ZodEnum<{
         search: "search";
@@ -41,6 +85,24 @@ export declare const accessPolicySchema: z.ZodObject<{
         pii: "pii";
     }>>;
     roles: z.ZodRecord<z.ZodString, z.ZodObject<{
+        summary: z.ZodOptional<z.ZodObject<{
+            subject: z.ZodString;
+            groupBy: z.ZodString;
+            measures: z.ZodArray<z.ZodString>;
+            minSubjects: z.ZodInt;
+        }, z.core.$strict>>;
+        download: z.ZodOptional<z.ZodObject<{
+            formats: z.ZodArray<z.ZodEnum<{
+                html: "html";
+                svg: "svg";
+                json: "json";
+                csv: "csv";
+                yaml: "yaml";
+            }>>;
+            maxRows: z.ZodInt;
+            columns: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            bulk: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strict>>;
         columns: z.ZodArray<z.ZodString>;
         actions: z.ZodArray<z.ZodEnum<{
             search: "search";
@@ -75,9 +137,16 @@ export type AccessIdentity = z.infer<typeof identity>;
 type Policy = z.infer<typeof accessPolicySchema>;
 type Grant = z.infer<typeof grant>;
 export type AccessPolicy = Omit<Policy, 'roles'> & {
-    roles: Record<string, Omit<Grant, 'columns' | 'actions'> & {
+    roles: Record<string, Omit<Grant, 'columns' | 'actions' | 'summary' | 'download'> & {
         columns: readonly string[];
         actions: readonly AccessAction[];
+        summary?: Omit<z.infer<typeof summary>, 'measures'> & {
+            measures: readonly string[];
+        };
+        download?: Omit<z.infer<typeof download>, 'formats' | 'columns'> & {
+            formats: readonly ExportFormat[];
+            columns?: readonly string[];
+        };
     }>;
 };
 export interface AccessEvent {
@@ -122,11 +191,79 @@ export declare function matchesScope(record: object, scope: Scope): boolean;
 export declare function maskedValue(value: unknown, mode: Masks[string]): DataValue | null;
 export declare function projectRow(row: object, plan: Pick<AccessPlan, 'columns' | 'masks'>): DataRow;
 /** Bind one provider to one trusted identity and policy revision. Never change its scope in place. */
+export declare function bindPolicy(access: DataAccess): {
+    role: {
+        columns: string[];
+        actions: ("search" | "filter" | "sort" | "select" | "read" | "aggregate" | "drill" | "reveal" | "export")[];
+        summary?: {
+            subject: string;
+            groupBy: string;
+            measures: string[];
+            minSubjects: number;
+        } | undefined;
+        download?: {
+            formats: ("html" | "svg" | "json" | "csv" | "yaml")[];
+            maxRows: number;
+            columns?: string[] | undefined;
+            bulk?: boolean | undefined;
+        } | undefined;
+        where?: Record<string, string> | undefined;
+        masks?: Record<string, "redact" | "last4"> | undefined;
+        purpose?: string | undefined;
+    };
+    can: (a: AccessAction) => boolean;
+    scope: Scope;
+    policy: {
+        dataset: string;
+        revision: string;
+        tenant: string;
+        fields: Record<string, "private" | "public" | "pii">;
+        roles: Record<string, {
+            columns: string[];
+            actions: ("search" | "filter" | "sort" | "select" | "read" | "aggregate" | "drill" | "reveal" | "export")[];
+            summary?: {
+                subject: string;
+                groupBy: string;
+                measures: string[];
+                minSubjects: number;
+            } | undefined;
+            download?: {
+                formats: ("html" | "svg" | "json" | "csv" | "yaml")[];
+                maxRows: number;
+                columns?: string[] | undefined;
+                bulk?: boolean | undefined;
+            } | undefined;
+            where?: Record<string, string> | undefined;
+            masks?: Record<string, "redact" | "last4"> | undefined;
+            purpose?: string | undefined;
+        }>;
+    };
+    user: {
+        dataset: string;
+        role: string;
+        tenant: string | number;
+        subject?: string | undefined;
+        claims?: Record<string, string | number> | undefined;
+        purpose?: string | undefined;
+        expiresAt?: number | undefined;
+    };
+    assertAccess: () => void;
+    report: (operation: Operation, decision: AccessEvent["decision"]) => void;
+    reject: (operation: Operation) => never;
+};
 export declare function bindAccess(config: Config, access: DataAccess): {
     plan: AccessPlan;
-    check: (q: DataQuery, op: Operation) => void;
-    complete: (page: DataPage, op: Operation) => DataPage;
+    check: (q: DataQuery, op: Operation | "file") => void;
+    complete: (page: DataPage, op: Operation | "file") => DataPage;
     assertAccess: () => void;
     reject: (operation: Operation) => never;
+    report: (operation: Operation, decision: AccessEvent["decision"]) => void;
+    files: {
+        formats: ("html" | "svg" | "json" | "csv" | "yaml")[];
+        maxRows: number;
+        columns?: string[] | undefined;
+        bulk?: boolean | undefined;
+    } | undefined;
+    exported: string[];
 };
 export {};

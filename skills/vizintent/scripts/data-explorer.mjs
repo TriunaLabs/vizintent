@@ -1,3 +1,4 @@
+import { rowDownload } from './downloads.mjs';
 import { AccessDeniedError, bindAccess, matchesScope, projectRow } from './access-policy.mjs';
 import { z } from 'zod';
 const field = z.string().min(1).refine(s => s.trim() === s && !['__proto__', 'prototype', 'constructor'].includes(s));
@@ -47,7 +48,7 @@ export function createDataProvider(records, config) {
     function run(input, signal, operation) {
         signal?.throwIfAborted();
         if (!guard) {
-            if (operation === 'export')
+            if (operation !== 'query')
                 throw new AccessDeniedError();
             return source.query(input, signal);
         }
@@ -57,10 +58,13 @@ export function createDataProvider(records, config) {
             return guard.complete(source.query(q, signal), operation);
         }
         catch {
+            if (operation === 'file')
+                throw new AccessDeniedError();
             return guard.reject(operation);
         }
     }
     return {
+        exportData: rowDownload(guard, run),
         query: (q, signal) => run(q, signal, 'query'),
         exportPage: (q, signal) => run(q, signal, 'export').rows,
         assertAccess: () => guard?.assertAccess()
@@ -228,6 +232,7 @@ export function createDataExplorer(records, config) {
     return {
         snapshot, save: () => snapshot().query, restore, update,
         exportPage: () => provider.exportPage(current.query),
+        exportData: (input, signal) => provider.exportData({ ...input, query: { ...current.query, selected: null } }, signal),
         reset: () => restore(initial),
         page: (page) => update({ page, selected: null }),
         pageSize: (pageSize) => update({ pageSize }),

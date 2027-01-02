@@ -1,3 +1,5 @@
+import { type HttpProviderOptions } from './transport.mjs';
+export type { HttpProviderOptions } from './transport.mjs';
 import { type AccessPlan, type DataAccess } from './access-policy.mjs';
 import type { DataConfig } from './data-explorer.mjs';
 import { type DataPage, type DataProvider, type DataQuery, type DataValue } from './data-explorer.mjs';
@@ -50,12 +52,6 @@ export declare function createQuerySession(provider: DataProvider, { initial, ti
     select: (value: string | number | null) => Promise<DataPage>;
 };
 export type QuerySession = ReturnType<typeof createQuerySession>;
-export interface HttpProviderOptions {
-    url: string;
-    headers?: Readonly<Record<string, string>>;
-    credentials?: RequestCredentials;
-    fetch?: typeof fetch;
-}
 export declare function httpProvider({ url, headers, credentials, fetch: send }: HttpProviderOptions): DataProvider;
 /** Resolve a new authorized scope for each request. Returning null denies the entire query. */
 export declare function createQueryHandler(resolve: (request: Request) => DataProvider | null | Promise<DataProvider | null>): (request: Request) => Promise<Response>;

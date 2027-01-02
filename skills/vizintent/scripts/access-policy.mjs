@@ -3,7 +3,17 @@ const field = z.string().min(1).max(128).refine(k => k === k.trim() && !['constr
 const list = z.array(field).refine(a => new Set(a).size === a.length);
 const value = z.union([z.string().min(1).max(512).refine(s => !!s.trim()), z.int()]);
 const action = z.enum(['read', 'sort', 'filter', 'search', 'aggregate', 'drill', 'select', 'reveal', 'export']);
+export const fileFormat = z.enum(['csv', 'json', 'yaml', 'html', 'svg']);
+const summary = z.strictObject({
+    subject: field, groupBy: field, measures: list.refine(a => a.length <= 12),
+    minSubjects: z.int().min(2).max(1000000)
+});
+const download = z.strictObject({
+    formats: z.array(fileFormat).min(1), maxRows: z.int().min(1).max(10000),
+    columns: list.refine(a => a.length > 0).optional(), bulk: z.boolean().optional()
+});
 const grant = z.strictObject({
+    summary: summary.optional(), download: download.optional(),
     columns: list, actions: z.array(action),
     where: z.record(field, field).optional(),
     masks: z.record(field, z.enum(['redact', 'last4'])).optional(),
@@ -39,13 +49,12 @@ export function projectRow(row, plan) {
         return [k, Object.hasOwn(plan.masks, k) ? maskedValue(v, plan.masks[k]) : v ?? null];
     }));
 }
-function compile(config, policy, user) {
-    const { key, columns } = config;
+function scopeFor(policy, user) {
     if (user.dataset !== policy.dataset || !Object.hasOwn(policy.roles, user.role))
         deny();
     const role = policy.roles[user.role];
     const can = (a) => role.actions.includes(a);
-    if (!can('read') || role.purpose !== undefined && role.purpose !== user.purpose)
+    if (role.purpose !== undefined && role.purpose !== user.purpose)
         deny();
     const scope = { [policy.tenant]: user.tenant };
     for (const [column, claim] of Object.entries(role.where ?? {})) {
@@ -53,6 +62,15 @@ function compile(config, policy, user) {
             deny();
         scope[column] = user.claims[claim];
     }
+    if (role.download && !can('export'))
+        deny();
+    return { role, can, scope };
+}
+function compile(config, policy, user) {
+    const { key, columns } = config;
+    const { role, can, scope } = scopeFor(policy, user);
+    if (role.summary || !can('read'))
+        deny();
     const masks = role.masks ?? {};
     const visible = role.columns;
     const clear = (k) => visible.includes(k) && policy.fields[k] === 'public';
@@ -80,10 +98,14 @@ function compile(config, policy, user) {
         facets: can('filter') ? (config.facets ?? []).filter(clear) : [],
         search: can('search') ? (config.search ?? []).filter(clear) : []
     };
-    return { can, plan };
+    const files = role.download;
+    const exported = files?.columns ?? plan.columns;
+    if (files && exported.some(k => !visible.includes(k) || !clear(k) && !Object.hasOwn(masks, k)))
+        deny();
+    return { can, plan, files, exported };
 }
 /** Bind one provider to one trusted identity and policy revision. Never change its scope in place. */
-export function bindAccess(config, access) {
+export function bindPolicy(access) {
     try {
         const policy = accessPolicySchema.parse(access.policy);
         const read = () => {
@@ -93,7 +115,7 @@ export function bindAccess(config, access) {
             return user;
         };
         const user = read();
-        const { can, plan } = compile(config, policy, user);
+        const { role, can, scope } = scopeFor(policy, user);
         const stamp = JSON.stringify(user), rules = JSON.stringify(policy);
         let revoked = false;
         function assertAccess() {
@@ -119,9 +141,19 @@ export function bindAccess(config, access) {
             report(operation, 'deny');
             deny();
         }
+        return { role, can, scope, policy, user, assertAccess, report, reject };
+    }
+    catch {
+        deny();
+    }
+}
+export function bindAccess(config, access) {
+    try {
+        const { policy, user, assertAccess, report, reject } = bindPolicy(access);
+        const { can, plan, files, exported } = compile(config, policy, user);
         function check(q, op) {
             assertAccess();
-            if ((op === 'export' && !can('export')) ||
+            if ((op !== 'query' && !can('export')) ||
                 (q.sort && !plan.sortable.includes(q.sort.column)) ||
                 (q.selected !== null && !can('select')) ||
                 (q.path.length && (!can('drill') || q.path.length > plan.levels.length)) ||
@@ -153,11 +185,17 @@ export function bindAccess(config, access) {
             }
             if (page.selected && String(page.selected[plan.key]) !== page.query.selected)
                 deny();
-            report(op, 'allow');
+            if (op === 'export' && files) {
+                if (page.rows.length > files.maxRows)
+                    deny();
+                page.rows = page.rows.map(row => Object.fromEntries(exported.map(k => [k, row[k]])));
+            }
+            if (op !== 'file')
+                report(op, 'allow');
             assertAccess();
             return page;
         }
-        return { plan, check, complete, assertAccess, reject };
+        return { plan, check, complete, assertAccess, reject, report, files, exported };
     }
     catch {
         deny();

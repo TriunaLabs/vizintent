@@ -75,3 +75,50 @@
  .ac-stats strong{font-size:1.2rem}
  .dx-tabs a{padding-inline:5px;font-size:.77rem}
 }
+
+#accessPanel .ac-report{grid-template-columns:minmax(280px,.77fr) minmax(0,1.65fr)}
+#accessPanel .ac-rule{background:#113e35;border-color:#113e35;color:white;padding:24px}
+.ac-rule .ac-kicker{color:#aae4cc;font-size:.75rem;font-weight:720;letter-spacing:.09em;text-transform:uppercase}
+.ac-rule h2{display:flex;align-items:baseline;gap:10px;font-size:1.1rem;flex-wrap:wrap;margin:6px 0}
+.ac-rule h2 strong{font-size:2.65rem;letter-spacing:-.06em;line-height:1.2}
+.ac-rule hr{border:0;border-top:1px solid #45665e;margin:18px 0}
+.ac-rule h3{font-size:1rem;margin-bottom:6px}
+.ac-rule p{font-size:.88rem;color:#deeee7;line-height:1.55}
+#accessPanel .ac-rule button{border-color:#96bdad;background:none;color:#ffffff;margin-top:18px}
+#accessPanel .ac-rule button:hover{background:#295b50}
+#accessPanel .ac-rule button:focus-visible{outline-color:#ffdc93}
+#accessPanel .ac-breakdown{padding:22px 28px}
+.ac-breakdown h2{font-size:1.28rem}
+.ac-breakdown p,.ac-download p{font-size:.86rem;color:var(--muted);line-height:1.55;margin-top:3px}
+.ac-metric-head,.ac-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,.4fr) minmax(90px,.4fr);gap:8px;text-align:right;align-items:baseline}
+.ac-metric-head{margin:22px 0 0;padding-bottom:9px;font-size:.79rem;font-weight:650;color:var(--muted);border-bottom:1px solid var(--line)}
+.ac-metric{padding:12px 0 7px;font-size:.92rem}
+.ac-metric-head span:first-child,.ac-metric strong{text-align:left}
+.ac-metric b,.ac-metric strong{font-weight:650}
+.ac-metric>div{grid-column:1/-1;background:#eff3f0;border-radius:4px;height:14px}
+.ac-metric i{display:block;background:#137763;height:100%;border-radius:4px}
+.ac-breakdown .ac-withheld{margin-top:17px;padding:12px 14px;background:#faf2e5;color:#67421d;border:1px solid #ebd7b7;border-radius:10px}
+.ac-withheld b{display:block}
+.ac-download{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px}
+.ac-download>div{margin-right:auto}
+#accessPanel .ac-format select,#acScope{min-height:40px;height:40px;font-size:.87rem}
+#accessPanel #acExport:not(:disabled){background:var(--green);color:#fff;border-color:var(--green)}
+#accessPanel #acExport:not(:disabled):hover{background:var(--dark)}
+@media(max-width:920px){
+ #accessPanel .ac-report{grid-template-columns:minmax(0,1fr)}
+ #accessPanel .ac-rule{padding:18px 20px}
+ .ac-rule hr{margin:10px 0}
+ .ac-rule h2 strong{font-size:1.85rem}
+ .ac-rule button{margin-top:12px}
+ #accessPanel .ac-breakdown,.ac-download{padding:16px}
+}
+@media(max-width:520px){
+ #accessPanel .ac-report{display:flex;flex-direction:column}
+ .ac-rule{order:1}
+ .ac-metric-head,.ac-metric{grid-template-columns:minmax(0,1fr) 66px 69px;gap:6px}
+ .ac-metric-head{font-size:.74rem}
+ .ac-metric{font-size:.82rem}
+ .ac-metric strong{overflow-wrap:anywhere}
+ .ac-download{gap:10px}
+ #accessPanel .ac-format select,#acScope{padding-left:10px;padding-right:32px}
+}

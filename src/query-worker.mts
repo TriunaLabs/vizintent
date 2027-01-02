@@ -1,10 +1,11 @@
+import type {SummaryPlan} from './summary.mjs'
 import {projectRow,type AccessPlan} from './access-policy.mjs'
 import {parentPort,workerData} from 'node:worker_threads'
 import {DatabaseSync} from 'node:sqlite'
 import type {SQLiteProviderOptions} from './query-sqlite.mjs'
 import type {DataQuery,DataValue,MeasureStats} from './data-explorer.mjs'
 
-const {spec,query:q,masks}=workerData as {spec:SQLiteProviderOptions,query:DataQuery,masks?:AccessPlan['masks']}
+const {spec,query:q,masks,summary:report}=workerData as {spec:SQLiteProviderOptions,query:DataQuery,masks?:AccessPlan['masks'],summary?:SummaryPlan}
 const {key,levels=[],measures=[],search=[],columns,scope={},maxGroups=250}=spec
 // Only identifiers validated against the server configuration reach this function.
 const col=(k:string)=>'"'+k+'"'
@@ -17,16 +18,41 @@ function bind(v:DataValue){
   return '?'
 }
 function predicate(){return where.length?' WHERE '+where.join(' AND '):''}
-function pagination(){
+function begin(){
   db.exec('PRAGMA query_only=ON; BEGIN')
   for(const [k,v] of Object.entries(scope)){
     const field=col(k)
-    if(masks){
+    if(masks||report){
       // SQLite column affinity and NOCASE must not broaden a trusted identity match.
       const types=typeof v==='string'?"('text')":"('integer','real')"
       where.push('typeof('+field+') IN '+types+' AND '+field+' COLLATE BINARY = '+bind(v))
     }else where.push(field+' = '+bind(v))
   }
+}
+
+function grouped(plan:SummaryPlan){
+  begin()
+  const group=col(plan.groupBy)+' COLLATE BINARY'
+  const subject=col(plan.subject)+' COLLATE BINARY'
+  const invalid="typeof("+subject+") NOT IN ('text','integer') OR trim("+subject+",char(9,10,11,12,13,32))='' OR (typeof("+subject+")='integer' AND ("+subject+">9007199254740991 OR "+subject+" < -9007199254740991))"
+  const parts=[group+' AS bucket','MIN(typeof('+subject+')) AS lowType','MAX(typeof('+subject+')) AS highType','COUNT(DISTINCT '+subject+') AS n','MAX(CASE WHEN '+invalid+' THEN 1 ELSE 0 END) AS invalid']
+  for(const [i,k] of plan.measures.entries()){
+    const value=col(k)
+    parts.push('COUNT(DISTINCT CASE WHEN '+value+' IS NOT NULL THEN '+subject+' END COLLATE BINARY) AS c'+i,
+      'SUM('+value+') AS s'+i,
+      "MAX(CASE WHEN typeof("+value+") NOT IN ('null','integer','real') THEN 1 ELSE 0 END) AS bad"+i)
+  }
+  const results=db.prepare('SELECT '+parts.join(',')+' FROM '+table+predicate()+' GROUP BY '+group+' LIMIT ?').all(...values,maxGroups+1)
+  if(results.length>maxGroups)throw Error('Group limit.')
+  return results.map(row=>{
+    if(row.invalid||row.lowType!==row.highType||row.lowType!==results[0]?.lowType||plan.measures.some((_,i)=>row['bad'+i]))throw Error('Invalid data.')
+    return {label:row.bucket,subjects:row.n,measures:Object.fromEntries(plan.measures.map((k,i)=>
+      [k,{subjects:row['c'+i],sum:row['s'+i]}]))}
+  })
+}
+
+function pagination(){
+  begin()
   const total=db.prepare('SELECT COUNT(*) AS n FROM '+table+predicate()).get(...values)!.n
   for(const [k,items] of Object.entries(q.filters)){
     if(items.length)where.push(col(k)+' IN ('+items.map(bind).join(',')+')')
@@ -77,6 +103,6 @@ function pagination(){
   return {total,matched,pages,rows:rows.map(release),query:q,groups,level,...summary(totals),
     selected:selected?release(selected):null}
 }
-try{parentPort!.postMessage(pagination())}
+try{parentPort!.postMessage(report?grouped(report):pagination())}
 catch{parentPort!.postMessage(null)}
 finally{db.close()}

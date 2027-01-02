@@ -1,3 +1,5 @@
+import { endpointURL, media, json, isJSON } from './transport.mjs';
+import { rowDownload } from './downloads.mjs';
 import { AccessDeniedError, bindAccess, matchesScope, projectRow } from './access-policy.mjs';
 import { z } from 'zod';
 import { dataQuery, dataQuerySchema } from './data-explorer.mjs';
@@ -59,10 +61,12 @@ export function createAccessProvider(config, execute) {
         }
         catch {
             signal?.throwIfAborted();
+            if (operation === 'file')
+                throw new AccessDeniedError();
             return guard.reject(operation);
         }
     }
-    return { query: (q, signal) => run(q, signal, 'query'), assertAccess: guard.assertAccess,
+    return { exportData: rowDownload(guard, run), query: (q, signal) => run(q, signal, 'query'), assertAccess: guard.assertAccess,
         exportPage: async (q, signal) => (await run(q, signal, 'export')).rows };
 }
 /** A single-reader session. Abort superseded requests, including providers that ignore signals. */
@@ -161,40 +165,9 @@ export function createQuerySession(provider, { initial = {}, timeoutMs = 30000 }
         select: (value) => update({ selected: value == null ? null : String(value) })
     };
 }
-const media = 'application/json';
 const version = 'vizintent-query/1';
-async function json(body, limit) {
-    if (!body)
-        throw Error('Empty query message.');
-    const reader = body.getReader();
-    const decoder = new TextDecoder();
-    let bytes = 0, text = '';
-    try {
-        for (;;) {
-            const { done, value } = await reader.read();
-            if (done)
-                break;
-            bytes += value.byteLength;
-            if (bytes > limit) {
-                await reader.cancel();
-                throw Error('Query message exceeds size limit.');
-            }
-            text += decoder.decode(value, { stream: true });
-        }
-        return JSON.parse(text + decoder.decode());
-    }
-    finally {
-        reader.releaseLock();
-    }
-}
-function isJSON(h) {
-    return h.get('content-type')?.split(';')[0]?.trim().toLowerCase() === media;
-}
 export function httpProvider({ url, headers, credentials = 'same-origin', fetch: send = globalThis.fetch }) {
-    const endpoint = new URL(url, globalThis.location?.href);
-    if (endpoint.username || endpoint.password || endpoint.hash ||
-        !(endpoint.protocol === 'https:' || endpoint.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)))
-        throw Error('Choose an HTTPS or loopback endpoint.');
+    const endpoint = endpointURL(url);
     return { async query(input, signal) {
             const query = dataQuerySchema.parse(input);
             const response = await send(endpoint.href, { method: 'POST', signal, credentials, cache: 'no-store', redirect: 'error',

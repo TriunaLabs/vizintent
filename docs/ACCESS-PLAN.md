@@ -2,6 +2,10 @@
 
 [Switch roles in the demo](https://triunalabs.github.io/vizintent/#explorer/access) · [Data Explorer](DATA-EXPLORER.md) · [Query providers](QUERY-PROVIDERS.md)
 
+## Summary-only grants in 0.17.0
+
+See [Protected reports and downloads](REPORTS.md) for the `summary` and `download` grants. Summary-only roles use the report API and cannot open a row provider. Row roles can export a new file with `exportData` when both `export` and a download policy are present.
+
 ## Where the policy runs
 
 Version 0.16.0 adds opt-in role-based access control (RBAC) to `createDataExplorer`, `createDataProvider` and `sqliteProvider`. Use `createAccessProvider` for a trusted storage adapter. Existing configurations without `access` keep their original behavior. An explicitly missing or invalid binding, including `access: undefined`, fails closed.
@@ -47,12 +51,12 @@ In TypeScript, annotate the policy with `satisfies AccessPolicy`, or parse it wi
 
 - Give each policy a dataset, revision, tenant column, field classifications and named role grants. Revise the policy when its meaning changes. Grant one active role per binding. Permissions from multiple roles are never combined.
 - The identity supplies the same dataset, the active role and a tenant value. Optional `subject` is a non-sensitive session subject reference. A change to it invalidates the binding. `claims` contains additional row constraints. Configure `where: {owner_id: 'agent', region: 'territory'}` to require both matching claims in addition to the tenant. Missing claims deny access. Values must be nonblank strings or safe integers. Use consistent column types. Do not rely on implicit conversions.
-- A role needs `read`, an explicit column list and a unique public key within the permitted scope. Use opaque order or account references. Tenant fields stay outside the returned projection. Only the configured columns granted to this role are released. Missing classifications and `private` fields are excluded. Trying to grant one of them rejects the binding.
+- A record role needs `read`, an explicit column list and a unique public key within the permitted scope. Use opaque order or account references. Tenant fields stay outside the returned projection. Only the configured columns granted to this role are released. Missing classifications and `private` fields are excluded. Trying to grant one of them rejects the binding.
 - Choose the smallest set of operations. The local controller checks its initial sort too. Give each role a permitted initial sort or omit it.
 
 | Action | Result when granted |
 | --- | --- |
-| `read` | Read projected pages and exact scoped counts. Required for all roles using this API. |
+| `read` | Read projected pages and exact scoped counts. Required for record APIs. Incompatible with a summary grant. |
 | `sort` | Sort by visible public columns. |
 | `search` | Search the intersection of the configured search fields and visible public fields. |
 | `filter` | Use allowed public facets. Numeric ranges also require an allowed measure and `aggregate`. |
@@ -60,9 +64,9 @@ In TypeScript, annotate the policy with `satisfies AccessPolicy`, or parse it wi
 | `drill` | Supply a path through the allowed grouping hierarchy. |
 | `select` | Request details for a matching key within the filtered population. This returns the same projection. |
 | `reveal` | Allow explicitly listed, unmasked PII for a grant with a matching purpose and unexpired identity. |
-| `export` | Authorize a fresh query for a single page of approved rows with `exportPage`. |
+| `export` | Authorize `exportPage` for a record role. A `download` grant also enables controlled file exports. |
 
-The policy does not create an aggregate-only view. Every permitted reader sees individual rows and exact counts. Deny access or use an independently reviewed reporting view if even a single record or small group could be sensitive.
+A role with record access can see individual rows and exact counts. Use a [summary-only grant](REPORTS.md) for readers who should see only approved groups.
 
 ## Classify and minimize
 
@@ -134,13 +138,11 @@ The resolver runs at binding and during operations. A missing, changed or expire
 
 An optional synchronous `audit(event)` callback receives dataset, revision, role, operation (`query` or `export`) and decision. It receives no rows, user claims, queries, filter values or credentials. Host code records authentication failures and binding failures separately. Use non-sensitive policy labels and restrict audit retention and access. [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
-`view.exportPage()` and `await provider.exportPage(query, signal)` recheck the export action and return only the projected rows for that page, up to 500. The method is optional on a generic `DataProvider`. The HTTP query endpoint has no export action. Bind a separate authenticated server route if needed. An export permission cannot prevent a reader from copying visible rows, iterating pages or saving a screenshot. Protect any independent download, chart, tooltip, accessibility label, LLM or MCP integration in the host.
+`view.exportPage()` and `await provider.exportPage(query, signal)` recheck the export action and return only the projected rows for that page, up to 500. The method is optional on a generic `DataProvider`. The HTTP query endpoint has no export action. Mount [a separate authenticated file endpoint](REPORTS.md#http) if needed. An export permission cannot prevent a reader from copying visible rows, iterating pages or saving a screenshot. Protect any independent download, chart, tooltip, accessibility label, LLM or MCP integration in the host.
 
 ## Follow-up work
 
-- Add a versioned aggregate-only response with no raw rows, record selection or exact source counts by default. Distinguish suppressed values from zero, missing and empty results. Retain accurate accessible text for suppressed values.
-- Configure minimum distinct subjects per group. Apply suppression to totals, subtotals, extrema, group labels, tooltips and drill paths. Address complementary groups and differencing across repeated queries. For higher-risk datasets restrict dimensions, filter combinations and query frequency. A threshold alone does not guarantee anonymity.
-- Extend page export checks to bulk downloads and apply the same restrictions to CSV, JSON, YAML, SVG, HTML, chart metadata, accessibility descriptions, downloads and share links. Recheck permissions before delivering an asynchronous export.
+- Review complementary suppression across reports, repeat queries and updates. Add host-controlled release schedules, query budgets and approved share links where required.
 - Extend host audit records with a request ID, pseudonymous actor reference, action, dataset, policy revision, decision code and timing. Avoid logging raw rows, query values, tokens, prompts and free text. Limit access and retention for audit records. [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
 ## Before 1.0 — consistent decisions across interfaces

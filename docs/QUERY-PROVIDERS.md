@@ -2,6 +2,10 @@
 
 [Open the million-order demo](https://triunalabs.github.io/vizintent/#explorer/queries) · [Local Data Explorer](DATA-EXPLORER.md) · [Access and PII guide](ACCESS-PLAN.md)
 
+## Aggregate-only readers
+
+Use the [separate summary and download contracts](REPORTS.md) for fixed reports, minimum group sizes and controlled file responses. Use `createSummaryProvider` for arrays, `sqliteSummaryProvider` for SQL or `createSummaryAdapter` for another trusted source. Serve them with `createSummaryHandler`. Mount `createExportHandler` separately for summary or record downloads. The existing row endpoint continues to require record access.
+
 ## Apply an access policy
 
 Use the [role and PII guide](ACCESS-PLAN.md) and [interactive demo](https://triunalabs.github.io/vizintent/#explorer/access). Pass `access` to `createDataProvider` or `sqliteProvider` on the server. `createAccessProvider` takes a trusted adapter for another database. It checks returned rows against the authorized scope. The adapter must enforce that scope in storage, including totals and groups.
@@ -24,7 +28,7 @@ The public playground generates 1,000,000 synthetic orders in a browser worker, 
 For HTTP and a real SQLite database, run the following on Node 22.13+.
 
 ```sh
-npx --yes --package=vizintent@0.16.0 vizintent-query
+npx --yes --package=vizintent@0.17.0 vizintent-query
 ```
 
 Open `http://127.0.0.1:4190/` after setup. Pass `--port 4191` to use another port. The CLI builds and indexes a temporary database from `sampleOrder(id)` in `vizintent/examples/orders`. It accepts same-origin browser requests on loopback, with up to four active requests. Stop it with Ctrl+C. It attempts to remove its temporary directory on normal exit. This synthetic demo has no user accounts. Keep it local.

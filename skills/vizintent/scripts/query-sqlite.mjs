@@ -1,3 +1,5 @@
+import { createSummaryAdapter } from './summary.mjs';
+import { rowDownload } from './downloads.mjs';
 import { bindAccess, AccessDeniedError } from './access-policy.mjs';
 import { Worker } from 'node:worker_threads';
 import { z } from 'zod';
@@ -41,44 +43,12 @@ export function sqliteProvider(config) {
             Object.keys(q.filters).some(k => !facets.includes(k)) ||
             Object.values(q.filters).flat().length > 500)
             throw Error('Unsupported query field or size.');
-        return new Promise((resolve, reject) => {
-            const worker = new Worker(new URL('./query-worker.mjs', import.meta.url), {
-                workerData: { spec, query: q, masks: guard?.plan.masks }, execArgv: []
-            });
-            const abort = () => finish(signal?.reason ?? new Error('Query cancelled.'));
-            let done = false;
-            function finish(error, page) {
-                if (done)
-                    return;
-                done = true;
-                signal?.removeEventListener('abort', abort);
-                clearTimeout(timer);
-                void worker.terminate();
-                if (error || !page)
-                    reject(error ?? new Error('SQLite query failed.'));
-                else
-                    resolve(page);
-            }
-            const timer = setTimeout(() => finish(new DOMException('SQLite query timed out.', 'TimeoutError')), spec.timeoutMs ?? 30000);
-            worker.once('error', () => finish(Error('SQLite worker failed. Check Node and database support.')));
-            worker.once('exit', () => finish(Error('SQLite worker stopped.')));
-            worker.once('message', message => {
-                if (message?.overflow)
-                    return finish(Error('Group limit exceeded. Use a narrower filter.'));
-                try {
-                    finish(undefined, validateDataPage(message, q));
-                }
-                catch {
-                    finish(Error('SQLite query failed. Check the configured view and bindings.'));
-                }
-            });
-            signal?.addEventListener('abort', abort, { once: true });
-        });
+        return workerTask({ spec, query: q, masks: guard?.plan.masks }, spec.timeoutMs, signal, m => validateDataPage(m, q));
     }
     async function run(input, signal, operation) {
         signal?.throwIfAborted();
         if (!guard) {
-            if (operation === 'export')
+            if (operation !== 'query')
                 throw new AccessDeniedError();
             return execute(input, signal);
         }
@@ -91,9 +61,71 @@ export function sqliteProvider(config) {
         }
         catch {
             signal?.throwIfAborted();
+            if (operation === 'file')
+                throw new AccessDeniedError();
             return guard.reject(operation);
         }
     }
-    return { query: (q, signal) => run(q, signal, 'query'), assertAccess: () => guard?.assertAccess(),
+    return { exportData: rowDownload(guard, run), query: (q, signal) => run(q, signal, 'query'), assertAccess: () => guard?.assertAccess(),
         exportPage: async (q, signal) => (await run(q, signal, 'export')).rows };
+}
+function workerTask(workerData, timeoutMs, signal, validate) {
+    return new Promise((resolve, reject) => {
+        const worker = new Worker(new URL('./query-worker.mjs', import.meta.url), {
+            workerData, execArgv: []
+        });
+        const abort = () => finish(signal?.reason ?? new Error('Query cancelled.'));
+        let done = false;
+        function finish(error, page) {
+            if (done)
+                return;
+            done = true;
+            signal?.removeEventListener('abort', abort);
+            clearTimeout(timer);
+            void worker.terminate();
+            if (error || !page)
+                reject(error ?? new Error('SQLite query failed.'));
+            else
+                resolve(page);
+        }
+        const timer = setTimeout(() => finish(new DOMException('SQLite query timed out.', 'TimeoutError')), timeoutMs ?? 30000);
+        worker.once('error', () => finish(Error('SQLite worker failed. Check Node and database support.')));
+        worker.once('exit', () => finish(Error('SQLite worker stopped.')));
+        worker.once('message', message => {
+            if (message?.overflow)
+                return finish(Error('Group limit exceeded. Use a narrower filter.'));
+            try {
+                finish(undefined, validate(message));
+            }
+            catch {
+                finish(Error('SQLite query failed. Check the configured view and bindings.'));
+            }
+        });
+        signal?.addEventListener('abort', abort, { once: true });
+    });
+}
+const summaryOptions = options.pick({ table: true, file: true, scope: true, timeoutMs: true, maxGroups: true });
+export function sqliteSummaryProvider(config) {
+    const { access, ...db } = config;
+    const fixed = summaryOptions.parse(db);
+    if (fixed.scope && !Object.keys(fixed.scope).length)
+        throw new AccessDeniedError();
+    const provider = createSummaryAdapter(access, (plan, signal) => {
+        const names = new Set([...Object.keys(access.policy.fields), ...Object.keys(plan.scope), ...Object.keys(fixed.scope ?? {})]);
+        if (new Set([...names].map(k => k.toLowerCase())).size !== names.size)
+            throw new AccessDeniedError();
+        for (const k of [plan.groupBy, plan.subject, ...plan.measures, ...Object.keys(plan.scope)])
+            id.parse(k);
+        for (const [k, v] of Object.entries(plan.scope)) {
+            if (fixed.scope && Object.hasOwn(fixed.scope, k) && fixed.scope[k] !== v)
+                throw new AccessDeniedError();
+        }
+        const spec = { ...fixed, scope: { ...fixed.scope, ...plan.scope } };
+        return workerTask({ spec, summary: plan }, spec.timeoutMs, signal, result => {
+            if (!Array.isArray(result))
+                throw new AccessDeniedError();
+            return result;
+        });
+    });
+    return { ...provider, async summary(signal) { return provider.summary(signal); } };
 }
