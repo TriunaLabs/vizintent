@@ -1,0 +1,146 @@
+[
+  {
+    "date": "2026-01-01",
+    "region": "North",
+    "revenue": 14000,
+    "orders": 94
+  },
+  {
+    "date": "2026-01-01",
+    "region": "East",
+    "revenue": 10600,
+    "orders": 68
+  },
+  {
+    "date": "2026-01-01",
+    "region": "West",
+    "revenue": 9200,
+    "orders": 75
+  },
+  {
+    "date": "2026-01-01",
+    "region": "South",
+    "revenue": 9400,
+    "orders": 110
+  },
+  {
+    "date": "2026-02-01",
+    "region": "North",
+    "revenue": 12100,
+    "orders": 102
+  },
+  {
+    "date": "2026-02-01",
+    "region": "East",
+    "revenue": 14200,
+    "orders": 72
+  },
+  {
+    "date": "2026-02-01",
+    "region": "West",
+    "revenue": 8400,
+    "orders": 81
+  },
+  {
+    "date": "2026-02-01",
+    "region": "South",
+    "revenue": 12100,
+    "orders": 100
+  },
+  {
+    "date": "2026-03-01",
+    "region": "North",
+    "revenue": 17800,
+    "orders": 115
+  },
+  {
+    "date": "2026-03-01",
+    "region": "East",
+    "revenue": 11000,
+    "orders": 78
+  },
+  {
+    "date": "2026-03-01",
+    "region": "West",
+    "revenue": 11500,
+    "orders": 93
+  },
+  {
+    "date": "2026-03-01",
+    "region": "South",
+    "revenue": 9000,
+    "orders": 88
+  },
+  {
+    "date": "2026-04-01",
+    "region": "North",
+    "revenue": 16800,
+    "orders": 121
+  },
+  {
+    "date": "2026-04-01",
+    "region": "East",
+    "revenue": 9900,
+    "orders": 85
+  },
+  {
+    "date": "2026-04-01",
+    "region": "West",
+    "revenue": 13200,
+    "orders": 108
+  },
+  {
+    "date": "2026-04-01",
+    "region": "South",
+    "revenue": 11400,
+    "orders": 91
+  },
+  {
+    "date": "2026-05-01",
+    "region": "North",
+    "revenue": 16400,
+    "orders": 126
+  },
+  {
+    "date": "2026-05-01",
+    "region": "East",
+    "revenue": 15200,
+    "orders": 93
+  },
+  {
+    "date": "2026-05-01",
+    "region": "West",
+    "revenue": 18000,
+    "orders": 103
+  },
+  {
+    "date": "2026-05-01",
+    "region": "South",
+    "revenue": 14300,
+    "orders": 98
+  },
+  {
+    "date": "2026-06-01",
+    "region": "North",
+    "revenue": 18600,
+    "orders": 136
+  },
+  {
+    "date": "2026-06-01",
+    "region": "East",
+    "revenue": 13300,
+    "orders": 101
+  },
+  {
+    "date": "2026-06-01",
+    "region": "West",
+    "revenue": 16600,
+    "orders": 121
+  },
+  {
+    "date": "2026-06-01",
+    "region": "South",
+    "revenue": 17400,
+    "orders": 127
+  }
+]

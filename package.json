@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.11.0",
-  "description": "Choose, rank and render charts, sparklines and diagrams with deterministic rules, optional ranking plugins, local MCP and agent evaluations.",
+  "version": "0.12.0",
+  "description": "Turn questions and connected data into charts, sparklines and diagrams with deterministic rules, optional LLM planning, LAYA ranking and MCP.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -67,7 +67,15 @@
       "types": "./types/benchmarks.d.mts",
       "default": "./skills/vizintent/scripts/benchmarks.mjs"
     },
-    "./ranking.json": "./evaluations/ranking.json"
+    "./ranking.json": "./evaluations/ranking.json",
+    "./conversation": {
+      "types": "./types/conversation.d.mts",
+      "default": "./skills/vizintent/scripts/conversation.mjs"
+    },
+    "./sqlite": {
+      "types": "./types/sqlite.d.mts",
+      "default": "./skills/vizintent/scripts/sqlite.mjs"
+    }
   },
   "bin": {
     "vizintent": "skills/vizintent/scripts/cli.mjs",
@@ -93,7 +101,8 @@
     "docs/EVALUATIONS.md",
     "evaluations",
     "docs/RANKING.md",
-    "experiments/run_laya.py"
+    "experiments/run_laya.py",
+    "docs/CONVERSATION.md"
   ],
   "engines": {
     "node": ">=20.19.0"

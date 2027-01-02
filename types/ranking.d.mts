@@ -62,3 +62,5 @@ export declare function compareRecommendations({ request, question, plugins, tim
     baseline: RankResult;
     results: RankResult[];
 }>;
+/** Require one winner across two independent presentations of the same choices. */
+export declare function consensusLaya(predict: LayaPredict): RankingPlugin;

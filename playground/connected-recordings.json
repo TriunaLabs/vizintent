@@ -1,0 +1,139 @@
+[
+  {
+    "question": "Which region generated the most revenue?",
+    "plan": {
+      "view": "compare",
+      "dimension": "region",
+      "measure": "revenue",
+      "aggregate": "sum",
+      "filterColumn": "",
+      "operator": "none",
+      "value": "",
+      "clarify": ""
+    },
+    "choice": {
+      "type": "choice",
+      "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+      "criteria": {
+        "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+        "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+        "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking.",
+        "D": "Table. Rows and columns keep exact values available for inspection."
+      }
+    },
+    "answer": {
+      "choice": "A",
+      "probabilities": {
+        "A": 0.2972,
+        "B": 0.2287,
+        "C": 0.2297,
+        "D": 0.2444
+      }
+    }
+  },
+  {
+    "question": "Show total revenue by month.",
+    "plan": {
+      "view": "trend",
+      "dimension": "date",
+      "measure": "revenue",
+      "aggregate": "sum",
+      "filterColumn": "",
+      "operator": "none",
+      "value": "",
+      "clarify": ""
+    },
+    "previous": "Which region generated the most revenue?"
+  },
+  {
+    "question": "Only include the West region.",
+    "plan": {
+      "view": "trend",
+      "dimension": "date",
+      "measure": "revenue",
+      "aggregate": "sum",
+      "filterColumn": "region",
+      "operator": "eq",
+      "value": "West",
+      "clarify": ""
+    },
+    "previous": "Show total revenue by month."
+  },
+  {
+    "question": "Use a sparkline for that trend.",
+    "plan": {
+      "view": "sparkline",
+      "dimension": "date",
+      "measure": "revenue",
+      "aggregate": "sum",
+      "filterColumn": "region",
+      "operator": "eq",
+      "value": "West",
+      "clarify": ""
+    },
+    "previous": "Only include the West region.",
+    "choice": {
+      "type": "choice",
+      "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+      "criteria": {
+        "A": "Column sparkline. One column per period makes spikes and quiet stretches easy to compare against zero.",
+        "B": "Line sparkline. A thin line traces direction and turning points while the last value stays visible."
+      }
+    },
+    "answer": {
+      "abstain": true
+    }
+  },
+  {
+    "question": "Compare total orders by region.",
+    "plan": {
+      "view": "compare",
+      "dimension": "region",
+      "measure": "orders",
+      "aggregate": "sum",
+      "filterColumn": "",
+      "operator": "none",
+      "value": "",
+      "clarify": ""
+    },
+    "choice": {
+      "type": "choice",
+      "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+      "criteria": {
+        "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+        "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+        "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking.",
+        "D": "Table. Rows and columns keep exact values available for inspection."
+      }
+    },
+    "answer": {
+      "abstain": true
+    }
+  },
+  {
+    "question": "What is the average revenue per region?",
+    "plan": {
+      "view": "compare",
+      "dimension": "region",
+      "measure": "revenue",
+      "aggregate": "mean",
+      "filterColumn": "",
+      "operator": "none",
+      "value": "",
+      "clarify": ""
+    },
+    "choice": {
+      "type": "choice",
+      "instructions": "Which visual best answers the request? Choose the most useful encoding for the stated goal.",
+      "criteria": {
+        "A": "Horizontal bar. An aligned baseline makes differences between named groups easy to judge.",
+        "B": "Column. Vertical lengths line up a small set of groups against a common zero.",
+        "C": "Lollipop. Thin stems and aligned endpoints reduce the ink needed for a long ranking.",
+        "D": "Table. Rows and columns keep exact values available for inspection."
+      }
+    },
+    "answer": {
+      "abstain": true
+    }
+  }
+]

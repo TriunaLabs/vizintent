@@ -2,7 +2,7 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Chat with your data →](https://triunalabs.github.io/vizintent/#chat) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -11,9 +11,36 @@
 - **Charts** — Switch store revenue from *Trend over time* to *Share of total* and watch the monthly series become annual totals. Select an alternative to compare it with the top pick.
 - **Diagrams** — Follow an order across teams, explore message sequences or inspect how components connect. Switch from observed paths to permitted paths to see when more evidence is needed.
 - **Sparklines** — [Compare five stores over 21 days](https://triunalabs.github.io/vizintent/#sparklines/orders/0). Switch from *Spot the trend* to *Measure the gap* or *Find streaks* to see why the recommendation changes. Try [weekly signups with gaps](https://triunalabs.github.io/vizintent/#sparklines/signups/2) or [match results with ties](https://triunalabs.github.io/vizintent/#sparklines/matches/4).
-- **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. Input stays in the current tab.
+- **Your own data** — Import CSV, TSV or a JSON array, or paste one process step per line. Confirm field roles and assumptions, inspect scoring details, then export SVG, PNG, Markdown, selector JSON or runnable JavaScript. The editor keeps imported data in the current tab.
 
-## Chat with your data
+## Connected chat in 0.12.0
+
+[**Try connected chat →**](https://triunalabs.github.io/vizintent/#chat/connected) · [Run live Ollama and LAYA locally](docs/CONVERSATION.md) · [Use the TypeScript API](docs/CONVERSATION.md#use-the-npm-api)
+
+Start with **“Which region generated the most revenue?”** Then choose **Monthly revenue → West only → Sparkline**. VizIntent filters the same 24 shop records, computes the totals and redraws the result at each turn. Open the plan to check the source fields and filter. Choose **VizIntent · npm** to chart live package sizes and file counts, or import your own table.
+
+[![Local connected chat showing North leading at 95,700, the Ollama grouping plan and the LAYA choice of horizontal bars](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/connected.png)](https://triunalabs.github.io/vizintent/#chat/connected)
+
+The screenshot shows live local inference. GitHub Pages replays six recorded Ollama plans and matching LAYA decisions for sample questions. Other prompts use guided rules. Both modes compute results from the loaded data. The local server runs new questions through your installed models.
+
+```js
+import {createConversation, tableSource, ollamaPlanner} from 'vizintent/conversation'
+
+const chat = createConversation({
+  sources: [tableSource('shop', [
+    {region: 'North', revenue: 120}, {region: 'South', revenue: 95},
+    {region: 'North', revenue: 30}
+  ])],
+  planner: ollamaPlanner({model: 'qwen2.5:7b'})
+})
+const turn = await chat.send('Compare total revenue by region.')
+console.log(turn.text)
+if (turn.status === 'rendered') console.log(turn.svg)
+```
+
+This example needs a running local Ollama model. Use `structuredPlanner` for another provider, `jsonSource` for a fixed endpoint or `vizintent/sqlite` for a read-only SQLite table on Node 22.13+. Register `consensusLaya(predict)` from `vizintent/ranking` to compare two presentations of the eligible choices. VizIntent keeps its deterministic pick on disagreement or ranking failure. The planner receives column names and types, your question and the previous turn. Keep sensitive values out of questions.
+
+## Guided chat
 
 [Try weekly orders](https://triunalabs.github.io/vizintent/#chat) · [Start with your data](https://triunalabs.github.io/vizintent/#chat/new) · [Run live LAYA locally](docs/CHAT.md)
 
@@ -21,11 +48,11 @@ Paste a table or a list of numbers, answer a follow-up and watch the visual chan
 
 [![A chat about weekly orders showing the threshold line selected from three eligible visuals](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/chat.png)](https://triunalabs.github.io/vizintent/#chat)
 
-The guided chat uses VizIntent 0.11.0. GitHub Pages runs the rules on your data and replays LAYA only for matching recorded questions and candidate descriptions. The optional local Python server ranks new questions with LAYA. If the model changes its mind when the options are reversed, VizIntent falls back to its rules.
+GitHub Pages runs the rules on your data and replays LAYA only for matching recorded questions and candidate descriptions. The optional local Python server ranks new questions with LAYA. If the model changes its mind when the options are reversed, VizIntent falls back to its rules.
 
 ## Compare recommendations
 
-**New in 0.11.0** · [Open the ranking lab](https://triunalabs.github.io/vizintent/#rankings) · [Experiment guide](docs/RANKING.md) · [Ranking dataset](evaluations/ranking.json)
+[Open the ranking lab](https://triunalabs.github.io/vizintent/#rankings) · [Experiment guide](docs/RANKING.md) · [Ranking dataset](evaluations/ranking.json)
 
 How much does the reader’s question change a recommendation? Compare 309 questions across 85 groups of chart, diagram and sparkline inputs. Pick a case, inspect both rendered visuals, switch the order shown to LAYA or hide the engine names and export your preferences.
 
@@ -59,12 +86,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.11.0
+npm install vizintent@0.12.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.11.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.12.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -121,7 +148,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.11.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.12.0", "vizintent-mcp"]
     }
   }
 }

@@ -1,6 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.11.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.12.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Conversation contract
+
+[Connected conversations](docs/CONVERSATION.md) accept a host-selected source and a planner. Each turn binds a validated operation to exact source fields before selecting a visual. A rendered result includes the plan, source schema, projected rows, eligible candidates, final engine, specification, SVG and computed answer. A clarification returns `needs-input`. The model cannot supply executable queries or introduce a new visual.
 
 ## Optional ranking contract
 

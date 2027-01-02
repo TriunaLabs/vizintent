@@ -95,3 +95,14 @@ benchmarkPlugin(ranker,{family:'charts'})
 const broken:RankingPlugin = {id:'broken',rank:({candidates})=>({order:candidates})}
 // @ts-expect-error only the three catalog families have ranking cases
 compareRankings({family:'map'})
+
+import {createConversation,ollamaPlanner,tableSource,type ConversationTurn} from 'vizintent/conversation'
+import {sqliteSource} from 'vizintent/sqlite'
+const conversation=createConversation({
+  sources:[tableSource('data',[{day:1,value:5}]),sqliteSource({id:'store',file:'store.db',table:'sales',columns:['day','value']})],
+  planner:ollamaPlanner({model:'qwen2.5:7b'})
+})
+const turn:ConversationTurn=await conversation.send('Show the trend',{source:'data'})
+if(turn.status==='rendered')turn.svg.toUpperCase()
+// @ts-expect-error source names are host IDs, not arbitrary query objects
+conversation.send('Plot',{source:{sql:'SELECT 1'}})

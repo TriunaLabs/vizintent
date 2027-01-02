@@ -35,6 +35,7 @@ jobs:
           ./node_modules/.bin/vizintent --wcag plan.yml
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {goalBars,goalRequest} from 'vizintent/examples/goal-bars'; const app=createVizIntent(); app.registerVisualization(goalBars); const plan=app.specify({...goalRequest,prefer:goalBars.id}); if (!app.lint(plan,goalRequest.data).ok) process.exit(1)"
           node --input-type=module -e "import {createVizIntent} from 'vizintent'; import {eventExplorer,eventRequest} from 'vizintent/examples/events'; const app=createVizIntent(); app.registerExplorer(eventExplorer); const view=app.explore(app.specify(eventRequest),eventRequest.data); view.filter('type',['Incident']); view.drill(view.snapshot().groups[0].value); if (!view.render().includes('data-key=')) process.exit(1)"
+          node --input-type=module -e "import {tableSource,createConversation} from 'vizintent/conversation';const c=createConversation({sources:[tableSource('s',[{team:'A',n:1},{team:'B',n:2}])],planner:()=>({view:'compare',dimension:'team',measure:'n',aggregate:'sum',operator:'none',filterColumn:'',value:'',clarify:''})});if(!(await c.send('Compare teams')).svg)process.exit(1)"
           ./node_modules/.bin/vizintent-mcp --version
           VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test "$GITHUB_WORKSPACE/test/mcp.test.mjs"
           ./node_modules/.bin/vizintent-eval

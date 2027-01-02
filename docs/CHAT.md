@@ -2,7 +2,7 @@
 
 [Open the sample conversation](https://triunalabs.github.io/vizintent/#chat) · [Start a new chat](https://triunalabs.github.io/vizintent/#chat/new) · [Ranking experiments](RANKING.md)
 
-This playground uses the published VizIntent 0.11.0 APIs. It runs a guided conversation, keeps the active table in the tab and renders a fresh SVG and JSON plan for each successful turn. It can collect missing inputs, change an encoding and reopen earlier results. It recognizes a limited set of English requests. It cannot retrieve account data, run SQL or answer arbitrary questions.
+[Connected chat](CONVERSATION.md) adds live data sources and optional LLM planning in 0.12.0. This page covers guided chat. It runs a guided conversation, keeps the active table in the tab and renders a fresh SVG and JSON plan for each successful turn. It can collect missing inputs, change an encoding and reopen earlier results. It recognizes a limited set of English requests. It cannot retrieve account data, run SQL or answer arbitrary questions.
 
 ## Try it
 
@@ -32,7 +32,7 @@ Use up to 500 flat records and 24 columns. Use numbers or ISO dates for time. Na
 
 ## Run with live LAYA
 
-Use a checkout of the repository's main branch. This demo was added after the 0.11.0 package was published. The existing npm package and MCP server have no new dependencies. For a public-style replay, use `npm run dev --prefix playground` after the install steps below.
+Use a checkout of the repository's main branch. The existing npm package and MCP server have no new dependencies. For a public-style replay, use `npm run dev --prefix playground` after the install steps below.
 
 To run new model calls, use a separate Python environment with LAYA and the local English checkpoint described in the [ranking guide](RANKING.md). The tested version is LAYA 0.3.11. Replace the path with your snapshot directory.
 

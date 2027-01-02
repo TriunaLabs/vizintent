@@ -117,3 +117,15 @@ export async function compareRecommendations({request,question,plugins,timeoutMs
   }))
   return {question,clarification,warnings,candidates:options,baseline,results}
 }
+
+/** Require one winner across two independent presentations of the same choices. */
+export function consensusLaya(predict:LayaPredict):RankingPlugin{
+  return {id:'laya',async rank(input){
+    if(input.candidates.length>10)return {order:[],abstain:true}
+    const forward=await laya(predict).rank(input)
+    if(forward.abstain)return forward
+    const reverse=await laya(predict).rank({...input,candidates:[...input.candidates].reverse()})
+    if(reverse.abstain||reverse.order[0]!==forward.order[0])return {order:[],abstain:true}
+    return forward
+  }}
+}

@@ -178,6 +178,7 @@
   <div class="row agHeading">
     <div><h1>Chat with your data</h1><p>Ask a question, add numbers or paste a table. Follow up to change the view.</p></div>
     <div class="chatActions">
+      <a id="chatToggle" href="#chat/connected">Connected chat</a>
       <button id="chatHelp"><i data-icon="help"></i>How it works</button>
       <button id="chatNew">New chat</button>
     </div>
@@ -186,6 +187,7 @@
     <div class="row chatSource">
       <label for="chatSample">Data</label>
       <select id="chatSample" aria-label="Start from a sample"></select>
+      <button id="chatRefresh" hidden>Refresh</button>
       <button id="chatImport" title="Import CSV, TSV or JSON"><i data-icon="upload"></i>Import</button>
       <input type="file" id="chatFile" accept=".csv,.tsv,.json" hidden>
     </div>
@@ -206,6 +208,10 @@
       </div>
       <img id="chatGraphic" alt="">
       <p id="chatInsight"></p>
+      <div id="chatPlan" hidden>
+        <p id="chatProvenance"></p>
+        <details><summary id="chatOperation">View plan</summary><pre id="chatPlanJSON" tabindex="0"></pre></details>
+      </div>
       <details id="chatWhy" open><summary>Why this visual?</summary><p id="chatReason"></p><div id="chatTrace"></div></details>
       <details id="chatTable"><summary id="chatFields">Data</summary><div id="chatRows" tabindex="0" role="region" aria-label="Source records"></div></details>
     </div>

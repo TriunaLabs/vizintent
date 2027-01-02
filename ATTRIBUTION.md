@@ -60,3 +60,7 @@ The MCP server uses the [Model Context Protocol TypeScript SDK](https://github.c
 ## LAYA experiment
 
 The [ranking experiment](docs/RANKING.md) uses [LAYA by NandhaKishorM and contributors](https://github.com/NandhaKishorM/laya) and the [convaiinnovations/laya English model](https://huggingface.co/convaiinnovations/laya). See M, N. and M, A., [From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities](https://doi.org/10.20944/preprints202611.0781.v1). VizIntent includes the measured predictions, original evaluation questions and a local runner. Model weights and the Python library remain separate. The chart and diagram catalog credits above also apply to the underlying sample shapes.
+
+## Connected chat
+
+The sample planning responses were generated locally with [Qwen2.5 7B Instruct by the Qwen team](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) through [Ollama](https://github.com/ollama/ollama). LAYA predictions use the English checkpoint credited above. The shop records and questions are synthetic examples from Triuna Labs. The optional package comparison uses public [npm registry metadata for VizIntent](https://registry.npmjs.org/vizintent). No model weights are redistributed.
