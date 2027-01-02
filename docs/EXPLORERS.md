@@ -1,5 +1,7 @@
 # Explorer plugin guide
 
+For paginated records, inline sparklines and linked sales charts, see [Data Explorer](DATA-EXPLORER.md).
+
 [Open the playground](https://triunalabs.github.io/vizintent/#explorer) · [Example source](../src/events.mts) · [Plan schema](../schema.json) · [State schema](../explorer.schema.json)
 
 An Explorer is a visualization plugin with a typed interaction contract. The host owns the records and UI. The engine checks the bindings, computes the visible rows, handles selection and emits changes. It runs synchronously in Node or a browser.

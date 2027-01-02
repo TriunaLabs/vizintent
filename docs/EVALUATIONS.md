@@ -17,7 +17,7 @@ Use the 30 development cases while iterating. Reserve the 10 holdout cases for c
 ## Run the reference
 
 ```sh
-npm install vizintent@0.12.0
+npm install vizintent@0.13.0
 npx vizintent-eval
 npx vizintent-eval --split holdout --json
 ```

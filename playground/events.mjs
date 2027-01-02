@@ -213,7 +213,7 @@ export function eventBrowser(esc,icon,dialog){
         {svg:'image/svg+xml',html:'text/html',json:'application/json',yaml:'application/yaml'}[f])
     }
   }
-  $('eventNav').onclick=()=>{if(panel.hidden)location.hash='explorer'}
+  $('eventNav').onclick=()=>{location.hash='explorer/data'}
   return {
     open(){
       $('workbench').hidden=$('mappingPanel').hidden=true

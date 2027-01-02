@@ -1,8 +1,47 @@
 # VizIntent
 
-**Choose a chart, diagram or sparkline from your data. Explore events with interactive filters and drill-down. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
+**Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Data Explorer in 0.13.0
+
+[**Explore 50,000 sales accounts →**](https://triunalabs.github.io/vizintent/#explorer/data) · [Query API and examples](docs/DATA-EXPLORER.md) · [Demo source](playground/data.mjs)
+
+[![Data Explorer showing monthly revenue against target, regional drill-down and a paginated account table with inline sparklines](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/data-explorer.png)](https://triunalabs.github.io/vizintent/#explorer/data)
+
+**Try it** — Select **West → Oregon → Retail** in the bars, choose **Aug** on the line, set performance to **Below target** and enter **200** for minimum revenue. The 310 matching accounts earned **$252,197**. Sort by revenue, jump to another page, then open a name to see all twelve monthly readings. **Export CSV** includes every match in the current sort order.
+
+The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
+
+```sh
+npm install vizintent@0.13.0
+```
+
+```js
+import {createDataExplorer, renderDataTable} from 'vizintent/data-explorer'
+import {sampleAccounts, accountConfig, months} from 'vizintent/examples/accounts'
+
+const view = createDataExplorer(sampleAccounts(), accountConfig)
+view.drill('West')
+view.filter('status', ['Below target'])
+view.sort('revenue', 'desc')
+const page = view.page(2)
+
+console.log(page.matched, page.sums.revenue, page.groups)
+const html = renderDataTable(page, {
+  key: 'id', detail: 'account', caption: 'West accounts below target',
+  columns: [
+    {field: 'account', label: 'Account', secondary: 'id'},
+    {field: 'revenue', label: 'Revenue'},
+    {series: months, label: 'Jan–Dec'}
+  ]
+})
+```
+
+The TypeScript controller supports search, facets, numeric ranges, hierarchical drill-down, page navigation, selection and saved queries. Use the [provider contract](docs/DATA-EXPLORER.md#query-providers) for your own backend. The included provider runs in memory.
+
+## More playground examples
 
 [**Review a visualization**](https://triunalabs.github.io/vizintent/#review) · [**Try a custom plugin**](https://triunalabs.github.io/vizintent/#plugins) · [**Explore all mappings**](https://triunalabs.github.io/vizintent/#mappings) · [**Pick from inputs**](https://triunalabs.github.io/vizintent/#sparklines/inputs/5) · [**Try charts**](https://triunalabs.github.io/vizintent/#charts/revenue/0) · [**Try diagrams**](https://triunalabs.github.io/vizintent/#diagrams/orders/0) · [**Try sparklines**](https://triunalabs.github.io/vizintent/#sparklines/orders/0) · [**Explore a missing-evidence case**](https://triunalabs.github.io/vizintent/#diagrams/logs/1)
 
@@ -86,12 +125,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.12.0
+npm install vizintent@0.13.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.12.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.13.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -148,7 +187,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.12.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.13.0", "vizintent-mcp"]
     }
   }
 }

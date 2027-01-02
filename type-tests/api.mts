@@ -106,3 +106,16 @@ const turn:ConversationTurn=await conversation.send('Show the trend',{source:'da
 if(turn.status==='rendered')turn.svg.toUpperCase()
 // @ts-expect-error source names are host IDs, not arbitrary query objects
 conversation.send('Plot',{source:{sql:'SELECT 1'}})
+
+import {createDataExplorer,createDataProvider,renderDataTable,dataQuery,type DataProvider} from 'vizintent/data-explorer'
+import {sampleAccounts,accountConfig} from 'vizintent/examples/accounts'
+const accounts=sampleAccounts(10)
+const grid=createDataExplorer(accounts,accountConfig)
+const gridPage=grid.sort('revenue','desc')
+renderDataTable(gridPage,{key:'id',columns:[{field:'account',label:'Account'},{label:'History',series:['Jan','Feb']}]})
+const provider:DataProvider=createDataProvider(accounts,accountConfig)
+await provider.query(dataQuery({pageSize:10}))
+// @ts-expect-error Column must exist on the input record.
+grid.sort('nonexistent')
+// @ts-expect-error Field configuration cannot introduce a column.
+createDataExplorer(accounts,{key:'id',columns:['id','fake']})

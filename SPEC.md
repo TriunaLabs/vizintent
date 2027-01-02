@@ -1,6 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.12.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.13.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+
+## Data Explorer contract
+
+[Data Explorer](docs/DATA-EXPLORER.md) binds projected, keyed records to a validated query. Apply search, facets, numeric ranges and a hierarchy path before computing group and population totals. Sort all matches before paging. Each response includes the requested row slice, the effective query, counts, totals, next groups and an optional matching record. A page change preserves aggregates. The local controller and the provider contract are available from `vizintent/data-explorer`.
 
 ## Conversation contract
 

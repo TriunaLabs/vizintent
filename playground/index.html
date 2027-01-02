@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VizIntent — Chart, diagram &amp; sparkline playground</title>
-  <meta name="description" content="Try the same data with a different question. Explore events, compare charts, diagrams and sparklines, explore scores, and export a visual.">
+  <meta name="description" content="Try the same data with a different question. Explore 50,000 sales accounts and events, compare charts, diagrams and sparklines, explore scores, and export a visual.">
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./app.css">
   <script type="module" src="./app.js"></script>
@@ -128,10 +128,59 @@
     </div>
   </article>
 </main>
+<main id="dataPanel" hidden>
+  <div class="dx-head">
+    <div><h1>Data Explorer</h1><p>50,000 sample sales accounts · 2026 · USD</p></div>
+    <div class="dx-actions">
+      <div class="dx-tabs"><a href="#explorer/data" aria-current="page">Accounts</a><a href="#explorer">Events</a></div>
+      <button id="dxHelp" aria-label="How Data Explorer works" title="How it works"><i data-icon="help"></i></button>
+      <button id="dxExport" class="primary"><i data-icon="download"></i>Export CSV</button>
+    </div>
+  </div>
+  <div id="dxLoading" role="status">Preparing 50,000 accounts…</div>
+  <div id="dxReady" hidden>
+    <div class="dx-tools" role="search" aria-label="Account filters">
+      <label class="dx-find"><i data-icon="find"></i><input type="search" id="dxSearch" aria-label="Search account name, ID, region or state" maxlength="160" placeholder="Search accounts, IDs or locations"></label>
+      <select id="dxPeriod" aria-label="Reporting period"><option value="Year">Full year</option></select>
+      <select id="dxSegment" aria-label="Business segment"><option value="">All segments</option></select>
+      <select id="dxStatus" aria-label="Performance"><option value="">All performance</option><option>On target</option><option>Below target</option></select>
+      <label class="dx-min"><span>$</span><input id="dxMin" type="number" min="0" max="999999999999" step="1" aria-label="Minimum revenue in dollars" placeholder="Min revenue"></label>
+      <button id="dxReset" class="link">Reset all</button>
+    </div>
+    <div id="dxTrail" aria-label="Drill-down path" role="group"></div>
+    <div id="dxKpis"></div>
+    <div class="dx-charts">
+      <section class="canvas dx-trend">
+        <div class="dx-chartHead"><h2>Monthly revenue</h2><span class="dx-key"><b></b>Revenue <i></i>Target</span></div>
+        <div id="dxLine"></div>
+        <p id="dxHover">Choose a month to explore it across all views.</p>
+      </section>
+      <section class="canvas dx-groups">
+        <div class="dx-chartHead"><h2 id="dxGroupTitle" tabindex="-1">Revenue by region</h2><button class="link" id="dxBack" hidden>← Back</button></div>
+        <div id="dxBars"></div>
+        <p id="dxGroupHelp">Choose a bar to drill down.</p>
+      </section>
+    </div>
+    <section class="canvas dx-records">
+      <div class="dx-pageHead">
+        <h2>Accounts <span id="dxCount" role="status" aria-live="polite"></span></h2>
+        <div class="dx-pageControls">
+          <label>Rows<select id="dxSize" aria-label="Rows per page"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
+          <div class="dx-jump"><label>Page<input id="dxPage" aria-label="Page number" inputmode="numeric" type="number" min="1" value="1"></label><span id="dxPages"></span></div>
+          <button id="dxPrev" aria-label="Previous page">‹</button><button id="dxNext" aria-label="Next page">›</button>
+        </div>
+      </div>
+      <div id="dxNarrow"><label>Sort by <select id="dxSort"></select></label><button id="dxDir" title="Change sort direction"></button></div>
+      <div id="dxTable"></div>
+      <div id="dxBottom"><button id="dxPreviousBottom">‹ Previous</button><span id="dxPosition"></span><button id="dxNextBottom">Next ›</button></div>
+    </section>
+  </div>
+</main>
 <main id="eventPanel" hidden>
   <div class="evTop row">
     <div><h1>Event explorer</h1><p id="evSource"></p></div>
     <div class="evButtons">
+      <a class="dx-link" href="#explorer/data">Data Explorer</a>
       <button id="evEdit"><i data-icon="edit"></i>Data</button>
       <button id="evState"><i data-icon="code"></i>View state</button>
       <button class="primary" id="evExport"><i data-icon="download"></i>Export</button>

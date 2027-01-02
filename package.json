@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.12.0",
-  "description": "Turn questions and connected data into charts, sparklines and diagrams with deterministic rules, optional LLM planning, LAYA ranking and MCP.",
+  "version": "0.13.0",
+  "description": "Explore, filter, rank and render data with paginated tables, charts, sparklines, diagrams, optional LLM planning, LAYA and MCP.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -21,7 +21,9 @@
     "interactive-visualization",
     "mcp",
     "mcp-server",
-    "ai-agents"
+    "ai-agents",
+    "data-explorer",
+    "pagination"
   ],
   "type": "module",
   "sideEffects": false,
@@ -75,6 +77,14 @@
     "./sqlite": {
       "types": "./types/sqlite.d.mts",
       "default": "./skills/vizintent/scripts/sqlite.mjs"
+    },
+    "./data-explorer": {
+      "types": "./types/data-explorer.d.mts",
+      "default": "./skills/vizintent/scripts/data-explorer.mjs"
+    },
+    "./examples/accounts": {
+      "types": "./types/accounts.d.mts",
+      "default": "./skills/vizintent/scripts/accounts.mjs"
     }
   },
   "bin": {
@@ -102,7 +112,8 @@
     "evaluations",
     "docs/RANKING.md",
     "experiments/run_laya.py",
-    "docs/CONVERSATION.md"
+    "docs/CONVERSATION.md",
+    "docs/DATA-EXPLORER.md"
   ],
   "engines": {
     "node": ">=20.19.0"
