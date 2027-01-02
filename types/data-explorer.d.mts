@@ -38,10 +38,18 @@ export interface DataConfig<T extends object> {
         direction: 'asc' | 'desc';
     };
 }
+export interface MeasureStats {
+    count: number;
+    sum: number;
+    min: number | null;
+    max: number | null;
+    mean: number | null;
+}
 export interface DataGroup {
     value: DataValue;
     count: number;
     sums: Record<string, number>;
+    aggregates?: Record<string, MeasureStats>;
 }
 export interface DataPage {
     query: DataQuery;
@@ -52,6 +60,7 @@ export interface DataPage {
     level: string | null;
     groups: DataGroup[];
     sums: Record<string, number>;
+    aggregates?: Record<string, MeasureStats>;
     selected: DataRow | null;
 }
 /** An application can implement this same contract with server-side aggregation. */

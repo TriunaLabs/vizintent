@@ -7,7 +7,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 
 const ctx = await context({
   alias:{'#drawing':'../renderer/index.mjs'},
-  entryPoints: ['app.mjs'], bundle: true, metafile:true, format: 'esm', target: 'es2022',
+  entryPoints: ['app.mjs','order-worker.mjs'], bundle: true, metafile:true, format: 'esm', target: 'es2022',
   outdir: 'dist', minify: true, legalComments: 'linked',
   loader: { '.woff2': 'file' }
 })

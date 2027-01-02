@@ -65,6 +65,13 @@ export function createDataProvider(records, config) {
             terms.push(search.map(c => row[c] ?? '').join('\n').toLowerCase());
     }
     const empty = () => Object.fromEntries(measures.map(k => [k, 0]));
+    const stats = () => Object.fromEntries(measures.map(k => [k, { count: 0, sum: 0, mean: null, min: null, max: null }]));
+    function add(s, value) {
+        s.sum += value;
+        s.count++;
+        s.min = Math.min(s.min ?? value, value);
+        s.max = Math.max(s.max ?? value, value);
+    }
     function population(q) {
         if (q.path.length > levels.length)
             throw Error('Too many drill levels.');
@@ -82,7 +89,7 @@ export function createDataProvider(records, config) {
             throw Error('No searchable columns.');
         const level = levels[q.path.length] ?? null;
         const groups = new Map();
-        const sums = empty();
+        const sums = empty(), aggregates = stats();
         const matches = [];
         for (let i = 0; i < rows.length; i++) {
             const row = rows[i];
@@ -103,22 +110,30 @@ export function createDataProvider(records, config) {
                 const value = row[level];
                 group = groups.get(value);
                 if (!group) {
-                    group = { value, count: 0, sums: empty() };
+                    group = { value, count: 0, sums: empty(), aggregates: stats() };
                     groups.set(value, group);
                 }
                 group.count++;
             }
             for (const k of measures) {
-                const v = (row[k] ?? 0);
-                sums[k] = sums[k] + v;
+                const v = row[k];
+                if (typeof v !== 'number')
+                    continue;
+                add(aggregates[k], v);
                 if (group)
-                    group.sums[k] = group.sums[k] + v;
+                    add(group.aggregates[k], v);
             }
         }
-        for (const totals of [sums, ...Array.from(groups.values(), g => g.sums)])
-            if (Object.values(totals).some(n => !Number.isFinite(n)))
-                throw Error('Non-finite aggregate.');
-        return { matches, level, groups: [...groups.values()], sums };
+        for (const totals of [{ aggregates, sums }, ...groups.values()]) {
+            for (const k of measures) {
+                const value = totals.aggregates[k];
+                if (!Number.isFinite(value.sum))
+                    throw Error('Non-finite aggregate.');
+                value.mean = value.count ? value.sum / value.count : null;
+                totals.sums[k] = value.sum;
+            }
+        }
+        return { matches, level, groups: [...groups.values()], sums, aggregates };
     }
     let cached;
     let lastScope = '', lastSort = '', ordered = [];
@@ -134,7 +149,7 @@ export function createDataProvider(records, config) {
             lastScope = scope;
             lastSort = '';
         }
-        const { matches, groups, sums, level } = cached;
+        const { matches, groups, sums, level, aggregates } = cached;
         const order = JSON.stringify(sort);
         if (lastSort !== order) {
             ordered = sort ? [...matches].sort((l, r) => {
@@ -151,7 +166,7 @@ export function createDataProvider(records, config) {
         const selected = q.selected === null ? null : matches.find(r => String(r[key]) === q.selected) ?? null;
         if (!selected)
             q.selected = null;
-        return structuredClone({ query: q, total: rows.length, matched: matches.length, pages, level, groups, sums,
+        return structuredClone({ query: q, total: rows.length, matched: matches.length, pages, level, groups, sums, aggregates,
             rows: ordered.slice(start, start + q.pageSize), selected });
     }
     return { query };

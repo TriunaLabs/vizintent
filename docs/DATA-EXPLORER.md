@@ -17,7 +17,7 @@ The period controls the revenue, target, attainment and performance filters. The
 ## Install and query
 
 ```sh
-npm install vizintent@0.13.0
+npm install vizintent@0.14.0
 ```
 
 ```js
@@ -131,4 +131,4 @@ const page = await provider.query(dataQuery({
 
 The local controller and provider run in memory. They keep the last filtered set and sorted order for paging. Only the requested page is rendered. The 500-row limit in the separate conversation module is unchanged.
 
-Applications can implement the `DataProvider` contract with a remote query method that accepts a `DataQuery`, an optional abort signal and returns a `DataPage` or a promise for one. Use `dataQuerySchema.parse` for query shape validation. Apply authorization, column allowlists and parameterized filters on the server. Compute counts, group summaries and sums over the entire filtered set, then sort with a stable key and fetch the requested slice. For a remote provider, call its query method directly and discard superseded responses. The included provider uses local records.
+Applications can implement the `DataProvider` contract with a remote query method that accepts a `DataQuery`, an optional abort signal and returns a `DataPage` or a promise for one. Use `dataQuerySchema.parse` for query shape validation. Apply authorization, column allowlists and parameterized filters on the server. Compute counts, group summaries and sums over the entire filtered set, then sort with a stable key and fetch the requested slice. Use [createQuerySession](QUERY-PROVIDERS.md) to manage asynchronous providers, timeouts, cancellation and response validation. The local and SQLite providers expose `aggregates` on the page and its groups alongside `sums`. Try the [million-order query demo](https://triunalabs.github.io/vizintent/#explorer/queries).

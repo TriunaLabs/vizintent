@@ -119,3 +119,18 @@ await provider.query(dataQuery({pageSize:10}))
 grid.sort('nonexistent')
 // @ts-expect-error Field configuration cannot introduce a column.
 createDataExplorer(accounts,{key:'id',columns:['id','fake']})
+
+import {createQueryHandler,createQuerySession,httpProvider,type QuerySession,type DataPage} from 'vizintent/query'
+import {sqliteProvider,type SQLiteProviderOptions} from 'vizintent/query-sqlite'
+import {sampleOrder,orderFields} from 'vizintent/examples/orders'
+const config:SQLiteProviderOptions={file:'demo.db',table:'orders',key:'id',columns:orderFields,scope:{tenant:42}}
+const endpoint=createQueryHandler(async request=>request.headers.has('authorization')?sqliteProvider(config):null)
+const queries:QuerySession=createQuerySession(httpProvider({url:'https://example.org/query',fetch:(url,init)=>endpoint(new Request(url,init))}))
+const result:DataPage=await queries.select(sampleOrder(1).id)
+result.aggregates?.revenue?.mean?.toFixed(2)
+// @ts-expect-error pages are numeric
+queries.page('2')
+// @ts-expect-error clients cannot set a provider scope
+queries.update({scope:{tenant:42}})
+// @ts-expect-error resolver must return a provider or null
+createQueryHandler(()=>true)

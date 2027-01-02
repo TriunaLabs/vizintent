@@ -44,7 +44,7 @@ node playground/record-connected.mjs plans.json 4187
 ## Use the npm API
 
 ```sh
-npm install vizintent@0.13.0
+npm install vizintent@0.14.0
 ```
 
 ```js

@@ -230,7 +230,7 @@ test('all local Markdown links resolve and vocabulary is documented', async () =
       }
     }
   }
-  for (const file of ['README.md','docs/DATA-EXPLORER.md','docs/CONVERSATION.md','docs/CHAT.md','docs/AGENTS.md','docs/EVALUATIONS.md','docs/RANKING.md','skills/vizintent-author/SKILL.md','skills/vizintent-review/SKILL.md','ATTRIBUTION.md','SPEC.md','skills/vizintent/SKILL.md','skills/vizintent/references/catalog.md','skills/vizintent/references/contract.md','skills/vizintent/references/credits.md']) verify(file)
+  for (const file of ['README.md','docs/QUERY-PROVIDERS.md','docs/ACCESS-PLAN.md','docs/DATA-EXPLORER.md','docs/CONVERSATION.md','docs/CHAT.md','docs/AGENTS.md','docs/EVALUATIONS.md','docs/RANKING.md','skills/vizintent-author/SKILL.md','skills/vizintent-review/SKILL.md','ATTRIBUTION.md','SPEC.md','skills/vizintent/SKILL.md','skills/vizintent/references/catalog.md','skills/vizintent/references/contract.md','skills/vizintent/references/credits.md']) verify(file)
   const guide = readFileSync('skills/vizintent/references/contract.md','utf8')
   for (const term of [...vocabulary().intents,...vocabulary().facts]) assert(guide.includes('| ' + term + ' |'), term)
 })

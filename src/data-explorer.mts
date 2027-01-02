@@ -27,10 +27,18 @@ export interface DataConfig<T extends object>{
   pageSize?:number
   sort?:{column:Column<T>,direction:'asc'|'desc'}
 }
+export interface MeasureStats{
+  count:number
+  sum:number
+  min:number|null
+  max:number|null
+  mean:number|null
+}
 export interface DataGroup{
   value:DataValue
   count:number
   sums:Record<string,number>
+  aggregates?:Record<string,MeasureStats>
 }
 export interface DataPage{
   query:DataQuery
@@ -41,6 +49,7 @@ export interface DataPage{
   level:string|null
   groups:DataGroup[]
   sums:Record<string,number>
+  aggregates?:Record<string,MeasureStats>
   selected:DataRow|null
 }
 /** An application can implement this same contract with server-side aggregation. */
@@ -99,6 +108,14 @@ export function createDataProvider<T extends object>(records:readonly T[],config
   }
 
   const empty=():Record<string,number>=>Object.fromEntries(measures.map(k=>[k,0]))
+  const stats=():Record<string,MeasureStats>=>Object.fromEntries(measures.map(k=>
+    [k,{count:0,sum:0,mean:null,min:null,max:null}]))
+  function add(s:MeasureStats,value:number){
+    s.sum+=value
+    s.count++
+    s.min=Math.min(s.min??value,value)
+    s.max=Math.max(s.max??value,value)
+  }
   function population(q:DataQuery){
     if(q.path.length>levels.length)throw Error('Too many drill levels.')
     const facetsInUse=Object.entries(q.filters).map(([k,values])=>{
@@ -111,7 +128,7 @@ export function createDataProvider<T extends object>(records:readonly T[],config
     if(needle&&!search.length)throw Error('No searchable columns.')
     const level=levels[q.path.length]??null
     const groups=new Map<DataValue,DataGroup>()
-    const sums=empty()
+    const sums=empty(),aggregates=stats()
     const matches:DataRow[]=[]
     for(let i=0;i<rows.length;i++){
       const row=rows[i]!
@@ -127,18 +144,25 @@ export function createDataProvider<T extends object>(records:readonly T[],config
       if(level){
         const value=row[level] as DataValue
         group=groups.get(value)
-        if(!group){group={value,count:0,sums:empty()};groups.set(value,group)}
+        if(!group){group={value,count:0,sums:empty(),aggregates:stats()};groups.set(value,group)}
         group.count++
       }
       for(const k of measures){
-        const v=(row[k]??0) as number
-        sums[k]=sums[k]!+v
-        if(group)group.sums[k]=group.sums[k]!+v
+        const v=row[k]
+        if(typeof v!=='number')continue
+        add(aggregates[k]!,v)
+        if(group)add(group.aggregates![k]!,v)
       }
     }
-    for(const totals of [sums,...Array.from(groups.values(),g=>g.sums)])
-      if(Object.values(totals).some(n=>!Number.isFinite(n)))throw Error('Non-finite aggregate.')
-    return {matches,level,groups:[...groups.values()],sums}
+    for(const totals of [{aggregates,sums},...groups.values()]){
+      for(const k of measures){
+        const value=totals.aggregates![k]!
+        if(!Number.isFinite(value.sum))throw Error('Non-finite aggregate.')
+        value.mean=value.count?value.sum/value.count:null
+        totals.sums[k]=value.sum
+      }
+    }
+    return {matches,level,groups:[...groups.values()],sums,aggregates}
   }
   let cached:ReturnType<typeof population>|undefined
   let lastScope='',lastSort='',ordered:DataRow[]=[]
@@ -153,7 +177,7 @@ export function createDataProvider<T extends object>(records:readonly T[],config
       lastScope=scope
       lastSort=''
     }
-    const {matches,groups,sums,level}=cached
+    const {matches,groups,sums,level,aggregates}=cached
     const order=JSON.stringify(sort)
     if(lastSort!==order){
       ordered=sort?[...matches].sort((l,r)=>{
@@ -168,7 +192,7 @@ export function createDataProvider<T extends object>(records:readonly T[],config
     const start=(q.page-1)*q.pageSize
     const selected=q.selected===null?null:matches.find(r=>String(r[key])===q.selected)??null
     if(!selected)q.selected=null
-    return structuredClone({query:q,total:rows.length,matched:matches.length,pages,level,groups,sums,
+    return structuredClone({query:q,total:rows.length,matched:matches.length,pages,level,groups,sums,aggregates,
       rows:ordered.slice(start,start+q.pageSize),selected})
   }
   return {query} satisfies DataProvider

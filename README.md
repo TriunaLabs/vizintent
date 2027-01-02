@@ -2,7 +2,40 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Query Explorer in 0.14.0
+
+[**Explore 1,000,000 orders →**](https://triunalabs.github.io/vizintent/#explorer/queries) · [Provider guide](docs/QUERY-PROVIDERS.md) · [Access and PII roadmap](docs/ACCESS-PLAN.md)
+
+[![Query Explorer showing total sales for a million orders, a regional chart and the first 25 rows of 40,000 pages](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/query-explorer.png)](https://triunalabs.github.io/vizintent/#explorer/queries)
+
+Choose **Online** and **Jul**, then set minimum revenue to **750**. The 22,566 matches earned **$56,499,816**. Drill into **West → Online → Audio** for 954 orders worth **$1,469,914**. Sort revenue high to low, page through the results and select an order. Switch on **Add 1s delay**, refresh and cancel to keep the last completed page. Open **Inspect request and result** to see the query, group summaries and a sample row.
+
+The hosted demo generates synthetic orders in a browser worker. For real HTTP pagination and SQL aggregation over the same million orders, run the local demo on Node 22.13+ and open the URL it prints.
+
+```sh
+npm install vizintent@0.14.0
+npx vizintent-query
+```
+
+To query your own endpoint, connect a session to a [server handler](docs/QUERY-PROVIDERS.md#serve-an-existing-database). The server computes count, sum, minimum, maximum and mean across every matching row, then returns one page and the next drill-down groups.
+
+```js
+import {createQuerySession, httpProvider} from 'vizintent/query'
+
+const orders = createQuerySession(httpProvider({url: '/api/query'}))
+const matches = await orders.update({
+  filters: {channel: ['Online'], month: [7]},
+  ranges: {revenue: {min: 750}},
+  sort: {column: 'revenue', direction: 'desc'}
+})
+console.log(matches.matched, matches.aggregates.revenue.sum)
+const page = await orders.page(2)
+console.log(page.rows, page.groups)
+```
+
+The server owns the source, allowed columns and row scope. Your application supplies authentication and authorization. The [roadmap](docs/ACCESS-PLAN.md) covers role-based access control (RBAC), protection of personally identifiable information (PII), and enforcement across exports, chat and agent tools.
 
 ## Data Explorer in 0.13.0
 
@@ -15,7 +48,7 @@
 The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
 
 ```sh
-npm install vizintent@0.13.0
+npm install vizintent@0.14.0
 ```
 
 ```js
@@ -39,7 +72,7 @@ const html = renderDataTable(page, {
 })
 ```
 
-The TypeScript controller supports search, facets, numeric ranges, hierarchical drill-down, page navigation, selection and saved queries. Use the [provider contract](docs/DATA-EXPLORER.md#query-providers) for your own backend. The included provider runs in memory.
+The TypeScript controller supports search, facets, numeric ranges, hierarchical drill-down, page navigation, selection and saved queries. Use the [provider contract](docs/DATA-EXPLORER.md#query-providers) for your own backend. This example uses the in-memory provider. [Async sessions](docs/QUERY-PROVIDERS.md) support HTTP and SQLite.
 
 ## More playground examples
 
@@ -125,12 +158,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.13.0
+npm install vizintent@0.14.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.13.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.14.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -187,7 +220,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.13.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.14.0", "vizintent-mcp"]
     }
   }
 }
