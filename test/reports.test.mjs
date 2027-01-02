@@ -1,3 +1,4 @@
+import {createReportRelease} from 'vizintent/releases'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -243,6 +244,9 @@ test('SQLite counts distinct people in scope, masks downloads, and matches memor
     const config={file,table:'sales',access,scope:{active:1}}
     const api=sqliteSummaryProvider(config)
     expect(await api.summary())
+    const published=await createReportRelease(api,{id:'sqlite',opensAt:0,expiresAt:Date.now()+60000,
+      readers:['ref_1'],readLimit:1,exportLimit:0})
+    expect(await published.open(()=>({...user,subject:'ref_1'})).summary())
     expect(JSON.parse((await api.exportData({format:'json'})).body))
     await assert.rejects(sqliteSummaryProvider({...config,scope:{tenant:'B'}}).summary(),AccessDeniedError)
     await assert.rejects(sqliteSummaryProvider({...config,maxGroups:1}).summary(),AccessDeniedError)

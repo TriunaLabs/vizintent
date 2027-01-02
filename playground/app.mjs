@@ -1,3 +1,4 @@
+import {mountReleases} from './releases.mjs'
 import '../examples/queries.css'
 import {mountAccess} from './access.mjs'
 import {mountQueries} from './query-screen.mjs'
@@ -50,7 +51,7 @@ $('#guide').setAttribute('aria-label','How it works')
 const mappings=explorer(esc)
 const events=eventBrowser(esc,icon,dialog)
 const accounts=dataBrowser(esc,icon,dialog)
-let queries,accessView
+let queries,accessView,releasesView
 const agents=agentBrowser(esc,icon,dialog)
 const chat=chatBrowser(esc,icon,dialog)
 const modal=$('#modal')
@@ -163,6 +164,7 @@ $('#resetFields').onclick=()=>{
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
   accessView?.leave()
+  releasesView?.leave()
   queries?.leave()
   accounts.leave()
   chat.leave()
@@ -466,6 +468,7 @@ $('#openReview').onclick=()=>reviewRequest({...req,title:displayTitle,prefer:cur
 $('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
   accessView?.leave()
+  releasesView?.leave()
   queries?.leave()
   accounts.leave()
   const [path,query]=location.hash.slice(1).split('?')
@@ -480,11 +483,15 @@ function route(){
   if(mode==='evals'||mode==='evaluations')return agents.open(true)
   if(mode==='agents'||mode==='mcp')return agents.open()
   agents.leave()
-  if(mode==='explorer'&&['access','reports'].includes(sourceId)){
+  if(mode==='explorer'&&['access','reports','releases'].includes(sourceId)){
     events.leave()
-    const panel=$('#accessPanel')
+    const panel=$(sourceId==='releases'?'#releasePanel':'#accessPanel')
     for(const el of document.querySelectorAll('main'))el.hidden=el!==panel
     for(const b of document.querySelectorAll('header nav button'))b.setAttribute('aria-pressed',String(b.id==='eventNav'))
+    if(sourceId==='releases'){
+      releasesView??=mountReleases(panel,esc)
+      return releasesView.open()
+    }
     accessView??=mountAccess(panel,esc)
     return accessView.open(sourceId==='reports')
   }

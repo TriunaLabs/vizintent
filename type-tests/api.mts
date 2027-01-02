@@ -185,3 +185,20 @@ summaryView.select('1')
 summary.rows
 // @ts-expect-error filenames are server owned
 await summaryView.exportData({format:'json',filename:'data.txt'})
+
+import {createReportRelease,type ReleaseEvent,type ReportReleaseOptions,type ReleaseShare} from 'vizintent/releases'
+const decisions:ReleaseEvent[]=[]
+const releaseOptions:ReportReleaseOptions={
+  id:'weekly',opensAt:Date.now(),expiresAt:Date.now()+60000,readers:['ref_A'],
+  readLimit:5,exportLimit:1,reserve:async ({limit})=>limit>0,audit:event=>{decisions.push(event)}
+}
+const release=await createReportRelease(createSummaryProvider([],summaryAccess),releaseOptions)
+const link:ReleaseShare=release.issueShare({recipient:'ref_B',expiresAt:releaseOptions.expiresAt,baseURL:'https://example.test/view'})
+const reader=release.open(summaryAccess.resolve,link.id)
+createSummaryHandler(()=>reader)
+createExportHandler(()=>reader)
+release.revokeShare(link.id)
+// @ts-expect-error a reader cannot grant access to someone else
+reader.issueShare({})
+// @ts-expect-error only trusted resolvers can bind a reader
+release.open('ref_A')

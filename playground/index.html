@@ -137,13 +137,14 @@
     </div>
   </article>
 </main>
+<main id="releasePanel" hidden></main>
 <main id="accessPanel" hidden></main>
 <main id="queryPanel" hidden></main>
 <main id="dataPanel" hidden>
   <div class="dx-head">
     <div><h1>Data Explorer</h1><p>50,000 sample sales accounts · 2026 · USD</p></div>
     <div class="dx-actions">
-      <div class="dx-tabs"><a href="#explorer/data" aria-current="page">Accounts</a><a href="#explorer/queries">Queries</a><a href="#explorer/access">Access</a><a href="#explorer/reports">Reports</a><a href="#explorer">Events</a></div>
+      <div class="dx-tabs"><a href="#explorer/data" aria-current="page">Accounts</a><a href="#explorer/queries">Queries</a><a href="#explorer/access">Access</a><a href="#explorer/reports">Reports</a><a href="#explorer/releases">Releases</a><a href="#explorer">Events</a></div>
       <button id="dxHelp" aria-label="How Data Explorer works" title="How it works"><i data-icon="help"></i></button>
       <button id="dxExport" class="primary"><i data-icon="download"></i>Export CSV</button>
     </div>
@@ -191,7 +192,7 @@
   <div class="evTop row">
     <div><h1>Event explorer</h1><p id="evSource"></p></div>
     <div class="evButtons">
-      <a class="dx-link" href="#explorer/access">Access</a><a class="dx-link" href="#explorer/queries">Queries</a><a class="dx-link" href="#explorer/data">Data Explorer</a>
+      <a class="dx-link" href="#explorer/releases">Releases</a><a class="dx-link" href="#explorer/access">Access</a><a class="dx-link" href="#explorer/queries">Queries</a><a class="dx-link" href="#explorer/data">Data Explorer</a>
       <button id="evEdit"><i data-icon="edit"></i>Data</button>
       <button id="evState"><i data-icon="code"></i>View state</button>
       <button class="primary" id="evExport"><i data-icon="download"></i>Export</button>

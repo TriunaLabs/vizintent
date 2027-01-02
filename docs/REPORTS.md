@@ -68,7 +68,7 @@ The server chooses the report. The identity binds the tenant and optional `where
 
 Render charts, text descriptions, screen-reader alternatives and tooltips using only `report.groups` and its status. Never reconstruct a suppressed category from an external list of possible values. Use `validateSummary` to check a report's shape. It cannot verify a backend's subject counts.
 
-**Limits.** A fixed report and small-group suppression do not guarantee anonymity or differential privacy. A dominant contributor, overlapping cohorts, known totals, multiple roles, repeated releases or changes over time can reveal information. Review all available releases together. For higher-risk use, consider a scheduled reporting snapshot and restrict other queries, rate, recipients and onward sharing in the host.
+**Limits.** A fixed report and small-group suppression do not guarantee anonymity or differential privacy. A dominant contributor, overlapping cohorts, known totals, multiple roles, repeated releases or changes over time can reveal information. Review all available releases together. Use a [scheduled release](RELEASES.md) to serve one captured result with per-reader limits. Restrict other queries, recipients and onward sharing in the host.
 
 ## Providers
 

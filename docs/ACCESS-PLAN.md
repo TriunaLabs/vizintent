@@ -2,6 +2,10 @@
 
 [Switch roles in the demo](https://triunalabs.github.io/vizintent/#explorer/access) · [Data Explorer](DATA-EXPLORER.md) · [Query providers](QUERY-PROVIDERS.md)
 
+## Report delivery in 0.18.0
+
+[Scheduled releases](RELEASES.md) add fixed snapshots, expiring recipient links, separate read and download limits, and delivery events with request IDs. [Try a release](https://triunalabs.github.io/vizintent/#explorer/releases). These controls apply to the release reader. Hosts still control access to live query and row endpoints.
+
 ## Summary-only grants in 0.17.0
 
 See [Protected reports and downloads](REPORTS.md) for the `summary` and `download` grants. Summary-only roles use the report API and cannot open a row provider. Row roles can export a new file with `exportData` when both `export` and a download policy are present.
@@ -142,8 +146,9 @@ An optional synchronous `audit(event)` callback receives dataset, revision, role
 
 ## Follow-up work
 
-- Review complementary suppression across reports, repeat queries and updates. Add host-controlled release schedules, query budgets and approved share links where required.
-- Extend host audit records with a request ID, pseudonymous actor reference, action, dataset, policy revision, decision code and timing. Avoid logging raw rows, query values, tokens, prompts and free text. Limit access and retention for audit records. [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+- Review related reports across audiences, filters and updates before publication. Consider a release registry for overlap review and coordinated suppression across datasets.
+- Extend the delivery event format to row operations and other interfaces. Keep raw values out of host logs and restrict retention and access.
+- Evaluate durable storage for approved snapshots and revocations across processes. Keep authentication and the choice of shared counter store with the host.
 
 ## Before 1.0 — consistent decisions across interfaces
 

@@ -48,7 +48,7 @@ export function mountAccess(root,esc){
   let actor,session,local,access,page,generation=0,timer,expiry,latest,controller
   const markup=`
     <div class="dx-head"><div><h1>Access controls</h1><p>Switch roles to explore synthetic orders. Both paths run in this browser.</p></div>
-      <div class="dx-tabs"><a href="#explorer/data">Accounts</a><a href="#explorer/queries">Queries</a><a href="#explorer/access">Access</a><a href="#explorer/reports">Reports</a><a href="#explorer">Events</a></div></div>
+      <div class="dx-tabs"><a href="#explorer/data">Accounts</a><a href="#explorer/queries">Queries</a><a href="#explorer/access">Access</a><a href="#explorer/reports">Reports</a><a href="#explorer/releases">Releases</a><a href="#explorer">Events</a></div></div>
     <div class="ac-controls">
       <label>Workspace<select id="acTenant"><option>Harbor</option><option>Cedar</option></select></label>
       <label>Active role<select id="acRole"><option value="viewer">Summary viewer</option><option selected value="analyst">Regional analyst</option><option value="manager">Sales manager</option><option value="support">Billing support</option><option value="admin">Policy admin</option></select></label>
@@ -292,4 +292,9 @@ export function mountAccess(root,esc){
     },
     leave(){stop();root.replaceChildren();root.hidden=true}
   }
+}
+
+export function releaseFixture(){
+  return {orders:rows.filter(row=>row.tenant==='Harbor'),
+    access:{policy,resolve:()=>({role:'viewer',tenant:'Harbor',dataset:'orders',subject:'publisher'})}}
 }

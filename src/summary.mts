@@ -80,6 +80,21 @@ function release(plan:SummaryPlan,raw:SummaryBucket[]):SummaryReport{
   return validateSummary({schema:'vizintent-summary/1',status,groupBy,measures,minSubjects,groups})
 }
 
+// Retain the original protected loader even if a host wraps the public provider.
+// HTTP clients and arbitrary objects cannot be used as release sources.
+interface ProtectedSource {
+  policy:DataAccess['policy']
+  role:string
+  scope:SummaryPlan['scope']
+  assertAccess():void
+  read:SummaryProvider['summary']
+  prepare(input:unknown): (snapshot:SummaryReport)=>Promise<ExportFile>
+}
+const sources=new WeakMap<SummaryProvider['assertAccess'],ProtectedSource>()
+export function summarySource(provider:SummaryProvider):ProtectedSource{
+  return sources.get(provider?.assertAccess)??deny()
+}
+
 type Load=(plan:SummaryPlan,signal?:AbortSignal)=>SummaryBucket[]|Promise<SummaryBucket[]>
 function protectedReport(access:DataAccess,load:Load){
   const grant=authorize(access)
@@ -110,17 +125,23 @@ function protectedReport(access:DataAccess,load:Load){
       return reject('query')
     }
   }
+  function prepare(input:unknown){
+    const {format}=z.strictObject({format:fileFormat}).parse(input)
+    const grantFile=grant.role.download
+    if(!grant.can('export')||!grantFile?.formats.includes(format))deny()
+    return (result:SummaryReport)=>{
+      if(result.groups.length>grantFile.maxRows)deny()
+      const rows=result.groups.map(g=>({[plan.groupBy]:g.label,subjects:g.subjects,...g.sums}))
+      return makeFile(format,[plan.groupBy,'subjects',...plan.measures],rows,result)
+    }
+  }
   async function exportData(input:{format:ExportFormat},signal?:AbortSignal){
     try{
-      const {format}=z.strictObject({format:fileFormat}).parse(input)
-      const grantFile=grant.role.download
-      if(!grant.can('export')||!grantFile?.formats.includes(format))deny()
+      const encode=prepare(input)
       const result=release(plan,await begin(signal))
       signal?.throwIfAborted()
       assertAccess()
-      if(result.groups.length>grantFile.maxRows)deny()
-      const rows=result.groups.map(g=>({[plan.groupBy]:g.label,subjects:g.subjects,...g.sums}))
-      const file=await makeFile(format,[plan.groupBy,'subjects',...plan.measures],rows,result)
+      const file=await encode(result)
       signal?.throwIfAborted()
       assertAccess()
       report('export','allow')
@@ -131,6 +152,7 @@ function protectedReport(access:DataAccess,load:Load){
       return reject('export')
     }
   }
+  sources.set(assertAccess,{policy:grant.policy,role:grant.user.role,scope:plan.scope,assertAccess,read:summary,prepare})
   return {summary,assertAccess,exportData}
 }
 

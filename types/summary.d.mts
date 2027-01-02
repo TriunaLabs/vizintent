@@ -43,6 +43,15 @@ export interface SummaryProvider {
     }, signal?: AbortSignal): Promise<ExportFile>;
 }
 export declare function validateSummary(input: unknown): SummaryReport;
+interface ProtectedSource {
+    policy: DataAccess['policy'];
+    role: string;
+    scope: SummaryPlan['scope'];
+    assertAccess(): void;
+    read: SummaryProvider['summary'];
+    prepare(input: unknown): (snapshot: SummaryReport) => Promise<ExportFile>;
+}
+export declare function summarySource(provider: SummaryProvider): ProtectedSource;
 type Load = (plan: SummaryPlan, signal?: AbortSignal) => SummaryBucket[] | Promise<SummaryBucket[]>;
 /** The backend is trusted to apply the complete fixed scope and count distinct contributors. */
 export declare function createSummaryAdapter(access: DataAccess, execute: Load): SummaryProvider;

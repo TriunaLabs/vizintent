@@ -76,6 +76,10 @@ function release(plan, raw) {
     const status = !checked.length ? 'empty' : !hidden ? 'complete' : groups.length ? 'partial' : 'suppressed';
     return validateSummary({ schema: 'vizintent-summary/1', status, groupBy, measures, minSubjects, groups });
 }
+const sources = new WeakMap();
+export function summarySource(provider) {
+    return sources.get(provider?.assertAccess) ?? deny();
+}
 function protectedReport(access, load) {
     const grant = authorize(access);
     const { plan, assertAccess, report, reject } = grant;
@@ -107,19 +111,25 @@ function protectedReport(access, load) {
             return reject('query');
         }
     }
-    async function exportData(input, signal) {
-        try {
-            const { format } = z.strictObject({ format: fileFormat }).parse(input);
-            const grantFile = grant.role.download;
-            if (!grant.can('export') || !grantFile?.formats.includes(format))
-                deny();
-            const result = release(plan, await begin(signal));
-            signal?.throwIfAborted();
-            assertAccess();
+    function prepare(input) {
+        const { format } = z.strictObject({ format: fileFormat }).parse(input);
+        const grantFile = grant.role.download;
+        if (!grant.can('export') || !grantFile?.formats.includes(format))
+            deny();
+        return (result) => {
             if (result.groups.length > grantFile.maxRows)
                 deny();
             const rows = result.groups.map(g => ({ [plan.groupBy]: g.label, subjects: g.subjects, ...g.sums }));
-            const file = await makeFile(format, [plan.groupBy, 'subjects', ...plan.measures], rows, result);
+            return makeFile(format, [plan.groupBy, 'subjects', ...plan.measures], rows, result);
+        };
+    }
+    async function exportData(input, signal) {
+        try {
+            const encode = prepare(input);
+            const result = release(plan, await begin(signal));
+            signal?.throwIfAborted();
+            assertAccess();
+            const file = await encode(result);
             signal?.throwIfAborted();
             assertAccess();
             report('export', 'allow');
@@ -131,6 +141,7 @@ function protectedReport(access, load) {
             return reject('export');
         }
     }
+    sources.set(assertAccess, { policy: grant.policy, role: grant.user.role, scope: plan.scope, assertAccess, read: summary, prepare });
     return { summary, assertAccess, exportData };
 }
 /** The backend is trusted to apply the complete fixed scope and count distinct contributors. */

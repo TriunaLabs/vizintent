@@ -1,7 +1,7 @@
 {
   "name": "vizintent",
-  "version": "0.17.0",
-  "description": "Interactive data exploration with role-based access, protected summaries, secure exports, charts, diagrams, sparklines and MCP.",
+  "version": "0.18.0",
+  "description": "Interactive data exploration with role-based access, scheduled summaries, secure exports, charts, diagrams, sparklines and MCP.",
   "license": "MIT",
   "author": "Triuna Labs",
   "repository": {
@@ -107,6 +107,10 @@
     "./reports": {
       "types": "./types/reports.d.mts",
       "default": "./skills/vizintent/scripts/reports.mjs"
+    },
+    "./releases": {
+      "types": "./types/releases.d.mts",
+      "default": "./skills/vizintent/scripts/releases.mjs"
     }
   },
   "bin": {
@@ -140,7 +144,8 @@
     "docs/QUERY-PROVIDERS.md",
     "docs/ACCESS-PLAN.md",
     "docs/DIAGRAMS.md",
-    "docs/REPORTS.md"
+    "docs/REPORTS.md",
+    "docs/RELEASES.md"
   ],
   "engines": {
     "node": ">=20.19.0"

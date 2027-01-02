@@ -1,8 +1,10 @@
 # VizIntent selection specification
 
-**Version 0.17.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.18.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## Aggregate-only reports and exports
+
+[Scheduled releases](docs/RELEASES.md) reuse the summary and export protocols. The host fixes one suppressed snapshot, a half-open delivery window, an audience and separate per-actor read and export limits. Resolve the authenticated reader independently of the share reference. Require the source role, dataset and complete row scope. Recheck access after asynchronous work. The server rejects an unavailable release with 403 and an exhausted allowance with 429. The request body cannot supply a policy, actor, clock, threshold or budget.
 
 [Protected reports](docs/REPORTS.md) use `vizintent-summary/1`. A single fixed policy specifies the tenant, any claim constraints, grouping dimension, subject identifier, measures and minimum distinct subjects. The response contains only the public group field name, measure names, minimum, disclosure status and released groups with distinct subject counts and sums. Suppress any group with too few subjects or too few non-null contributors to a measure. With exactly one suppressed group, also suppress the smallest qualifying group. No grand totals, input rows, selection keys, individual drill paths or withheld labels are permitted.
 

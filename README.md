@@ -2,7 +2,58 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Protected reports →](https://triunalabs.github.io/vizintent/#explorer/reports) · [Access controls →](https://triunalabs.github.io/vizintent/#explorer/access) · [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Report releases →](https://triunalabs.github.io/vizintent/#explorer/releases) · [Protected reports →](https://triunalabs.github.io/vizintent/#explorer/reports) · [Access controls →](https://triunalabs.github.io/vizintent/#explorer/access) · [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Scheduled report releases in 0.18.0
+
+[**Try a release →**](https://triunalabs.github.io/vizintent/#explorer/releases) · [Host integration and HTTP examples](docs/RELEASES.md) · [Report policy](docs/REPORTS.md)
+
+[![Weekly revenue report showing a release window, read and download allowances, recipient controls and a delivery log](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/report-releases.png)](https://triunalabs.github.io/vizintent/#explorer/releases)
+
+Add a $500 order, then read the report again. The published numbers stay fixed. **Create link for Sam** and switch to **Lee** to try a forwarded link. Advance the clock to close the link at noon or the entire report at 13:00. **Reset demo** starts before opening. The playground simulates the host and sessions in your browser using synthetic data.
+
+```sh
+npm install vizintent@0.18.0
+```
+
+```js
+import {createSummaryProvider} from 'vizintent/reports'
+import {createReportRelease} from 'vizintent/releases'
+
+const policy = {
+  dataset: 'sales', revision: 'r18', tenant: 'workspace',
+  fields: {customer: 'private', channel: 'public', revenue: 'public'},
+  roles: {
+    viewer: {
+      columns: ['channel', 'revenue'], actions: ['aggregate', 'export'],
+      summary: {subject: 'customer', groupBy: 'channel', measures: ['revenue'], minSubjects: 3},
+      download: {formats: ['csv', 'json'], maxRows: 20}
+    }
+  }
+}
+
+// The host supplies a publisher grant and verifies each reader separately.
+const access = {policy, resolve: () => ({dataset: 'sales', tenant: 'A', role: 'viewer'})}
+const rows = ['Online', 'Online', 'Online', 'Online', 'Retail', 'Retail', 'Retail', 'Other']
+  .map((channel, i) => ({workspace: 'A', customer: 'c' + i, channel, revenue: 10}))
+
+const now = Date.now()
+const release = await createReportRelease(createSummaryProvider(rows, access), {
+  id: 'weekly_01', opensAt: now, expiresAt: now + 3600000,
+  readers: ['reader_1'], readLimit: 3, exportLimit: 1
+})
+
+// Demo session. Replace with a live, authenticated server-side resolver.
+const session = () => ({dataset: 'sales', tenant: 'A', role: 'viewer', subject: 'reader_1'})
+const reader = release.open(session)
+const result = await reader.summary()
+console.log(result.status, result.groups[0].label, result.groups[0].sums.revenue)
+console.log((await reader.exportData({format: 'csv'})).filename)
+```
+
+This prints `partial Online 40` and `vizintent-summary.csv`. The small group and one additional group are withheld. Reads and exports use the same snapshot, with separate per-reader limits. A release also accepts a protected SQLite or custom summary provider.
+
+Create the release once on a trusted server. Reuse it across requests and call `open` with the current session each time. The built-in counters and links live in one process. See the [deployment limits](docs/RELEASES.md#deployment-limits) before using multiple workers or publishing overlapping snapshots.
 
 ## Protected summaries and exports in 0.17.0
 
@@ -13,7 +64,7 @@
 Try **Test row access** in Harbor. The summary viewer can see published groups, and the server rejects an attempt to read individual orders. Compare Cedar to see a workspace where every group meets the threshold. Download a summary or switch to **Sales manager** to export a page or all permitted matches. Both paths in this demo run locally with synthetic data.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 ```
 
 ```js
@@ -58,7 +109,7 @@ The example prints `partial Online 40`. Only one customer used Other. The report
 Switch from **Regional analyst** to **Sales manager** to see the same workspace expand from 24 orders to 72. Try **Test private sort**, select a status bar or revoke access. **Billing support** can see contact email for assigned orders for five minutes. **Policy admin** has no order access. Compare Data Explorer with an in-browser HTTP handler. All demo data is synthetic.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 ```
 
 The same optional `access` configuration works with Data Explorer, in-memory query providers and SQLite. Run protected queries on a trusted server. Resolve identity from the host session. Keep roles, scope and policy out of the client request.
@@ -110,7 +161,7 @@ Trace how a paid order reaches the warehouse. Switch between **Compact** and **P
 - [Pickup board](https://triunalabs.github.io/vizintent/#mappings/diagrams/kanban/kanban) identifies blocked work, team limits and completed tasks.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 ```
 
 ```js
@@ -137,7 +188,7 @@ Choose **Online** and **Jul**, then set minimum revenue to **750**. The 22,566 m
 The hosted demo generates synthetic orders in a browser worker. For real HTTP pagination and SQL aggregation over the same million orders, run the local demo on Node 22.13+ and open the URL it prints.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 npx vizintent-query
 ```
 
@@ -170,7 +221,7 @@ The server owns the source, allowed columns and row scope. [Apply a policy](docs
 The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 ```
 
 ```js
@@ -280,12 +331,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.17.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.18.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -342,7 +393,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.17.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.18.0", "vizintent-mcp"]
     }
   }
 }

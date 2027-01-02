@@ -1,3 +1,4 @@
+import { ReleaseLimitError } from './release-limit.mjs';
 import { z } from 'zod';
 import { AccessDeniedError } from './access-policy.mjs';
 import { validateSummary } from './summary.mjs';
@@ -5,7 +6,7 @@ import { parseDownload, describe, maxBytes } from './downloads.mjs';
 import { endpointURL, media, json, isJSON, readText } from './transport.mjs';
 export { createSummaryProvider, createSummaryExplorer, createSummaryAdapter, validateSummary } from './summary.mjs';
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
-const error = (status) => Response.json({ error: status === 403 ? 'Access denied' : 'Invalid request' }, { status, headers });
+const error = (status) => Response.json({ error: status === 429 ? 'Report limit reached' : status === 403 ? 'Access denied' : 'Invalid request' }, { status, headers });
 const read = z.strictObject({ schema: z.literal('vizintent-summary/1') });
 const download = z.strictObject({ schema: z.literal('vizintent-export/1'), request: z.unknown() });
 function handle(resolve, respond) {
@@ -34,8 +35,8 @@ function handle(resolve, respond) {
             request.signal.throwIfAborted();
             return await respond(source, input, request.signal);
         }
-        catch {
-            return error(403);
+        catch (e) {
+            return error(e instanceof ReleaseLimitError ? 429 : 403);
         }
     };
 }
@@ -76,6 +77,8 @@ async function post({ url, fetch: send = globalThis.fetch, headers, credentials 
     const response = await send(endpointURL(url).href, { method: 'POST', body: JSON.stringify(body), signal, credentials, cache: 'no-store',
         redirect: 'error', headers: { ...headers, 'content-type': media } });
     signal?.throwIfAborted();
+    if (response.status === 429)
+        throw new ReleaseLimitError();
     if (!response.ok)
         throw new AccessDeniedError();
     return response;

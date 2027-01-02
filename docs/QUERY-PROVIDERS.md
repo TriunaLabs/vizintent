@@ -28,7 +28,7 @@ The public playground generates 1,000,000 synthetic orders in a browser worker, 
 For HTTP and a real SQLite database, run the following on Node 22.13+.
 
 ```sh
-npx --yes --package=vizintent@0.17.0 vizintent-query
+npx --yes --package=vizintent@0.18.0 vizintent-query
 ```
 
 Open `http://127.0.0.1:4190/` after setup. Pass `--port 4191` to use another port. The CLI builds and indexes a temporary database from `sampleOrder(id)` in `vizintent/examples/orders`. It accepts same-origin browser requests on loopback, with up to four active requests. Stop it with Ctrl+C. It attempts to remove its temporary directory on normal exit. This synthetic demo has no user accounts. Keep it local.

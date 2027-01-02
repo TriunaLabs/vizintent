@@ -31,7 +31,7 @@ In the original run, there were 222 disagreements. LAYA alone matched the target
 ## Replay or reproduce
 
 ```sh
-npm install vizintent@0.17.0
+npm install vizintent@0.18.0
 npx vizintent-eval --compare deterministic,laya
 npx vizintent-eval --compare deterministic,laya --split holdout --markdown
 npx vizintent-eval --compare deterministic,laya --family sparklines --reverse --json

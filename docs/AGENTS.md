@@ -13,15 +13,15 @@ Install Node.js 20.19 or later. For clients supporting the following configurati
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.17.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.18.0", "vizintent-mcp"]
     }
   }
 }
 ```
 
-The first run of npx may download the pinned package. If your host cannot launch npx directly, run `npm install vizintent@0.17.0` in a project. Set the host's command to `node` and its sole argument to the absolute path of `node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs`. This works with Windows hosts that require a native executable.
+The first run of npx may download the pinned package. If your host cannot launch npx directly, run `npm install vizintent@0.18.0` in a project. Set the host's command to `node` and its sole argument to the absolute path of `node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs`. This works with Windows hosts that require a native executable.
 
-For a terminal check, run `npx -y --package=vizintent@0.17.0 vizintent-mcp --version`. Without options the process waits for an MCP client on stdin. It writes protocol messages to stdout. No HTTP port, model account or API key is needed.
+For a terminal check, run `npx -y --package=vizintent@0.18.0 vizintent-mcp --version`. Without options the process waits for an MCP client on stdin. It writes protocol messages to stdout. No HTTP port, model account or API key is needed.
 
 In an existing Node host, import `createMcpServer` from `vizintent/mcp` and call `await server.connect(transport)` on the returned SDK server. Each server has independent protocol state. See the [official TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [MCP tool specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools).
 
