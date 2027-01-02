@@ -1,6 +1,6 @@
 # VizIntent selection specification
 
-**Version 0.14.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.15.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## Data Explorer contract
 
@@ -53,6 +53,12 @@ The [machine-readable schema](schema.json) is generated from the same runtime de
 The two render paths share code with the playground. Intent layouts use the selected channels. Mapping layouts project each source column onto the role expected by that mapping, then compute its statistics and geometry. Supply complete values for mapping layouts, except nullable root predecessors and unlinked requirement tests. Use one row per cell or point where required, valid dependencies for a schedule and compatible boundaries for geographic joins. The regional layouts currently include Washington, Oregon, California and Nevada by postal code. For crowded layouts, inspect labels at the intended width and aggregate or filter as necessary.
 
 The SVG has a short name and a longer description with observed summaries. HTML adds a visible caption and an expandable table of source columns bound by the encoding. Table and single-fact alternatives use the supplied record columns. Text labels are escaped. HTML includes the underlying values and works offline without scripts. The author is responsible for verifying the message, context, units and accessible equivalent of each visual. See [WAI complex images](https://www.w3.org/WAI/tutorials/images/complex/).
+
+## Diagram options
+
+A `vizintent/1` plan with a diagram mapping may include a top-level `diagram` object. The [diagram guide](docs/DIAGRAMS.md) describes modes, label limits, group membership and link semantics. The optional `mode` is `compact` or `presentation`. Omitted mode means compact. `render(plan, rows, {mode})` can override the layout for one export. Selection, eligibility and field bindings remain unchanged.
+
+Use `diagramTypes()` to enumerate the 54 reference IDs and `diagramExample(id, mode?)` for a ready-to-render request with synthetic data and editorial context. Examples default to presentation. `mappingExample` continues to return a selection request without display options. Treat title, note, group labels, link details and descriptions as authored content when reusing a plan with new data.
 
 ## Mapping requests
 

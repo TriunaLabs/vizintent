@@ -89,7 +89,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     <section class="vq-info" id="vqInstructions" hidden>
       <strong>${r?"SQLite on this computer":"Try the same queries on a server"}</strong>
       <p>${r?"Each request goes to the loopback Node server. SQLite computes summaries and selects a page in one read transaction. Ctrl+C stops the demo.":"This public page uses a browser worker. To run the server version, use Node 22.13+ and the following command, then open the loopback URL it prints."}</p>
-      <code>npx --yes --package=vizintent@0.14.0 vizintent-query</code>
+      <code>npx --yes --package=vizintent@0.15.0 vizintent-query</code>
       <p>The order generator is deterministic. No customer database or credentials are required.</p>
       <a href="https://github.com/TriunaLabs/vizintent/blob/main/docs/QUERY-PROVIDERS.md" target="_blank" rel="noopener">Query provider guide \u2197</a>
     </section>

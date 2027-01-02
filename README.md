@@ -2,7 +2,37 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Diagram gallery in 0.15.0
+
+[**Explore 54 examples →**](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [TypeScript and diagram options](docs/DIAGRAMS.md) · [Compact view](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture?mode=compact)
+
+[![The checkout architecture groups two clients, a gateway, order services and fulfillment consumers. Solid lines represent requests and dashed lines represent queued work.](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/diagram-gallery.png)](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture)
+
+Trace how a paid order reaches the warehouse. Switch between **Compact** and **Presentation** using the same records. Choose **Expand** for a larger drawing, **Spec** to edit JSON or YAML, or **SVG** to save the current view. Use the arrows to browse all 54 examples. The **All diagrams** filter includes eight additional examples.
+
+- [Sequence](https://triunalabs.github.io/vizintent/#mappings/diagrams/sequence/sequence) shows requests, queued work and responses across five participants.
+- [Order dispatch](https://triunalabs.github.io/vizintent/#mappings/diagrams/process/process) labels transfers between teams. Uncheck **Output** to see a swimlane view.
+- [Library data model](https://triunalabs.github.io/vizintent/#mappings/diagrams/er/er) and [UML classes](https://triunalabs.github.io/vizintent/#mappings/diagrams/uml-class/uml-class) preserve multiple attributes and methods for the same object.
+- [Pickup board](https://triunalabs.github.io/vizintent/#mappings/diagrams/kanban/kanban) identifies blocked work, team limits and completed tasks.
+
+```sh
+npm install vizintent@0.15.0
+```
+
+```js
+import { diagramExample, diagramTypes, specify, render, serialize } from 'vizintent'
+
+const example = diagramExample('architecture')
+const spec = specify(example)
+const presentation = render(spec, example.rows)
+const compact = render(spec, example.rows, {mode: 'compact'})
+const yaml = serialize(spec, 'yaml')
+console.log(diagramTypes().length) // 54
+```
+
+The gallery uses original synthetic records and drawings by Triuna Labs. The list of 54 types follows [Diagram Design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery. See [attribution](ATTRIBUTION.md).
 
 ## Query Explorer in 0.14.0
 
@@ -15,7 +45,7 @@ Choose **Online** and **Jul**, then set minimum revenue to **750**. The 22,566 m
 The hosted demo generates synthetic orders in a browser worker. For real HTTP pagination and SQL aggregation over the same million orders, run the local demo on Node 22.13+ and open the URL it prints.
 
 ```sh
-npm install vizintent@0.14.0
+npm install vizintent@0.15.0
 npx vizintent-query
 ```
 
@@ -48,7 +78,7 @@ The server owns the source, allowed columns and row scope. Your application supp
 The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
 
 ```sh
-npm install vizintent@0.14.0
+npm install vizintent@0.15.0
 ```
 
 ```js
@@ -158,12 +188,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.14.0
+npm install vizintent@0.15.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.14.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.15.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -220,7 +250,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.14.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.15.0", "vizintent-mcp"]
     }
   }
 }

@@ -3,14 +3,14 @@ import type { FieldType } from './profile.mjs';
 export declare const planValidator: z.ZodObject<{
     view: z.ZodEnum<{
         monitor: "monitor";
-        handoffs: "handoffs";
+        steps: "steps";
         compare: "compare";
+        rank: "rank";
+        handoffs: "handoffs";
         connections: "connections";
         distribution: "distribution";
-        rank: "rank";
         relationship: "relationship";
         trend: "trend";
-        steps: "steps";
         sparkline: "sparkline";
         clarify: "clarify";
     }>;

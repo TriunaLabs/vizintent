@@ -2,7 +2,7 @@
 
 [Query provider guide](QUERY-PROVIDERS.md) · [Data Explorer](DATA-EXPLORER.md) · [Conversation layer](CONVERSATION.md) · [Agent tools](AGENTS.md)
 
-**Status** — Proposed roadmap. Version 0.14.0 provides a per-request resolver, fixed SQL projections and equality scopes. It does not authenticate users, assign roles, classify PII, mask data, suppress small groups or certify compliance. Use synthetic or already authorized data in the public playground.
+**Status** — Proposed roadmap. Version 0.15.0 includes a per-request resolver, fixed SQL projections and equality scopes. It does not authenticate users, assign roles, classify PII, mask data, suppress small groups or certify compliance. Use synthetic or already authorized data in the public playground.
 
 ## What you can enforce now
 
@@ -12,7 +12,7 @@ For example, grant an order analyst the fields `order_ref`, `region`, `month` an
 
 Do not send restricted data to the local provider or worker. A user can inspect what their browser receives. The query preview and CSV demo are intended for synthetic data. Only expose saved queries and detailed traces after a separate review of their contents.
 
-## Proposed 0.15 milestone — policy at the query boundary
+## Proposed 0.16 milestone — policy at the query boundary
 
 Keep identity in the host application. Recheck authorization for each operation, denying by default. [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 
@@ -46,7 +46,7 @@ Classify fields by the context in which they could identify someone, including c
 
 Treat masked values and stable tokens as potentially identifying. Keep token mappings and any key material in a separately controlled host service. Do not expose them to the chart renderer.
 
-## Proposed 0.16 milestone — safe summaries and sharing
+## Proposed follow-up — safe summaries and sharing
 
 - Add a versioned aggregate-only response with no raw rows, record selection or exact source counts by default. Distinguish suppressed values from zero, missing and empty results. Retain accurate accessible text for suppressed values.
 - Configure minimum distinct subjects per group. Apply suppression to totals, subtotals, extrema, group labels, tooltips and drill paths. Address complementary groups and differencing across repeated queries. For higher-risk datasets restrict dimensions, filter combinations and query frequency. A threshold alone does not guarantee anonymity.

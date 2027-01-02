@@ -134,3 +134,15 @@ queries.page('2')
 queries.update({scope:{tenant:42}})
 // @ts-expect-error resolver must return a provider or null
 createQueryHandler(()=>true)
+
+import {diagramTypes,diagramExample,type DiagramMode,type DiagramOptions} from 'vizintent'
+const layoutMode:DiagramMode='presentation'
+const architectureExample=diagramExample(diagramTypes()[0]!,layoutMode)
+const customDiagram:DiagramOptions={mode:'compact',links:[{from:'Orders',to:'Queue',kind:'async'}]}
+const diagramSpec=specify({...architectureExample,diagram:customDiagram})
+render(diagramSpec,architectureExample.rows,{mode:layoutMode})
+// @ts-expect-error intentional bad mode
+diagramExample('architecture','poster')
+// @ts-expect-error links use an explicit vocabulary
+const badLink:DiagramOptions={links:[{from:'a',to:'b',kind:'surprise'}]}
+void badLink

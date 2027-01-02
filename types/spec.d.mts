@@ -1,3 +1,4 @@
+import { type DiagramOptions } from './diagram.mjs';
 import { z } from 'zod';
 import { type Request, type MappingRequest, type Role, type Row, type Profile, type Fields } from './index.mjs';
 import { type DataProfile } from './profile.mjs';
@@ -23,6 +24,7 @@ type Data<T> = {
     data?: never;
 };
 export type VisualizationRequest<T extends object = Row> = Data<T> & {
+    diagram?: DiagramOptions;
     title?: string;
     source?: string;
     accessibility?: Partial<Accessibility>;
@@ -43,6 +45,32 @@ declare const a11y: z.ZodObject<{
 export declare const schema: z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    diagram: z.ZodOptional<z.ZodObject<{
+        mode: z.ZodOptional<z.ZodEnum<{
+            compact: "compact";
+            presentation: "presentation";
+        }>>;
+        subtitle: z.ZodOptional<z.ZodString>;
+        note: z.ZodOptional<z.ZodString>;
+        focus: z.ZodOptional<z.ZodString>;
+        hub: z.ZodOptional<z.ZodString>;
+        nodes: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            group: z.ZodOptional<z.ZodString>;
+            detail: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>>;
+        links: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+            kind: z.ZodEnum<{
+                async: "async";
+                return: "return";
+                request: "request";
+                batch: "batch";
+            }>;
+            label: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>>;
+    }, z.core.$strict>>;
     explorer: z.ZodOptional<z.ZodObject<{
         key: z.ZodString;
         levels: z.ZodArray<z.ZodString>;
@@ -124,6 +152,32 @@ export type SpecFormat = 'json' | 'yaml' | 'yml';
 export declare const specSchema: z.core.ZodStandardJSONSchemaPayload<z.ZodObject<{
     schema: z.ZodLiteral<"vizintent/1">;
     engine: z.ZodString;
+    diagram: z.ZodOptional<z.ZodObject<{
+        mode: z.ZodOptional<z.ZodEnum<{
+            compact: "compact";
+            presentation: "presentation";
+        }>>;
+        subtitle: z.ZodOptional<z.ZodString>;
+        note: z.ZodOptional<z.ZodString>;
+        focus: z.ZodOptional<z.ZodString>;
+        hub: z.ZodOptional<z.ZodString>;
+        nodes: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            group: z.ZodOptional<z.ZodString>;
+            detail: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>>;
+        links: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+            kind: z.ZodEnum<{
+                async: "async";
+                return: "return";
+                request: "request";
+                batch: "batch";
+            }>;
+            label: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>>>;
+    }, z.core.$strict>>;
     explorer: z.ZodOptional<z.ZodObject<{
         key: z.ZodString;
         levels: z.ZodArray<z.ZodString>;

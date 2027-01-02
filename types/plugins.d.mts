@@ -72,6 +72,7 @@ export interface VisualizationPlugin {
     };
 }
 export interface EngineRequest {
+    diagram?: VisualizationSpec['diagram'];
     family?: VisualizationPlugin['family'];
     intent?: string;
     mapping?: string;
@@ -167,6 +168,24 @@ export declare function createVizIntent(): {
             warnings: string[];
             caution: string;
         };
+        diagram?: {
+            mode?: "compact" | "presentation" | undefined;
+            subtitle?: string | undefined;
+            note?: string | undefined;
+            focus?: string | undefined;
+            hub?: string | undefined;
+            nodes?: {
+                id: string;
+                group?: string | undefined;
+                detail?: string | undefined;
+            }[] | undefined;
+            links?: {
+                from: string;
+                to: string;
+                kind: "async" | "return" | "request" | "batch";
+                label?: string | undefined;
+            }[] | undefined;
+        } | undefined;
         explorer?: {
             key: string;
             levels: string[];

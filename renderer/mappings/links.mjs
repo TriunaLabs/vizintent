@@ -58,6 +58,7 @@ export function connections(g,id,shape,k,a){
     return
   }
   if(id==='sankey'){
+    g.emit('<g stroke-linecap="butt">')
     // For adjacency matrices, put sender and receiver in different columns
     // so reciprocal links do not create a circular Sankey layout.
     if(shape==='matrix')for(const e of edges)e.target='To '+e.target
@@ -72,6 +73,7 @@ export function connections(g,id,shape,k,a){
       rect(n.x0,n.y0,n.x1-n.x0,n.y1-n.y0,color(n.index),2)
       text(left?n.x0-9:n.x1+9,(n.y0+n.y1)/2+4,n.name+' · '+fmt(n.value),left?'end':'start',13,ink,630,109)
     }
+    g.emit('</g>')
     return
   }
   if(id==='chord'){

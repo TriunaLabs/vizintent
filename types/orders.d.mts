@@ -9,7 +9,7 @@ export declare function sampleOrder(id: number): {
     id: number;
     month: number;
     region: "West" | "South" | "Midwest" | "East";
-    channel: "Direct" | "Online" | "Partner";
+    channel: "Online" | "Direct" | "Partner";
     product: "Storage" | "Audio" | "Cameras" | "Displays" | "Wearables";
     units: number;
     revenue: number;

@@ -1,6 +1,6 @@
 {
   "name": "vizintent",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Explore data with async queries, server-side pagination and aggregation, linked charts, sparklines, diagrams, optional LLM planning and MCP.",
   "license": "MIT",
   "author": "Triuna Labs",
@@ -128,7 +128,8 @@
     "docs/CONVERSATION.md",
     "docs/DATA-EXPLORER.md",
     "docs/QUERY-PROVIDERS.md",
-    "docs/ACCESS-PLAN.md"
+    "docs/ACCESS-PLAN.md",
+    "docs/DIAGRAMS.md"
   ],
   "engines": {
     "node": ">=20.19.0"

@@ -113,6 +113,15 @@
           <div id="mapFacts" role="group" aria-labelledby="factLabel"></div>
         </div>
       </div>
+      <div id="mapShowcase" hidden>
+        <div id="mapPager" role="group" aria-label="54 diagram examples">
+          <button id="mapPrev" aria-label="Previous diagram">←</button><span id="mapPosition"></span><button id="mapNext" aria-label="Next diagram">→</button>
+        </div>
+        <div id="mapMode" role="group" aria-label="Diagram layout">
+          <button data-mode="compact">Compact</button><button data-mode="presentation">Presentation</button>
+        </div>
+        <button id="mapExpand" aria-haspopup="dialog">Expand ↗</button>
+      </div>
       <div id="mapResult"></div>
       <p id="mapNeeds"></p>
       <div class="row"><h3>Recommendations</h3><span id="mapFit"></span></div>
@@ -396,4 +405,8 @@
 </dialog>
 <div id="tooltip" hidden></div>
 <noscript>Enable JavaScript to run VizIntent locally.</noscript>
+<dialog id="mapFull" aria-labelledby="mapFullName">
+  <div><h2 id="mapFullName"></h2><button id="mapZoom">Actual size</button><button id="mapClose" autofocus>Close</button></div>
+  <figure id="mapFullFigure" tabindex="0" aria-label="Expanded diagram"></figure>
+</dialog>
 </body></html>

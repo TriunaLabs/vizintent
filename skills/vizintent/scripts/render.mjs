@@ -40,7 +40,7 @@ function details(spec, rows, names) {
         observation = sorted.length <= 6 ? 'Steps in order include ' + sorted.map(r => r[step]).join(', ') + '.'
             : 'The process begins with ' + sorted[0][step] + ' and ends with ' + sorted.at(-1)[step] + '.';
     }
-    return [spec.accessibility.longDescription, rows.length + (rows.length === 1 ? ' record.' : ' records.'),
+    return [spec.accessibility.longDescription, spec.diagram?.subtitle, spec.diagram?.note, rows.length + (rows.length === 1 ? ' record.' : ' records.'),
         observation, ...ranges, missing ? missing + (missing === 1 ? ' missing value.' : ' missing values.') : ''].filter(Boolean).join(' ');
 }
 function svgText(spec, rows, description, customSVG) {
@@ -78,7 +78,7 @@ export function render(plan, data, options = {}) {
         throw Error('Choose svg or html.');
     if (!Array.isArray(data) || !data.length)
         throw Error('Provide records to render this plan.');
-    const result = validate(plan, data);
+    const result = validate(options.mode === undefined ? plan : { ...plan, diagram: { ...plan.diagram, mode: options.mode } }, data);
     if (!result.valid)
         throw Error(result.errors.join('\n'));
     return exportVisual(result.spec, data, format);

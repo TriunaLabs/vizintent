@@ -49,6 +49,7 @@ export interface VisualizationPlugin {
 }
 
 export interface EngineRequest {
+  diagram?:VisualizationSpec['diagram']
   family?:VisualizationPlugin['family']
   intent?:string
   mapping?:string
@@ -175,7 +176,7 @@ export function createVizIntent() {
     if (input.rows!==undefined && input.data!==undefined) throw Error('Choose data or rows.')
     if (input.family && input.intent || input.intent && input.mapping) throw Error('Conflicting selection modes.')
     if (input.facts && (!Array.isArray(input.facts) || !input.facts.every(f=>typeof f==='string'))) throw Error('Expected an array of facts.')
-    const {title,source,unit,width,scale,accessibility,data,rows:records,prefer,...selection} = input
+    const {title,source,unit,width,scale,accessibility,diagram,data,rows:records,prefer,...selection} = input
     const rows = (data??records) as readonly Row[]|undefined
     if (rows!==undefined) profile(rows)
     const plans = new Map<string,VisualizationSpec>()
@@ -188,7 +189,7 @@ export function createVizIntent() {
         for (const candidate of [base.recommendation,...base.alternatives]) {
           if (!candidate) continue
           const key = 'key' in candidate ? candidate.key : candidate.id
-          add(key,specify({...request,title,source,unit,width,scale,accessibility,prefer:key} as VisualizationRequest))
+          add(key,specify({...request,title,source,unit,width,scale,accessibility,diagram:candidate.family==='diagrams'?diagram:undefined,prefer:key} as VisualizationRequest))
         }
         for(const e of base.exclusions) exclusions.push({id:'key' in e?e.key:e.id,reasons:e.reasons})
       } catch (err) {
@@ -208,6 +209,7 @@ export function createVizIntent() {
       (!r.family || r.family===original?.visualization.family) && (!r.visual || r.visual===original?.visualization.id) &&
       (!r.intent || r.intent===input.intent || original && 'intent'in original.selection && r.intent===original.selection.intent) && keyFor(r.prefer))
     const winner = prefer ? keyFor(prefer) : policy ? keyFor(policy.prefer) : original
+    if(diagram&&(!input.mapping||winner?.visualization.family!=='diagrams'))throw Error('Diagram options require a diagram mapping.')
     if (winner) {
       if (!prefer && policy) winner.decision.reasons.unshift(policy.id+' — '+policy.reason)
       winner.decision.alternatives = [...plans].filter(([,p])=>p!==winner).map(([key])=>key)

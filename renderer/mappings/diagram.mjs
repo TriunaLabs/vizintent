@@ -1,11 +1,12 @@
+import {infrastructure,nested,gridView,packet} from './structure.mjs'
 import * as d from 'd3'
 import {graph,swim,messages} from './graph.mjs'
 import {color,tint,green,ink,grid,muted,unique,poly,pretty,fmt,circular,scale} from './svg.mjs'
 
-function board(g,columns,items,heading=''){
+function board(g,columns,items){
   const {text,rect,tag}=g
-  const w=720/columns.length,n=d.max(columns,c=>items.get(c)?.length??0)
-  g.size(91+75*n)
+  const W=Math.max(760,columns.length*176),w=(W-40)/columns.length,n=d.max(columns,c=>items.get(c)?.length??0)
+  g.size(91+75*n,W)
   columns.forEach((name,j)=>{
     const x=20+w*j
     rect(x+4,12,w-8,67+75*n,'#f4f8f6',8)
@@ -13,20 +14,6 @@ function board(g,columns,items,heading=''){
     text(x+w/2,45,name,'middle',16,ink,680,w-20)
     items.get(name)?.forEach(([key,detail,blocked],i)=>{
       tag(x+16,65+i*75,w-32,57,key,blocked?4:j,detail)
-    })
-  })
-}
-function stages(g,headings,labels,cells){
-  const {text,rect}=g
-  const w=598/headings.length
-  g.size(86+62*labels.length)
-  headings.forEach((key,j)=>text(150+(j+.5)*w,37,key,'middle',15,ink,650,w-10))
-  labels.forEach((name,i)=>{
-    text(138,93+i*62,name,'end',14,muted,620,120)
-    headings.forEach((key,j)=>{
-      const value=cells(i,j)
-      rect(150+j*w,61+i*62,w-5,54,value==null?'#f2f4f2':tint(i))
-      text(150+(j+.5)*w-2,93+i*62,value??'Unknown','middle',14,ink,610,w-10)
     })
   })
 }
@@ -53,16 +40,14 @@ export function diagram(g,id,k,a){
       })
       return
     }
-    case 'it-state':case 'high-level':case 'deployment':case 'nested':case 'kanban':{
-      const groups=d.group(a,r=>r[id==='kanban'?1:0])
+    case 'nested':return nested(g,a)
+    case 'it-state':case 'high-level':case 'deployment':return infrastructure(g,id,k,a)
+    case 'kanban':{
+      const groups=d.group(a,r=>r[1])
       const items=new Map()
       groups.forEach((rows,name)=>{
-        const cards=rows.map(r=>{
-          if(id==='kanban')return [r[0],r[3]?'Blocked':'In queue',r[3]]
-          if(id==='deployment')return [r[1]+' · '+r[2],r[3]+' replicas · port '+r[4]]
-          return [r[1],r[2]==null?'':pretty(k[2])+' · '+r[2]]
-        })
-        items.set(id==='kanban'?name+' · '+rows.length+'/'+rows[0][2]:name,cards)
+        const cards=rows.map(([item,status,,blocked])=>[item,blocked?'Blocked':status,blocked])
+        items.set(name+' · '+rows.length+'/'+rows[0][2],cards)
       })
       board(g,Array.from(items.keys()),items)
       return
@@ -92,7 +77,7 @@ export function diagram(g,id,k,a){
       return
     }
     case 'git-graph':{
-      const commits=unique(a.map(r=>r[1]).concat(a.map(r=>r[0])))
+      const commits=unique(a.flatMap(r=>[r[1],r[0]]))
       const branches=unique(a.map(r=>r[2]))
       const x=d.scalePoint(commits,[139,698]),y=d.scalePoint(branches,[89,246])
       const branch=n=>a.find(r=>r[0]===n)?.[2]??branches[0]
@@ -115,7 +100,7 @@ export function diagram(g,id,k,a){
       entries.forEach(([name,u,v,dep],i)=>{
         dot(x(u),y(v),7,color(i))
         const loose=dep&&!entries.some(r=>r[0]===dep)
-        text(x(u)+(u===high?-12:12),y(v)-8,name+(loose?' → '+dep:''),u===high?'end':'start',14,ink,620)
+        text(x(u)+(u>=high*.8?-12:12),y(v)+(w&&v===high?19:-8),name+(loose?' → '+dep:''),u>=high*.8?'end':'start',14,ink,620)
       })
       return
     }
@@ -124,6 +109,13 @@ export function diagram(g,id,k,a){
       const w=714/rows.length
       if(id==='steps')g.size(182)
       const loop=id==='loop'
+      if(loop&&g.options.hub){
+        g.emit('<g stroke-dasharray="3 6">')
+        rows.forEach((_,i)=>line([[380,170],[380+221*Math.sin(2*Math.PI*i/rows.length),170-122*Math.cos(2*Math.PI*i/rows.length)]],muted))
+        g.emit('</g>')
+        rect(300,144,160,52,ink,5)
+        text(380,175,g.options.hub,'middle',15,'white',670,142)
+      }
       const points=rows.map((_,i)=>loop?[380+221*Math.sin(2*Math.PI*i/rows.length),170-122*Math.cos(2*Math.PI*i/rows.length)]:[23+w*(i+.5),90])
       const half=loop?68:w/2-20
       points.forEach(([x,y],i)=>{
@@ -143,7 +135,9 @@ export function diagram(g,id,k,a){
         rect(100,y,560,70,tint(i),6)
         dot(140,y+35,18,color(i));text(140,y+40,level,'middle',15,'white',680)
         text(183,y+41,name,'start',17,ink,700)
-        if(check)text(635,y+41,check+' · '+audience,'end',14,muted)
+        const detail=check?check+' · '+audience:g.node(name).detail
+        if(detail&&(g.presentation||check))text(635,y+41,detail,'end',14,muted,550,320)
+        if(id==='medallion'&&i<rows.length-1)arrow([[380,y+70],[380,y+82]],green)
       })
       return
     }
@@ -187,12 +181,16 @@ export function diagram(g,id,k,a){
       return
     }
     case 'pyramid':{
-      const max=d.max(a,r=>r[2])
-      a.slice().sort((r,s)=>r[1]-s[1]).forEach(([name,order,count],i)=>{
-        const w=count/max*470,y=34+i*96
-        rect(393-w/2,y,w,78,color(i))
-        text(133,y+43,order+' · '+name,'end',15);text(393,y+44,count,'middle',18,'white',670)
-        text(653,y+44,d.format('.0%')(count/max),'start')
+      const max=d.max(a,r=>r[2])||1
+      const rows=a.slice().sort((r,s)=>r[1]-s[1])
+      g.size(rows.length*74+55)
+      rows.forEach(([name,order,count],i)=>{
+        const w=count/max*408,y=27+i*74
+        text(169,y+34,order+' · '+name,'end',14,ink,620,152)
+        rect(393-w/2,y,w,61,i===0?green:'#d8e8e3',3)
+        if(w<=70)rect(368,y+13,50,36,'white',4,null,grid)
+        text(393,y+37,fmt(count),'middle',17,i===0&&w>70?'white':ink,690)
+        text(625,y+35,d.format('.1%')(count/max),'start')
       })
       return
     }
@@ -212,30 +210,30 @@ export function diagram(g,id,k,a){
       })
       return
     }
-    case 'dp-security-matrix':{
-      const cols=unique(a.map(r=>r[1])),roles=unique(a.map(r=>r[0]))
-      stages(g,cols,roles,(i,j)=>a.find(([r,c])=>r===roles[i]&&c===cols[j])?.[2])
-      return
-    }
+    case 'dp-security-matrix':case 'service-blueprint':case 'event-modeling':case 'story-map':return gridView(g,id,k,a)
     case 'fishbone':{
       const groups=Array.from(d.group(a,r=>r[1]))
-      arrow([[36,166],[577,166]],ink,3)
-      tag(577,138,156,56,a[0][0],4)
+      const end=groups.length*158+68
+      g.size(350,end+185)
+      arrow([[36,166],[end,166]],ink,3)
+      tag(end,138,156,56,a[0][0],4)
       groups.forEach(([name,rs],i)=>{
-        const sign=i%2?-1:1,x=140+i*172,y=166-sign*125
+        const sign=i%2?-1:1,x=171+i*158,y=166-sign*125
         line([[x,166],[x-64,y]],color(i),2)
         text(x-64,y-sign*11,name,'middle',15,color(i),660)
         rs.forEach(([,,cause],j)=>{
           const val=(j+1)/(rs.length+1)
-          line([[x-64*val,166-sign*125*val],[x-64*val-58,166-sign*125*val]],color(i))
-          text(x-64*val-31,161-sign*125*val,cause,'middle',13)
+          line([[x-64*val,166-sign*125*val],[x-64*val-92,166-sign*125*val]],color(i))
+          text(x-64*val-48,161-sign*125*val,cause,'middle',13,ink,550,104)
         })
       })
       return
     }
     case 'journey':{
       const entries=a.slice().sort((r,s)=>r[1]-s[1])
-      const x=d.scalePoint(entries.map(r=>r[0]),[130,681])
+      const W=Math.max(760,entries.length*161)
+      g.size(348,W)
+      const x=d.scalePoint(entries.map(r=>r[0]),[87,W-87])
       const y=scale(entries.map(r=>r[3]),[265,119],true)
       entries.forEach(([stage,order,action,score],i)=>{
         tag(x(stage)-70,15,140,59,order+' · '+stage,i,action)
@@ -244,20 +242,7 @@ export function diagram(g,id,k,a){
       })
       line(entries.map(([s,,,v])=>[x(s),y(v)]),green,3)
       entries.forEach(([s,,,v],i)=>dot(x(s),y(v),7,color(i)))
-      text(395,309,'Sentiment by stage')
-      return
-    }
-    case 'service-blueprint':case 'event-modeling':case 'story-map':{
-      if(id==='story-map'){
-        const items=a.slice().sort((r,s)=>r[3]-s[3])
-        const names=unique(items.map(r=>r[0])),releases=unique(items.map(r=>r[2]))
-        stages(g,names,releases,(i,j)=>items.find(r=>r[0]===names[j]&&r[2]===releases[i])?.[1])
-      }else{
-        const bp=id==='service-blueprint',idx=bp?1:0,first=idx+1
-        const rows=a.slice().sort((r,s)=>r[idx]-s[idx])
-        stages(g,rows.map(r=>bp?r[0]:'Stage '+r[0]),k.slice(first).map(pretty),(i,j)=>rows[j][first+i])
-        if(bp)line([[16,181],[744,181]],green,2)
-      }
+      text(W/2,309,'Sentiment by stage')
       return
     }
     case 'unit-grid':{
@@ -268,23 +253,7 @@ export function diagram(g,id,k,a){
       text(551,236,n+' of 100')
       return
     }
-    case 'packet-structure':{
-      const end=d.max(a,r=>r[1]+r[2])
-      const x=d.scaleLinear([0,end],[35,725])
-      g.size(225)
-      if(!Number.isSafeInteger(end))throw Error('Use integer bit offsets and lengths within the safe integer range.')
-      for(let i=0;i<=end;i+=Math.max(1,Math.ceil(end/192)))line([[x(i),60],[x(i),i%4===0?42:51]],muted)
-      a.forEach(([field,start,bits],i)=>{
-        const w=x(start+bits)-x(start)
-        rect(x(start),67,w-2,85,tint(i),4,null,color(i))
-        text(x(start),34,start)
-        text(x(start)+w/2,103,field,'middle',15,ink,680,w-7)
-        text(x(start)+w/2,129,bits+' bits','middle',13,muted)
-      })
-      text(x(end),34,end)
-      text(380,191,'Bit offset · '+end+' bits total')
-      return
-    }
+    case 'packet-structure':return packet(g,a)
     case 'slope':case 'bump':{
       const bump=id==='bump'
       const names=unique(a.map(r=>r[0])),ts=bump?unique(a.map(r=>r[1])):['Before','After']

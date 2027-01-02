@@ -1,3 +1,4 @@
+import {diagramOptions,type DiagramOptions} from './diagram.mjs'
 import { explorerDefinition } from './explorer.mjs'
 import { z } from 'zod'
 import { parseDocument, stringify } from '#documents'
@@ -18,6 +19,7 @@ type Data<T> = {data: readonly T[], rows?: never, profile?: never}
   | {rows: readonly T[], data?: never, profile?: never}
   | {profile?: Profile | DataProfile, rows?: never, data?: never}
 export type VisualizationRequest<T extends object = Row> = Data<T> & {
+  diagram?: DiagramOptions
   title?: string
   source?: string
   accessibility?: Partial<Accessibility>
@@ -35,6 +37,7 @@ const a11y = z.strictObject({shortDescription: text, longDescription: text})
 export const schema = z.strictObject({
   schema: z.literal('vizintent/1'),
   engine: text,
+  diagram: diagramOptions.optional(),
   explorer: explorerDefinition.optional(),
   plugin: z.strictObject({id:text, version:text}).optional(),
   visualization: z.strictObject({
@@ -101,7 +104,7 @@ function describe(name:string, title:string, fields:Record<string,string>, overr
 
 export function specify<T extends object = Row>(input: VisualizationRequest<T>): VisualizationSpec {
   if (!input || typeof input !== 'object') throw TypeError('Expected a visualization request.')
-  const {title, source='data', accessibility, width=760, unit='', scale='shared', data, rows, profile:p, ...options} = input
+  const {diagram, title, source='data', accessibility, width=760, unit='', scale='shared', data, rows, profile:p, ...options} = input
   if (data !== undefined && rows !== undefined) throw Error('Use data or rows once.')
   const records = (data ?? rows) as readonly Row[] | undefined
   if (records && p !== undefined) throw Error('Use records or profile once.')
@@ -113,13 +116,14 @@ export function specify<T extends object = Row>(input: VisualizationRequest<T>):
   if (!best) throw Error(result.question ?? 'Insufficient evidence.')
   if (options.prefer && options.prefer !== best.id && (!('key' in best) || options.prefer !== best.key))
     throw Error('The requested visual is ineligible for these data.')
+  if(diagram!==undefined&&(!options.mapping||best.family!=='diagrams'))throw Error('Diagram options require a diagram mapping.')
   const selection = 'intent' in result
     ? {intent:result.intent!, fields:result.fields, facts:options.facts ?? []}
     : {mapping:result.recommendation!.shape, fields:best.mapping, facts:options.facts ?? []}
   const used = Object.fromEntries(Object.entries(selection.fields).filter(([,v])=>Object.values(best.mapping).includes(v)))
   const rowCount = records?.length ?? (p && 'rowCount' in p ? p.rowCount : undefined)
   return schema.parse({
-    schema:'vizintent/1', engine:result.version,
+    schema:'vizintent/1', engine:result.version,...(diagram===undefined?{}:{diagram}),
     visualization:{family:best.family, id:best.id, title:title ?? best.title},
     data:{source, mode: records ? 'observed' : 'metadata', ...(rowCount === undefined ? {} : {rowCount})},
     selection, encoding:best.mapping, layout:{width, unit, scale},
@@ -146,6 +150,7 @@ export function validate(value:unknown, rows?:readonly object[]):ValidationResul
     Object.keys(fields).length === Object.keys(encoding).length &&
     Object.entries(fields).every(([k,v])=>Object.hasOwn(encoding,k) && encoding[k]===v)
   try {
+    if(spec.diagram && (family!=='diagrams'||!('mapping' in s)))return invalid('Diagram options require a diagram mapping.')
     if ('mapping' in s) {
       const rule = mappingCatalog().find(r=>r.id === id && r.shape === s.mapping && r.family === family)
       if (!rule || rule.facts.some(f=>!s.facts.includes(f)) || s.facts.some(f=>!Object.hasOwn(mappingFacts(),f))

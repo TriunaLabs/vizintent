@@ -1,3 +1,4 @@
+import { diagramOptions } from './diagram.mjs';
 import { z } from 'zod';
 import { catalog, vocabulary, mappingCatalog, mappingFacts, mappingExample, recommend } from './index.mjs';
 import { profile } from './profile.mjs';
@@ -34,7 +35,7 @@ const selection = {
     limit: z.int().min(1).max(20).describe('Maximum ranked candidates, including the winner.').optional()
 };
 const selectInput = z.strictObject(selection);
-const specInput = z.strictObject({ ...selection,
+const specInput = z.strictObject({ ...selection, diagram: diagramOptions.optional(),
     title: nonempty.optional(), source: nonempty.describe('Plain source label. No URLs or files are fetched.').optional(),
     width: z.int().min(300).max(4096).optional(), scale: z.enum(['shared', 'independent']).optional(), unit: z.string().optional(),
     accessibility: z.strictObject({ shortDescription: nonempty.optional(), longDescription: nonempty.optional() }).optional(),

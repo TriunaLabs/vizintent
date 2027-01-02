@@ -112,7 +112,7 @@ export function studio(dialog,request) {
   }
   function bind(meta,data){
     const {selection,visualization,layout,accessibility}=plan
-    return specify({...selection,prefer:visualization.id,...layout,title:visualization.title,
+    return specify({...selection,diagram:plan.diagram,prefer:visualization.id,...layout,title:visualization.title,
       source:plan.data.source,accessibility,...(meta?{}:{data})})
   }
   metadata.onchange=()=>{

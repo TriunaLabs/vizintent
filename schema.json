@@ -11,6 +11,106 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "diagram": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "presentation"
+          ]
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "hub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "nodes": {
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "links": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "async",
+                  "return",
+                  "batch"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "explorer": {
       "type": "object",
       "properties": {

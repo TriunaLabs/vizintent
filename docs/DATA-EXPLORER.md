@@ -17,7 +17,7 @@ The period controls the revenue, target, attainment and performance filters. The
 ## Install and query
 
 ```sh
-npm install vizintent@0.14.0
+npm install vizintent@0.15.0
 ```
 
 ```js

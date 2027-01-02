@@ -10,3 +10,4 @@ export * from './plugins.mjs'
 
 export type * from './explorer.mjs'
 export { explorerStateJSONSchema } from './explorer.mjs'
+export {diagramExample,diagramTypes,type DiagramMode,type DiagramOptions} from './diagram.mjs'

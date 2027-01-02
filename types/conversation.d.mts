@@ -29,7 +29,7 @@ export declare function createConversation({ sources, planner, ranker, timeoutMs
             }[];
         };
         plan: {
-            view: "monitor" | "handoffs" | "compare" | "connections" | "distribution" | "rank" | "relationship" | "trend" | "steps" | "sparkline" | "clarify";
+            view: "monitor" | "steps" | "compare" | "rank" | "handoffs" | "connections" | "distribution" | "relationship" | "trend" | "sparkline" | "clarify";
             dimension: string;
             measure: string;
             aggregate: "none" | "sum" | "count" | "mean";
@@ -52,7 +52,7 @@ export declare function createConversation({ sources, planner, ranker, timeoutMs
             }[];
         };
         plan: {
-            view: "monitor" | "handoffs" | "compare" | "connections" | "distribution" | "rank" | "relationship" | "trend" | "steps" | "sparkline" | "clarify";
+            view: "monitor" | "steps" | "compare" | "rank" | "handoffs" | "connections" | "distribution" | "relationship" | "trend" | "sparkline" | "clarify";
             dimension: string;
             measure: string;
             aggregate: "none" | "sum" | "count" | "mean";
@@ -111,6 +111,24 @@ export declare function createConversation({ sources, planner, ranker, timeoutMs
                 warnings: string[];
                 caution: string;
             };
+            diagram?: {
+                mode?: "compact" | "presentation" | undefined;
+                subtitle?: string | undefined;
+                note?: string | undefined;
+                focus?: string | undefined;
+                hub?: string | undefined;
+                nodes?: {
+                    id: string;
+                    group?: string | undefined;
+                    detail?: string | undefined;
+                }[] | undefined;
+                links?: {
+                    from: string;
+                    to: string;
+                    kind: "async" | "return" | "request" | "batch";
+                    label?: string | undefined;
+                }[] | undefined;
+            } | undefined;
             explorer?: {
                 key: string;
                 levels: string[];

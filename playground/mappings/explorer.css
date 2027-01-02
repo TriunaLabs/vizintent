@@ -107,3 +107,43 @@
 @media(forced-colors:active){
  #mapTypes button[aria-pressed=true],#mapIndex button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
 }
+
+#mapShowcase,#mapMode,#mapPager,#mapFull>div{display:flex;align-items:center;gap:8px}
+#mapShowcase[hidden],#mapPager[hidden]{display:none}
+#mapShowcase{flex-wrap:wrap;margin-bottom:12px}
+#mapShowcase button,#mapFull button{min-height:36px;padding:7px 12px;font-size:.84rem;line-height:1.2;border:1px solid #cee0d8;border-radius:7px;background:white;color:#164c40;font-weight:650}
+#mapPager{gap:7px;color:var(--dark)}
+#mapPosition{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:53px;text-align:center}
+#mapPager button{font-size:1.06rem;min-width:38px;padding:5px}
+#mapMode{background:#e5eee9;padding:3px;border-radius:9px;margin-left:auto;gap:2px}
+#mapMode button{background:none;border-color:transparent;min-height:33px}
+#mapMode button[aria-pressed=true]{color:white;background:#0b6754}
+#mapShowcase button:hover,#mapFull button:hover{border-color:#217561}
+#mapWorkspace.diagramExample #mapResult figure{max-height:none}
+#mapWorkspace.diagramExample #mapResult figure svg{height:auto;max-width:1060px}
+#mapWorkspace.diagramExample #mapRows{max-height:410px}
+#mapFull{width:96vw;max-width:none;height:94dvh;max-height:none;padding:0;border:1px solid #c4d9cf;border-radius:13px;background:white;color:var(--ink)}
+#mapFull[open]{display:flex;flex-direction:column}
+#mapFull::backdrop{background:#0c241fbc}
+#mapFull>div{padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid #cee0d8}
+#mapFullName{font-size:1.05rem;margin-right:auto}
+#mapFullFigure{overflow:auto;flex:1;margin:12px;padding:6px}
+#mapFullFigure svg{display:block;height:100%;width:100%;margin:auto}
+#mapFullFigure.natural svg{width:var(--trueWidth);height:auto;max-width:none}
+@media(max-width:700px){
+  #mapShowcase{justify-content:space-between;gap:10px 4px}
+  #mapMode{order:3;width:100%;margin:0}
+  #mapMode button{flex:1}
+  #mapFull>div{padding:10px}
+  #mapFullName{width:100%}
+  #mapFullFigure{margin:4px}
+  #mapWorkspace.diagramExample #mapResult figure{margin:10px 0}
+}
+
+#mapWorkspace.diagramExample #mapResult figure svg{min-width:min(var(--diagramWidth,555px),100%)}
+@media(max-width:700px){
+  #mapWorkspace.diagramExample #mapResult figure svg{min-width:var(--diagramWidth,555px)}
+  #mapWorkspace.diagramExample #mapResult figure{border-bottom:1px dashed #adc6ba;padding-bottom:10px}
+  #mapWorkspace.diagramExample #mapResult .resultTop:after{content:'Scroll across the diagram or choose Expand.';color:#46645b;font-size:.82rem}
+}
+#browse[href*="diagrams/architecture"]{background:#e6f4ed;border:1px solid #b5d8c9;border-radius:8px;padding:10px 12px}

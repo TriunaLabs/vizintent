@@ -131,7 +131,7 @@ export function createVizIntent() {
             throw Error('Conflicting selection modes.');
         if (input.facts && (!Array.isArray(input.facts) || !input.facts.every(f => typeof f === 'string')))
             throw Error('Expected an array of facts.');
-        const { title, source, unit, width, scale, accessibility, data, rows: records, prefer, ...selection } = input;
+        const { title, source, unit, width, scale, accessibility, diagram, data, rows: records, prefer, ...selection } = input;
         const rows = (data ?? records);
         if (rows !== undefined)
             profile(rows);
@@ -146,7 +146,7 @@ export function createVizIntent() {
                     if (!candidate)
                         continue;
                     const key = 'key' in candidate ? candidate.key : candidate.id;
-                    add(key, specify({ ...request, title, source, unit, width, scale, accessibility, prefer: key }));
+                    add(key, specify({ ...request, title, source, unit, width, scale, accessibility, diagram: candidate.family === 'diagrams' ? diagram : undefined, prefer: key }));
                 }
                 for (const e of base.exclusions)
                     exclusions.push({ id: 'key' in e ? e.key : e.id, reasons: e.reasons });
@@ -174,6 +174,8 @@ export function createVizIntent() {
         const policy = [...preferences.values()].find(r => (!r.family || r.family === original?.visualization.family) && (!r.visual || r.visual === original?.visualization.id) &&
             (!r.intent || r.intent === input.intent || original && 'intent' in original.selection && r.intent === original.selection.intent) && keyFor(r.prefer));
         const winner = prefer ? keyFor(prefer) : policy ? keyFor(policy.prefer) : original;
+        if (diagram && (!input.mapping || winner?.visualization.family !== 'diagrams'))
+            throw Error('Diagram options require a diagram mapping.');
         if (winner) {
             if (!prefer && policy)
                 winner.decision.reasons.unshift(policy.id + ' — ' + policy.reason);

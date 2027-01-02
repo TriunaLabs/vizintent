@@ -50,7 +50,7 @@ export function drawing(spec, rows) {
       }
       return [key,value]
     })))
-    return drawMapping({...shape,title:visualization.title},visualization.id,records)
+    return drawMapping({...shape,title:visualization.title},visualization.id,records,spec.diagram)
   }
   const candidate = {...visualization,reasons:[{reason:spec.decision.reasons[0]}]}
   return draw(candidate,{rows,fields:selection.fields},layout.width,layout.unit,layout.scale==='independent',new Mark('svg'))

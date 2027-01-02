@@ -8,13 +8,13 @@ import {diagram} from './diagram.mjs'
 
 // Project by the selected rule, never by object insertion order or by the
 // columns used in another candidate. Shape-specific transforms run after this.
-export function render(sample,type,rows){
+export function render(sample,type,rows,options={}){
   const option=sample.options.find(o=>o.type===type)
   if(!option)throw Error('Unsupported mapping '+sample.id+'/'+type)
   const k=option.requires.filter(key=>!key.startsWith('+'))
   const a=rows.map(r=>k.map(key=>r[key]))
   const id=sample.id
-  const g=scene(forms[sample.family][type].title+' · '+sample.title+' · '+a.length+' rows')
+  const g=scene(forms[sample.family][type].title+' · '+sample.title+' · '+a.length+' rows',options)
   switch(type){
     case 'histogram':case 'density':case 'boxplot':case 'violin':case 'ridgeline':case 'beeswarm':
       distribution(g,type,k,a);break
@@ -46,5 +46,6 @@ export function render(sample,type,rows){
       geography(g,type,k,a);break
     default:diagram(g,type,k,a)
   }
+  if(sample.family==='diagrams')g.frame(sample.title,forms.diagrams[type].title,a.length)
   return g.finish()
 }

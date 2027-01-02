@@ -38,7 +38,8 @@ jobs:
           node --input-type=module -e "import {tableSource,createConversation} from 'vizintent/conversation';const c=createConversation({sources:[tableSource('s',[{team:'A',n:1},{team:'B',n:2}])],planner:()=>({view:'compare',dimension:'team',measure:'n',aggregate:'sum',operator:'none',filterColumn:'',value:'',clarify:''})});if(!(await c.send('Compare teams')).svg)process.exit(1)"
           cp "$GITHUB_WORKSPACE/test/data-explorer.test.mjs" .
           cp "$GITHUB_WORKSPACE/test/query.test.mjs" .
-          node --test data-explorer.test.mjs query.test.mjs
+          cp "$GITHUB_WORKSPACE/test/diagram.test.mjs" .
+          node --test data-explorer.test.mjs query.test.mjs diagram.test.mjs
           ./node_modules/.bin/vizintent-query --version
           ./node_modules/.bin/vizintent-mcp --version
           VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test "$GITHUB_WORKSPACE/test/mcp.test.mjs"
