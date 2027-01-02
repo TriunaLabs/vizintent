@@ -2,6 +2,12 @@
 
 [Open the 50,000-account demo](https://triunalabs.github.io/vizintent/#explorer/data) · [Event explorer and motion hooks](EXPLORERS.md) · [Connected chat](CONVERSATION.md)
 
+## Protect the source
+
+[Switch roles in the access demo](https://triunalabs.github.io/vizintent/#explorer/access) · [Read the policy and PII guide](ACCESS-PLAN.md)
+
+Use `createDataExplorer(rows, {...config, access})` on trusted inputs. The controller first scopes records by tenant and claims, projects permitted columns and applies masks. Only the projected records feed search, aggregates, sparkline readings and selection. Use `view.exportPage()` for a fresh export check. The original array remains accessible to its host. Keep private inputs on the server.
+
 ## Try a linked investigation
 
 The browser generates 50,000 fictional 2026 sales accounts from a fixed seed. Each has a unique ID, a region, a state, an industry, an annual target and twelve monthly sales readings in whole USD. All accounts, locations and results in the demo are synthetic. The generator runs when you first open Data Explorer. No server, credentials or model are needed.
@@ -17,7 +23,7 @@ The period controls the revenue, target, attainment and performance filters. The
 ## Install and query
 
 ```sh
-npm install vizintent@0.15.0
+npm install vizintent@0.16.0
 ```
 
 ```js

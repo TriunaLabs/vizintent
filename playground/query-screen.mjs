@@ -39,7 +39,7 @@ function workerProvider(){
 export function mountQueries(root,server=false){
   const $=id=>root.querySelector('#vq'+id)
   const tabs=server?'<a class="vq-link" href="https://triunalabs.github.io/vizintent/#explorer/queries">Open playground ↗</a>':
-    '<div class="dx-tabs"><a href="#explorer/data">Accounts</a><a href="#explorer/queries" aria-current="page">Queries</a><a href="#explorer">Events</a></div>'
+    '<div class="dx-tabs"><a href="#explorer/data">Accounts</a><a href="#explorer/queries" aria-current="page">Queries</a><a href="#explorer/access">Access</a><a href="#explorer">Events</a></div>'
   root.innerHTML=`
     <div class="vq-top"><div><h1>Query Explorer</h1><p>1,000,000 synthetic orders · 2026 · USD</p></div>
       <div class="vq-actions">${tabs}<button id="vqHow">${server?'How it works':'Run with SQLite'}</button></div>
@@ -47,7 +47,7 @@ export function mountQueries(root,server=false){
     <section class="vq-info" id="vqInstructions" hidden>
       <strong>${server?'SQLite on this computer':'Try the same queries on a server'}</strong>
       <p>${server?'Each request goes to the loopback Node server. SQLite computes summaries and selects a page in one read transaction. Ctrl+C stops the demo.':'This public page uses a browser worker. To run the server version, use Node 22.13+ and the following command, then open the loopback URL it prints.'}</p>
-      <code>npx --yes --package=vizintent@0.15.0 vizintent-query</code>
+      <code>npx --yes --package=vizintent@0.16.0 vizintent-query</code>
       <p>The order generator is deterministic. No customer database or credentials are required.</p>
       <a href="https://github.com/TriunaLabs/vizintent/blob/main/docs/QUERY-PROVIDERS.md" target="_blank" rel="noopener">Query provider guide ↗</a>
     </section>

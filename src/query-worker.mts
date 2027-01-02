@@ -1,9 +1,10 @@
+import {projectRow,type AccessPlan} from './access-policy.mjs'
 import {parentPort,workerData} from 'node:worker_threads'
 import {DatabaseSync} from 'node:sqlite'
 import type {SQLiteProviderOptions} from './query-sqlite.mjs'
 import type {DataQuery,DataValue,MeasureStats} from './data-explorer.mjs'
 
-const {spec,query:q}=workerData as {spec:SQLiteProviderOptions,query:DataQuery}
+const {spec,query:q,masks}=workerData as {spec:SQLiteProviderOptions,query:DataQuery,masks?:AccessPlan['masks']}
 const {key,levels=[],measures=[],search=[],columns,scope={},maxGroups=250}=spec
 // Only identifiers validated against the server configuration reach this function.
 const col=(k:string)=>'"'+k+'"'
@@ -18,7 +19,14 @@ function bind(v:DataValue){
 function predicate(){return where.length?' WHERE '+where.join(' AND '):''}
 function pagination(){
   db.exec('PRAGMA query_only=ON; BEGIN')
-  for(const [k,v] of Object.entries(scope))where.push(col(k)+' = '+bind(v))
+  for(const [k,v] of Object.entries(scope)){
+    const field=col(k)
+    if(masks){
+      // SQLite column affinity and NOCASE must not broaden a trusted identity match.
+      const types=typeof v==='string'?"('text')":"('integer','real')"
+      where.push('typeof('+field+') IN '+types+' AND '+field+' COLLATE BINARY = '+bind(v))
+    }else where.push(field+' = '+bind(v))
+  }
   const total=db.prepare('SELECT COUNT(*) AS n FROM '+table+predicate()).get(...values)!.n
   for(const [k,items] of Object.entries(q.filters)){
     if(items.length)where.push(col(k)+' IN ('+items.map(bind).join(',')+')')
@@ -65,7 +73,9 @@ function pagination(){
   const selected=q.selected===null?null:db.prepare(select+(where.length?' AND ':' WHERE ')+
     'CAST('+col(key)+' AS TEXT) = ? LIMIT 1').get(...values,q.selected)??null
   if(!selected)q.selected=null
-  return {total,matched,pages,rows,query:q,groups,level,...summary(totals),selected}
+  const release=(row:object)=>masks?projectRow(row,{columns,masks}):row
+  return {total,matched,pages,rows:rows.map(release),query:q,groups,level,...summary(totals),
+    selected:selected?release(selected):null}
 }
 try{parentPort!.postMessage(pagination())}
 catch{parentPort!.postMessage(null)}

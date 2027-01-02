@@ -1,6 +1,7 @@
+import { projectRow } from './access-policy.mjs';
 import { parentPort, workerData } from 'node:worker_threads';
 import { DatabaseSync } from 'node:sqlite';
-const { spec, query: q } = workerData;
+const { spec, query: q, masks } = workerData;
 const { key, levels = [], measures = [], search = [], columns, scope = {}, maxGroups = 250 } = spec;
 // Only identifiers validated against the server configuration reach this function.
 const col = (k) => '"' + k + '"';
@@ -15,8 +16,16 @@ function bind(v) {
 function predicate() { return where.length ? ' WHERE ' + where.join(' AND ') : ''; }
 function pagination() {
     db.exec('PRAGMA query_only=ON; BEGIN');
-    for (const [k, v] of Object.entries(scope))
-        where.push(col(k) + ' = ' + bind(v));
+    for (const [k, v] of Object.entries(scope)) {
+        const field = col(k);
+        if (masks) {
+            // SQLite column affinity and NOCASE must not broaden a trusted identity match.
+            const types = typeof v === 'string' ? "('text')" : "('integer','real')";
+            where.push('typeof(' + field + ') IN ' + types + ' AND ' + field + ' COLLATE BINARY = ' + bind(v));
+        }
+        else
+            where.push(field + ' = ' + bind(v));
+    }
     const total = db.prepare('SELECT COUNT(*) AS n FROM ' + table + predicate()).get(...values).n;
     for (const [k, items] of Object.entries(q.filters)) {
         if (items.length)
@@ -69,7 +78,9 @@ function pagination() {
         'CAST(' + col(key) + ' AS TEXT) = ? LIMIT 1').get(...values, q.selected) ?? null;
     if (!selected)
         q.selected = null;
-    return { total, matched, pages, rows, query: q, groups, level, ...summary(totals), selected };
+    const release = (row) => masks ? projectRow(row, { columns, masks }) : row;
+    return { total, matched, pages, rows: rows.map(release), query: q, groups, level, ...summary(totals),
+        selected: selected ? release(selected) : null };
 }
 try {
     parentPort.postMessage(pagination());

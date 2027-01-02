@@ -1,3 +1,4 @@
+import { type DataAccess } from './access-policy.mjs';
 import { z } from 'zod';
 import { type DataProvider } from './data-explorer.mjs';
 declare const options: z.ZodObject<{
@@ -13,7 +14,9 @@ declare const options: z.ZodObject<{
     maxGroups: z.ZodOptional<z.ZodInt>;
     timeoutMs: z.ZodOptional<z.ZodInt>;
 }, z.core.$strict>;
-export type SQLiteProviderOptions = z.infer<typeof options>;
+export type SQLiteProviderOptions = z.infer<typeof options> & {
+    access?: DataAccess;
+};
 /** The host fixes the database, scope and projection. Every query uses one read-only worker. */
 export declare function sqliteProvider(config: SQLiteProviderOptions): DataProvider;
 export {};

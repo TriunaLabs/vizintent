@@ -2,7 +2,54 @@
 
 **Choose a chart, diagram or sparkline from your data. Explore large tables with linked charts, drill-down and inline sparklines. Review its data, design and accessibility. Export a typed JSON or YAML spec, or render SVG or standalone HTML.**
 
-### [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+### [Access controls →](https://triunalabs.github.io/vizintent/#explorer/access) · [Diagram gallery · 54 types →](https://triunalabs.github.io/vizintent/#mappings/diagrams/architecture/architecture) · [Query Explorer · 1 million orders →](https://triunalabs.github.io/vizintent/#explorer/queries) · [Data Explorer · 50,000 rows →](https://triunalabs.github.io/vizintent/#explorer/data) · [Open the interactive playground →](https://triunalabs.github.io/vizintent/) · [Connected chat →](https://triunalabs.github.io/vizintent/#chat/connected) · [Compare rules and LAYA →](https://triunalabs.github.io/vizintent/#rankings) · [Evaluate an agent →](https://triunalabs.github.io/vizintent/#evals) · [Try agent tools →](https://triunalabs.github.io/vizintent/#agents) · [Try the event explorer →](https://triunalabs.github.io/vizintent/#explorer) · [Try the spec editor →](https://triunalabs.github.io/vizintent/#studio)
+
+## Access controls in 0.16.0
+
+[**Try the role switcher →**](https://triunalabs.github.io/vizintent/#explorer/access) · [Policy guide and SQLite example](docs/ACCESS-PLAN.md)
+
+[![Regional analyst viewing 24 West orders with masked contact details and a chart of order status](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/access-controls.png)](https://triunalabs.github.io/vizintent/#explorer/access)
+
+Switch from **Regional analyst** to **Sales manager** to see the same workspace expand from 24 orders to 72. Try **Test private sort**, select a status bar or revoke access. **Billing support** can see contact email for assigned orders for five minutes. **Policy admin** has no order access. Compare Data Explorer with an in-browser HTTP handler. All demo data is synthetic.
+
+```sh
+npm install vizintent@0.16.0
+```
+
+The same optional `access` configuration works with Data Explorer, in-memory query providers and SQLite. Run protected queries on a trusted server. Resolve identity from the host session. Keep roles, scope and policy out of the client request.
+
+```js
+import {createDataExplorer} from 'vizintent/data-explorer'
+
+const policy = {
+  dataset: 'orders', revision: 'v1', tenant: 'workspace',
+  fields: {ref: 'public', revenue: 'public', email: 'pii', notes: 'private'},
+  roles: {
+    analyst: {
+      columns: ['ref', 'revenue', 'email'],
+      actions: ['read', 'aggregate', 'sort'],
+      where: {region: 'territory'},
+      masks: {email: 'redact'}
+    }
+  }
+}
+
+// This fixture stands in for verified server session state.
+const identity = {dataset: 'orders', role: 'analyst', tenant: 'A', claims: {territory: 'West'}}
+const access = {policy, resolve: () => identity}
+const rows = [
+  {workspace: 'A', region: 'West', ref: 'R1', revenue: 90, email: 'a@example.test'},
+  {workspace: 'A', region: 'East', ref: 'R2', revenue: 60, email: 'b@example.test'},
+  {workspace: 'B', region: 'West', ref: 'R1', revenue: 40, email: 'c@example.test'}
+]
+const view = createDataExplorer(rows, {
+  key: 'ref', columns: ['ref', 'revenue', 'email'], measures: ['revenue'], access
+})
+const page = view.snapshot()
+console.log(page.total, page.sums.revenue, page.rows[0].email) // 1 90 ••••
+```
+
+Row restrictions apply before totals, filters, group summaries and pagination. The policy controls which columns are returned and which actions are allowed. Personally identifiable information (PII) requires explicit masking or a time-limited grant for a named purpose. Classify the fields yourself. Previously configured providers without `access` retain their behavior. [Review the limits and adapter requirements](docs/ACCESS-PLAN.md) before processing sensitive records.
 
 ## Diagram gallery in 0.15.0
 
@@ -18,7 +65,7 @@ Trace how a paid order reaches the warehouse. Switch between **Compact** and **P
 - [Pickup board](https://triunalabs.github.io/vizintent/#mappings/diagrams/kanban/kanban) identifies blocked work, team limits and completed tasks.
 
 ```sh
-npm install vizintent@0.15.0
+npm install vizintent@0.16.0
 ```
 
 ```js
@@ -36,7 +83,7 @@ The gallery uses original synthetic records and drawings by Triuna Labs. The lis
 
 ## Query Explorer in 0.14.0
 
-[**Explore 1,000,000 orders →**](https://triunalabs.github.io/vizintent/#explorer/queries) · [Provider guide](docs/QUERY-PROVIDERS.md) · [Access and PII roadmap](docs/ACCESS-PLAN.md)
+[**Explore 1,000,000 orders →**](https://triunalabs.github.io/vizintent/#explorer/queries) · [Provider guide](docs/QUERY-PROVIDERS.md) · [Access and PII guide](docs/ACCESS-PLAN.md)
 
 [![Query Explorer showing total sales for a million orders, a regional chart and the first 25 rows of 40,000 pages](https://raw.githubusercontent.com/TriunaLabs/vizintent/main/docs/query-explorer.png)](https://triunalabs.github.io/vizintent/#explorer/queries)
 
@@ -45,7 +92,7 @@ Choose **Online** and **Jul**, then set minimum revenue to **750**. The 22,566 m
 The hosted demo generates synthetic orders in a browser worker. For real HTTP pagination and SQL aggregation over the same million orders, run the local demo on Node 22.13+ and open the URL it prints.
 
 ```sh
-npm install vizintent@0.15.0
+npm install vizintent@0.16.0
 npx vizintent-query
 ```
 
@@ -65,7 +112,7 @@ const page = await orders.page(2)
 console.log(page.rows, page.groups)
 ```
 
-The server owns the source, allowed columns and row scope. Your application supplies authentication and authorization. The [roadmap](docs/ACCESS-PLAN.md) covers role-based access control (RBAC), protection of personally identifiable information (PII), and enforcement across exports, chat and agent tools.
+The server owns the source, allowed columns and row scope. [Apply a policy](docs/ACCESS-PLAN.md) inside the resolver for each authenticated request. Chat, MCP and other tools require their own authorized inputs.
 
 ## Data Explorer in 0.13.0
 
@@ -78,7 +125,7 @@ The server owns the source, allowed columns and row scope. Your application supp
 The browser generates 50,000 synthetic records locally. Filters, totals and charts cover the entire matching population across all pages. The table renders only the requested slice. A month selection changes the reporting period while the inline sparklines retain the full year.
 
 ```sh
-npm install vizintent@0.15.0
+npm install vizintent@0.16.0
 ```
 
 ```js
@@ -188,12 +235,12 @@ Search by visual, field or data shape. The explorer offers **291 mappings across
 Use Node.js 20.19 or later. Install the [npm package](https://www.npmjs.com/package/vizintent) in your project.
 
 ```sh
-npm install vizintent@0.15.0
+npm install vizintent@0.16.0
 npx vizintent --vocabulary
 npx vizintent-eval
 ```
 
-Version 0.15.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
+Version 0.16.0 installs one runtime dependency, Zod. The rendering, document parsing and MCP libraries ship in separate [bundles with license notices](runtime/NOTICES.txt). The selection-only entry point `vizintent/core` skips those bundles. The original agent cases load through `vizintent/evals`. The ranking benchmark loads separately through `vizintent/benchmarks`.
 
 Save this example as `pick.mjs` and run `node pick.mjs`.
 
@@ -250,7 +297,7 @@ For clients that accept `mcpServers`, add this entry to your existing configurat
   "mcpServers": {
     "vizintent": {
       "command": "npx",
-      "args": ["-y", "--package=vizintent@0.15.0", "vizintent-mcp"]
+      "args": ["-y", "--package=vizintent@0.16.0", "vizintent-mcp"]
     }
   }
 }

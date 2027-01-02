@@ -1,4 +1,5 @@
 import '../examples/queries.css'
+import {mountAccess} from './access.mjs'
 import {mountQueries} from './query-screen.mjs'
 import {dataBrowser} from './data.mjs'
 import { reviewRequest } from './review.mjs'
@@ -49,7 +50,7 @@ $('#guide').setAttribute('aria-label','How it works')
 const mappings=explorer(esc)
 const events=eventBrowser(esc,icon,dialog)
 const accounts=dataBrowser(esc,icon,dialog)
-let queries
+let queries,accessView
 const agents=agentBrowser(esc,icon,dialog)
 const chat=chatBrowser(esc,icon,dialog)
 const modal=$('#modal')
@@ -161,6 +162,7 @@ $('#resetFields').onclick=()=>{
   $('#fieldList input')?.focus({preventScroll:true})
 }
 function setMode(mode,ds=state[mode][0],vi=state[mode][1],query=null){
+  accessView?.leave()
   queries?.leave()
   accounts.leave()
   chat.leave()
@@ -326,7 +328,7 @@ for(const f of Object.keys(sets))$('#'+f).onclick=()=>{
   if(controls&&(!previous||sets[f][previous.ds].views[previous.vi].intent!=='auto'))return goToInputs(f)
   setMode(f,...state[f],previous?.key)
 }
-$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Agent tools</h3><p>Choose a sample, edit tool arguments and inspect what an MCP client would receive. Connect MCP shows a local server configuration.</p><h3>Query Explorer</h3><p>Open Queries in the Explorer to run asynchronous queries against one million synthetic orders. Try a filter, drill into a group, or cancel an update. Run with SQLite explains how to compare the server and browser versions.</p><h3>Data Explorer</h3><p>Explore 50,000 sample accounts. Choose a monthly point or a region bar, sort the matching rows and open any account to inspect all 12 months. Export CSV includes every match.</p><h3>Event explorer</h3><p>Filter events, drill into a team and service, then select a mark or log entry. View state saves the filters, path and selection as JSON. Reapply it against the same records.</p><h3>Diagram examples</h3><p>Open Diagrams and select Explore 54 diagram examples. Switch between Compact and Presentation, expand the drawing, or download the SVG. Use the arrows to step through every example.</p><h3>Mappings</h3><p>Explore the full chart and diagram references, using the same mapping rules as the npm package. Each example ranks its options by the required fields and confirmed facts. Each visual uses its mapped columns from the selected rows. Download SVG for the visual or JSON for a replayable request. Search by name, choose an alternative or download the mappings as JSON.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
+$('#guide').onclick=()=>dialog('How it works','<p>Pick a chart, diagram or sparkline sample, then change the question. With store revenue, compare the monthly trend with the annual mix. With an approval log, try asking which changes are allowed.</p><h3>Pick from inputs</h3><p>Choose a starting example, then check or clear fields. Data meaning records facts you know about the values or links. Each change ranks the options again. Expand Data shape for types, counts and missing values. Reset restores the starting selection. You can share the address for a built-in sample.</p><h3>Agent tools</h3><p>Choose a sample, edit tool arguments and inspect what an MCP client would receive. Connect MCP shows a local server configuration.</p><h3>Access controls</h3><p>Open Access in Explorer. Compare the same orders across roles, test a private sort, or revoke a session. Both paths use synthetic data.</p><h3>Query Explorer</h3><p>Open Queries in the Explorer to run asynchronous queries against one million synthetic orders. Try a filter, drill into a group, or cancel an update. Run with SQLite explains how to compare the server and browser versions.</p><h3>Data Explorer</h3><p>Explore 50,000 sample accounts. Choose a monthly point or a region bar, sort the matching rows and open any account to inspect all 12 months. Export CSV includes every match.</p><h3>Event explorer</h3><p>Filter events, drill into a team and service, then select a mark or log entry. View state saves the filters, path and selection as JSON. Reapply it against the same records.</p><h3>Diagram examples</h3><p>Open Diagrams and select Explore 54 diagram examples. Switch between Compact and Presentation, expand the drawing, or download the SVG. Use the arrows to step through every example.</p><h3>Mappings</h3><p>Explore the full chart and diagram references, using the same mapping rules as the npm package. Each example ranks its options by the required fields and confirmed facts. Each visual uses its mapped columns from the selected rows. Download SVG for the visual or JSON for a replayable request. Search by name, choose an alternative or download the mappings as JSON.</p><h3>Compare sparklines</h3><p>Try daily orders. Change the question to see volumes, target crossings, differences and streaks. Shared scales preserve magnitude. Per-row scales make small movements easier to see. The last column shows the change from the first period, the gap to target or the length of the latest streak. Missing readings break streaks. Hover or tap a point to see its value. From the keyboard, tab to the preview and use the arrow keys to move between periods and rows.</p><h3>Read the results</h3><p>VizIntent checks the available evidence and ranks eligible options. Select a recommendation to preview it. Scores express the rules’ preferences on a 100-point scale. They are not confidence percentages.</p><h3>Try your own data</h3><p>Paste or import CSV or JSON, or describe steps in Diagrams. Confirm the fields and evidence. All processing runs here in your browser. Refreshing clears custom data.</p><p><a href="https://github.com/TriunaLabs/vizintent/blob/main/SPEC.md" target="_blank" rel="noopener">Read the specification ↗</a></p>')
 $('#details').onclick=()=>{
   const li=list=>list.map(s=>'<li>'+esc(s)+'</li>').join('')
   dialog('Scoring details','<p>Scores are points for this question. A rule must meet every evidence requirement before it can score.</p>'+
@@ -463,6 +465,7 @@ $('#mapSpec').onclick=()=>studio(dialog,mappings.plan())
 $('#openReview').onclick=()=>reviewRequest({...req,title:displayTitle,prefer:current.id,unit:source.unit??'',scale:perRow?'independent':'shared'})
 $('#mapReview').onclick=()=>reviewRequest(mappings.plan())
 function route(){
+  accessView?.leave()
   queries?.leave()
   accounts.leave()
   const [path,query]=location.hash.slice(1).split('?')
@@ -477,6 +480,14 @@ function route(){
   if(mode==='evals'||mode==='evaluations')return agents.open(true)
   if(mode==='agents'||mode==='mcp')return agents.open()
   agents.leave()
+  if(mode==='explorer'&&sourceId==='access'){
+    events.leave()
+    const panel=$('#accessPanel')
+    for(const el of document.querySelectorAll('main'))el.hidden=el!==panel
+    for(const b of document.querySelectorAll('header nav button'))b.setAttribute('aria-pressed',String(b.id==='eventNav'))
+    accessView??=mountAccess(panel,esc)
+    return accessView.open()
+  }
   if(mode==='queries'||mode==='explorer'&&sourceId==='queries'){
     events.leave()
     const panel=$('#queryPanel')

@@ -1,8 +1,15 @@
+import { type AccessPlan, type DataAccess } from './access-policy.mjs';
+import type { DataConfig } from './data-explorer.mjs';
 import { type DataPage, type DataProvider, type DataQuery, type DataValue } from './data-explorer.mjs';
 export { dataQuery, dataQuerySchema, createDataProvider } from './data-explorer.mjs';
 export type { DataPage, DataQuery, DataProvider, DataConfig, DataValue, DataGroup, DataRow, MeasureStats } from './data-explorer.mjs';
 /** Check the shape, scope and effective page before accepting an asynchronous response. */
 export declare function validateDataPage(result: unknown, request: DataQuery): DataPage;
+/** Trusted server adapter. Apply plan.scope before counts, groups, lookup and paging.
+ * Return the scope keys on each row for verification. They are stripped before release. */
+export declare function createAccessProvider<T extends object>(config: DataConfig<T> & {
+    access: DataAccess;
+}, execute: (plan: AccessPlan, query: DataQuery, signal?: AbortSignal) => DataPage | Promise<DataPage>): DataProvider;
 export interface QueryOptions {
     initial?: Partial<DataQuery>;
     timeoutMs?: number;
@@ -14,6 +21,7 @@ export declare function createQuerySession(provider: DataProvider, { initial, ti
     refresh: () => Promise<DataPage>;
     reset: () => Promise<DataPage>;
     cancel: () => void;
+    clear: () => void;
     pending: () => boolean;
     save: () => {
         page: number;

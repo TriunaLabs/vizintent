@@ -1,3 +1,4 @@
+import { bindAccess, AccessDeniedError } from './access-policy.mjs';
 import { Worker } from 'node:worker_threads';
 import { z } from 'zod';
 import { dataQuerySchema } from './data-explorer.mjs';
@@ -11,15 +12,28 @@ const options = z.strictObject({
 });
 /** The host fixes the database, scope and projection. Every query uses one read-only worker. */
 export function sqliteProvider(config) {
-    const spec = options.parse(config);
+    const { access, ...database } = config;
+    let spec = options.parse(database);
     if (spec.scope && Object.keys(spec.scope).length === 0)
         throw Error('Empty provider scope.');
+    const guard = 'access' in config ? bindAccess(spec, access) : undefined;
+    if (guard) {
+        const { columns, levels, facets, search, measures, scope } = guard.plan;
+        const names = new Set([...spec.columns, ...Object.keys(access.policy.fields), ...Object.keys(spec.scope ?? {}), ...Object.keys(scope)]);
+        if (new Set([...names].map(k => k.toLowerCase())).size !== names.size)
+            throw new AccessDeniedError();
+        for (const [k, v] of Object.entries(scope)) {
+            if (spec.scope && Object.hasOwn(spec.scope, k) && spec.scope[k] !== v)
+                throw new AccessDeniedError();
+        }
+        spec = options.parse({ ...spec, columns, levels, facets, search, measures, scope: { ...spec.scope, ...scope } });
+    }
     const { key, columns, levels = [], facets = [], measures = [], search = [] } = spec;
     for (const name of [key, ...levels, ...facets, ...measures, ...search]) {
         if (!columns.includes(name))
             throw Error('Unbound provider column.');
     }
-    async function query(input, signal) {
+    async function execute(input, signal) {
         signal?.throwIfAborted();
         const q = dataQuerySchema.parse(input);
         if ((q.sort && !columns.includes(q.sort.column)) || q.path.length > levels.length ||
@@ -29,7 +43,7 @@ export function sqliteProvider(config) {
             throw Error('Unsupported query field or size.');
         return new Promise((resolve, reject) => {
             const worker = new Worker(new URL('./query-worker.mjs', import.meta.url), {
-                workerData: { spec, query: q }, execArgv: []
+                workerData: { spec, query: q, masks: guard?.plan.masks }, execArgv: []
             });
             const abort = () => finish(signal?.reason ?? new Error('Query cancelled.'));
             let done = false;
@@ -61,5 +75,25 @@ export function sqliteProvider(config) {
             signal?.addEventListener('abort', abort, { once: true });
         });
     }
-    return { query };
+    async function run(input, signal, operation) {
+        signal?.throwIfAborted();
+        if (!guard) {
+            if (operation === 'export')
+                throw new AccessDeniedError();
+            return execute(input, signal);
+        }
+        try {
+            const q = dataQuerySchema.parse(input);
+            guard.check(q, operation);
+            const page = await execute(q, signal);
+            signal?.throwIfAborted();
+            return guard.complete(page, operation);
+        }
+        catch {
+            signal?.throwIfAborted();
+            return guard.reject(operation);
+        }
+    }
+    return { query: (q, signal) => run(q, signal, 'query'), assertAccess: () => guard?.assertAccess(),
+        exportPage: async (q, signal) => (await run(q, signal, 'export')).rows };
 }

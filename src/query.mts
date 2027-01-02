@@ -1,3 +1,5 @@
+import {AccessDeniedError,bindAccess,matchesScope,projectRow,type AccessPlan,type DataAccess} from './access-policy.mjs'
+import type {DataConfig,DataRow} from './data-explorer.mjs'
 import {z} from 'zod'
 import {dataQuery,dataQuerySchema,type DataPage,type DataProvider,type DataQuery,type DataValue} from './data-explorer.mjs'
 export {dataQuery,dataQuerySchema,createDataProvider} from './data-explorer.mjs'
@@ -36,6 +38,39 @@ export function validateDataPage(result:unknown,request:DataQuery):DataPage{
   return page
 }
 
+/** Trusted server adapter. Apply plan.scope before counts, groups, lookup and paging.
+ * Return the scope keys on each row for verification. They are stripped before release. */
+export function createAccessProvider<T extends object>(
+  config:DataConfig<T>&{access:DataAccess},
+  execute:(plan:AccessPlan,query:DataQuery,signal?:AbortSignal)=>DataPage|Promise<DataPage>
+):DataProvider{
+  const guard=bindAccess(config,config.access)
+  const {plan}=guard
+  const allowed=new Set([...plan.columns,...Object.keys(plan.scope)])
+  function release(row:DataRow){
+    if(!matchesScope(row,plan.scope)||Object.keys(row).some(k=>!allowed.has(k))||
+       !plan.columns.every(k=>Object.hasOwn(row,k)))throw new AccessDeniedError()
+    return projectRow(row,plan)
+  }
+  async function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'){
+    signal?.throwIfAborted()
+    try{
+      const q=dataQuerySchema.parse(input)
+      guard.check(q,operation)
+      const page=validateDataPage(await execute(structuredClone(plan),structuredClone(q),signal),q)
+      signal?.throwIfAborted()
+      page.rows=page.rows.map(release)
+      if(page.selected)page.selected=release(page.selected)
+      return guard.complete(page,operation)
+    }catch{
+      signal?.throwIfAborted()
+      return guard.reject(operation)
+    }
+  }
+  return {query:(q,signal)=>run(q,signal,'query'),assertAccess:guard.assertAccess,
+    exportPage:async(q,signal)=>(await run(q,signal,'export')).rows}
+}
+
 export interface QueryOptions {
   initial?:Partial<DataQuery>
   timeoutMs?:number
@@ -44,7 +79,7 @@ export interface QueryOptions {
 /** A single-reader session. Abort superseded requests, including providers that ignore signals. */
 export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=30000}:QueryOptions={}){
   if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>300000)throw Error('Invalid query timeout.')
-  const first=dataQuery(initial)
+  let first=dataQuery(initial)
   let desired=first
   let current:DataPage|undefined
   let active:AbortController|undefined
@@ -53,7 +88,16 @@ export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=3
     active=undefined
     desired=current?.query??first
   }
+  function clear(){
+    cancel()
+    current=undefined
+    first=desired=dataQuery()
+  }
+  function check(){
+    try{provider.assertAccess?.()}catch{clear();throw new AccessDeniedError()}
+  }
   async function run(input:DataQuery){
+    check()
     const q=dataQuerySchema.parse(input)
     active?.abort()
     const controller=active=new AbortController()
@@ -68,11 +112,15 @@ export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=3
       })
       const page=validateDataPage(await Promise.race([request,stopped]),q)
       signal.throwIfAborted()
+      check()
       current=page
       desired=page.query
       return structuredClone(page)
     }catch(error){
-      if(active===controller)desired=current?.query??first
+      if(active===controller){
+        if(error instanceof AccessDeniedError){current=undefined;first=desired=dataQuery()}
+        else desired=current?.query??first
+      }
       throw error
     }finally{
       clearTimeout(timer)
@@ -84,8 +132,8 @@ export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=3
     return run({...desired,...restart?{page:1,selected:null}:{},...patch})
   }
   return {
-    update,restore:run,refresh:()=>run(desired),reset:()=>run(first),cancel,
-    pending:()=>!!active,save:()=>structuredClone(desired),snapshot:()=>structuredClone(current),
+    update,restore:run,refresh:()=>run(desired),reset:()=>run(first),cancel,clear,
+    pending:()=>!!active,save:()=>{check();return structuredClone(desired)},snapshot:()=>{check();return structuredClone(current)},
     page:(page:number)=>update({page,selected:null}),
     pageSize:(pageSize:number)=>update({pageSize}),
     sort:(column:string,direction:'asc'|'desc'='asc')=>update({sort:{column,direction}}),
@@ -96,6 +144,7 @@ export function createQuerySession(provider:DataProvider,{initial={},timeoutMs=3
       return update({filters})
     },
     async drill(value:DataValue){
+      check()
       if(active||!current?.groups.some(g=>g.value===value))throw Error('Choose a group in the completed page.')
       return update({path:[...current.query.path,value]})
     },
@@ -146,6 +195,7 @@ export function httpProvider({url,headers,credentials='same-origin',fetch:send=g
     const query=dataQuerySchema.parse(input)
     const response=await send(endpoint.href,{method:'POST',signal,credentials,cache:'no-store',redirect:'error',
       headers:{...headers,accept:media,'content-type':media},body:JSON.stringify({schema:version,query})})
+    if(response.status===401||response.status===403)throw new AccessDeniedError()
     if(!response.ok||!isJSON(response.headers))throw Error('Query endpoint failed ('+response.status+').')
     const result=await json(response.body,8*1024*1024)
     if(result?.schema!==version)throw Error('Unsupported response schema.')
@@ -172,6 +222,8 @@ export function createQueryHandler(resolve:(request:Request)=>DataProvider|null|
       request.signal.throwIfAborted()
       const result=await provider.query(structuredClone(query),request.signal)
       return reply(200,{schema:version,page:validateDataPage(result,query)})
-    }catch{return reply(422,{error:'Query unavailable'})}
+    }catch(error){
+      return error instanceof AccessDeniedError?reply(403,{error:'Access denied'}):reply(422,{error:'Query unavailable'})
+    }
   }
 }

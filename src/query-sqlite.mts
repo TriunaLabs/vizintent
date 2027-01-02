@@ -1,3 +1,4 @@
+import {bindAccess,AccessDeniedError,type DataAccess} from './access-policy.mjs'
 import {Worker} from 'node:worker_threads'
 import {z} from 'zod'
 import {dataQuerySchema,type DataProvider,type DataPage,type DataQuery} from './data-explorer.mjs'
@@ -10,17 +11,28 @@ const options=z.strictObject({
   search:list.optional(),measures:list.optional(),scope:z.record(id,z.union([z.string(),z.number()])).optional(),
   maxGroups:z.int().min(1).max(1000).optional(),timeoutMs:z.int().positive().max(300000).optional()
 })
-export type SQLiteProviderOptions=z.infer<typeof options>
+export type SQLiteProviderOptions=z.infer<typeof options>&{access?:DataAccess}
 
 /** The host fixes the database, scope and projection. Every query uses one read-only worker. */
 export function sqliteProvider(config:SQLiteProviderOptions):DataProvider{
-  const spec=options.parse(config)
+  const {access,...database}=config
+  let spec=options.parse(database)
   if(spec.scope&&Object.keys(spec.scope).length===0)throw Error('Empty provider scope.')
+  const guard='access' in config?bindAccess(spec,access!):undefined
+  if(guard){
+    const {columns,levels,facets,search,measures,scope}=guard.plan
+    const names=new Set([...spec.columns,...Object.keys(access!.policy.fields),...Object.keys(spec.scope??{}),...Object.keys(scope)])
+    if(new Set([...names].map(k=>k.toLowerCase())).size!==names.size)throw new AccessDeniedError()
+    for(const [k,v] of Object.entries(scope)){
+      if(spec.scope&&Object.hasOwn(spec.scope,k)&&spec.scope[k]!==v)throw new AccessDeniedError()
+    }
+    spec=options.parse({...spec,columns,levels,facets,search,measures,scope:{...spec.scope,...scope}})
+  }
   const {key,columns,levels=[],facets=[],measures=[],search=[]}=spec
   for(const name of [key,...levels,...facets,...measures,...search]){
     if(!columns.includes(name))throw Error('Unbound provider column.')
   }
-  async function query(input:DataQuery,signal?:AbortSignal):Promise<DataPage>{
+  async function execute(input:DataQuery,signal?:AbortSignal):Promise<DataPage>{
     signal?.throwIfAborted()
     const q=dataQuerySchema.parse(input)
     if((q.sort&&!columns.includes(q.sort.column))||q.path.length>levels.length||
@@ -29,7 +41,7 @@ export function sqliteProvider(config:SQLiteProviderOptions):DataProvider{
         Object.values(q.filters).flat().length>500)throw Error('Unsupported query field or size.')
     return new Promise<DataPage>((resolve,reject)=>{
       const worker=new Worker(new URL('./query-worker.mjs',import.meta.url),{
-        workerData:{spec,query:q},execArgv:[]
+        workerData:{spec,query:q,masks:guard?.plan.masks},execArgv:[]
       })
       const abort=()=>finish(signal?.reason??new Error('Query cancelled.'))
       let done=false
@@ -53,5 +65,23 @@ export function sqliteProvider(config:SQLiteProviderOptions):DataProvider{
       signal?.addEventListener('abort',abort,{once:true})
     })
   }
-  return {query}
+  async function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'){
+    signal?.throwIfAborted()
+    if(!guard){
+      if(operation==='export')throw new AccessDeniedError()
+      return execute(input,signal)
+    }
+    try{
+      const q=dataQuerySchema.parse(input)
+      guard.check(q,operation)
+      const page=await execute(q,signal)
+      signal?.throwIfAborted()
+      return guard.complete(page,operation)
+    }catch{
+      signal?.throwIfAborted()
+      return guard.reject(operation)
+    }
+  }
+  return {query:(q,signal)=>run(q,signal,'query'),assertAccess:()=>guard?.assertAccess(),
+    exportPage:async(q,signal)=>(await run(q,signal,'export')).rows}
 }

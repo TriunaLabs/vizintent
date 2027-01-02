@@ -1,3 +1,4 @@
+import { AccessDeniedError, bindAccess, matchesScope, projectRow } from './access-policy.mjs';
 import { z } from 'zod';
 const field = z.string().min(1).refine(s => s.trim() === s && !['__proto__', 'prototype', 'constructor'].includes(s));
 const scalar = z.union([z.string(), z.number(), z.boolean()]);
@@ -27,6 +28,45 @@ function compare(a, b) {
 }
 /** Cache just the most recent filtered population and ordering, never every page. */
 export function createDataProvider(records, config) {
+    const guard = 'access' in config ? bindAccess(config, config.access) : undefined;
+    let source;
+    try {
+        if (guard) {
+            const { plan } = guard;
+            const authorized = records.filter(r => matchesScope(r, plan.scope)).map(r => projectRow(r, plan));
+            source = localProvider(authorized, plan);
+        }
+        else
+            source = localProvider(records, config);
+    }
+    catch (error) {
+        if (guard)
+            throw new AccessDeniedError();
+        throw error;
+    }
+    function run(input, signal, operation) {
+        signal?.throwIfAborted();
+        if (!guard) {
+            if (operation === 'export')
+                throw new AccessDeniedError();
+            return source.query(input, signal);
+        }
+        try {
+            const q = dataQuerySchema.parse(input);
+            guard.check(q, operation);
+            return guard.complete(source.query(q, signal), operation);
+        }
+        catch {
+            return guard.reject(operation);
+        }
+    }
+    return {
+        query: (q, signal) => run(q, signal, 'query'),
+        exportPage: (q, signal) => run(q, signal, 'export').rows,
+        assertAccess: () => guard?.assertAccess()
+    };
+}
+function localProvider(records, config) {
     const key = config.key;
     const columns = unique(config.columns);
     const measures = unique(config.measures ?? []);
@@ -176,7 +216,7 @@ export function createDataExplorer(records, config) {
     const provider = createDataProvider(records, config);
     const initial = dataQuery({ pageSize: config.pageSize ?? 25, sort: config.sort ?? null });
     let current = provider.query(initial);
-    const snapshot = () => structuredClone(current);
+    const snapshot = () => { provider.assertAccess(); return structuredClone(current); };
     function restore(input) {
         current = provider.query(input);
         return snapshot();
@@ -186,7 +226,8 @@ export function createDataExplorer(records, config) {
         return restore({ ...current.query, ...restart ? { page: 1, selected: null } : {}, ...patch });
     }
     return {
-        snapshot, save: () => structuredClone(current.query), restore, update,
+        snapshot, save: () => snapshot().query, restore, update,
+        exportPage: () => provider.exportPage(current.query),
         reset: () => restore(initial),
         page: (page) => update({ page, selected: null }),
         pageSize: (pageSize) => update({ pageSize }),
@@ -205,6 +246,7 @@ export function createDataExplorer(records, config) {
             return update({ ranges });
         },
         drill(value) {
+            provider.assertAccess();
             if (!current.groups.some(g => g.value === value))
                 throw Error('Select a visible group.');
             return update({ path: [...current.query.path, value] });

@@ -1,3 +1,4 @@
+import {AccessDeniedError,bindAccess,matchesScope,projectRow,type DataAccess} from './access-policy.mjs'
 import {z} from 'zod'
 
 const field=z.string().min(1).refine(s=>s.trim()===s&&!['__proto__','prototype','constructor'].includes(s))
@@ -16,6 +17,8 @@ export type DataRow=Record<string,DataValue|null>
 type Column<T>=Extract<keyof T,string>
 
 export interface DataConfig<T extends object>{
+  /** Omit only for trusted, unrestricted input. */
+  access?:DataAccess
   key:Column<T>
   /** Only these scalar columns can be queried or returned. Include the key. */
   columns:readonly Column<T>[]
@@ -54,6 +57,8 @@ export interface DataPage{
 }
 /** An application can implement this same contract with server-side aggregation. */
 export interface DataProvider{
+  assertAccess?():void
+  exportPage?(query:DataQuery,signal?:AbortSignal):DataRow[]|Promise<DataRow[]>
   query(query:DataQuery,signal?:AbortSignal):DataPage|Promise<DataPage>
 }
 export function dataQuery(patch:Partial<DataQuery>={}):DataQuery{
@@ -73,6 +78,38 @@ function compare(a:DataValue,b:DataValue){
 
 /** Cache just the most recent filtered population and ordering, never every page. */
 export function createDataProvider<T extends object>(records:readonly T[],config:DataConfig<NoInfer<T>>){
+  const guard='access' in config?bindAccess(config,config.access!):undefined
+  let source:ReturnType<typeof localProvider<T>>
+  try{
+    if(guard){
+      const {plan}=guard
+      const authorized=records.filter(r=>matchesScope(r,plan.scope)).map(r=>projectRow(r,plan))
+      source=localProvider(authorized,plan)
+    }else source=localProvider(records,config)
+  }catch(error){
+    if(guard)throw new AccessDeniedError()
+    throw error
+  }
+  function run(input:DataQuery,signal:AbortSignal|undefined,operation:'query'|'export'){
+    signal?.throwIfAborted()
+    if(!guard){
+      if(operation==='export')throw new AccessDeniedError()
+      return source.query(input,signal)
+    }
+    try{
+      const q=dataQuerySchema.parse(input)
+      guard.check(q,operation)
+      return guard.complete(source.query(q,signal),operation)
+    }catch{return guard.reject(operation)}
+  }
+  return {
+    query:(q:DataQuery,signal?:AbortSignal)=>run(q,signal,'query'),
+    exportPage:(q:DataQuery,signal?:AbortSignal)=>run(q,signal,'export').rows,
+    assertAccess:()=>guard?.assertAccess()
+  } satisfies DataProvider
+}
+
+function localProvider<T extends object>(records:readonly T[],config:DataConfig<NoInfer<T>>){
   const key:string=config.key
   const columns=unique(config.columns)
   const measures=unique(config.measures??[])
@@ -203,7 +240,7 @@ export function createDataExplorer<T extends object>(records:readonly T[],config
   const provider=createDataProvider(records,config)
   const initial=dataQuery({pageSize:config.pageSize??25,sort:config.sort??null})
   let current=provider.query(initial)
-  const snapshot=()=>structuredClone(current)
+  const snapshot=()=>{provider.assertAccess();return structuredClone(current)}
   function restore(input:DataQuery){
     current=provider.query(input)
     return snapshot()
@@ -213,7 +250,8 @@ export function createDataExplorer<T extends object>(records:readonly T[],config
     return restore({...current.query,...restart?{page:1,selected:null}:{},...patch})
   }
   return {
-    snapshot,save:()=>structuredClone(current.query),restore,update,
+    snapshot,save:()=>snapshot().query,restore,update,
+    exportPage:()=>provider.exportPage(current.query),
     reset:()=>restore(initial),
     page:(page:number)=>update({page,selected:null}),
     pageSize:(pageSize:number)=>update({pageSize}),
@@ -230,6 +268,7 @@ export function createDataExplorer<T extends object>(records:readonly T[],config
       return update({ranges})
     },
     drill(value:DataValue){
+      provider.assertAccess()
       if(!current.groups.some(g=>g.value===value))throw Error('Select a visible group.')
       return update({path:[...current.query.path,value]})
     },

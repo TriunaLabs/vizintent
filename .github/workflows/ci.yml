@@ -39,7 +39,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/test/data-explorer.test.mjs" .
           cp "$GITHUB_WORKSPACE/test/query.test.mjs" .
           cp "$GITHUB_WORKSPACE/test/diagram.test.mjs" .
-          node --test data-explorer.test.mjs query.test.mjs diagram.test.mjs
+          cp "$GITHUB_WORKSPACE/test/access.test.mjs" .
+          node --test data-explorer.test.mjs query.test.mjs diagram.test.mjs access.test.mjs
           ./node_modules/.bin/vizintent-query --version
           ./node_modules/.bin/vizintent-mcp --version
           VIZINTENT_TEST_BIN="$PWD/node_modules/vizintent/skills/vizintent/scripts/mcp-cli.mjs" node --test "$GITHUB_WORKSPACE/test/mcp.test.mjs"

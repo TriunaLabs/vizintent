@@ -1,12 +1,14 @@
 # VizIntent selection specification
 
-**Version 0.15.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
+**Version 0.16.0** · [Input guide](skills/vizintent/references/contract.md) · [Rule catalog](skills/vizintent/references/catalog.md)
 
 ## Data Explorer contract
 
+With [access controls](docs/ACCESS-PLAN.md), resolve the server-owned dataset, active role, tenant and required claims. Enforce the row scope before computing any counts. Intersect the configured projection and query operations with the role grant. Mask PII before release. Forbid PII as a query dimension, search field, sort key, measure or record key. Revalidate the binding before releasing results. A denied HTTP operation returns 403 and clears the session page. Policy, role, identity and scope are never part of `vizintent-query/1`.
+
 [Data Explorer](docs/DATA-EXPLORER.md) binds projected, keyed records to a validated query. Apply search, facets, numeric ranges and a hierarchy path before computing group and population totals. Sort all matches before paging. Each response includes the requested row slice, the effective query, counts, totals, next groups and an optional matching record. A page change preserves aggregates. The local controller and the provider contract are available from `vizintent/data-explorer`.
 
-[Query providers](docs/QUERY-PROVIDERS.md) use `vizintent-query/1` for JSON over HTTP. `vizintent/query` exposes an async session with a single active request. Accept only the latest valid completion. Preserve the previous page after failures or cancellation. Compute `total` after server-side access restrictions and `matched` after all user predicates. Group summaries and optional measure statistics (`count`, `sum`, `mean`, `min`, `max`) cover every match. A selected row must satisfy the same projection and predicates. The optional `vizintent/query-sqlite` provider runs the reads for one page in one transaction. The host supplies authorization on every request. See the [access and PII roadmap](docs/ACCESS-PLAN.md).
+[Query providers](docs/QUERY-PROVIDERS.md) use `vizintent-query/1` for JSON over HTTP. `vizintent/query` exposes an async session with a single active request. Accept only the latest valid completion. Preserve the previous page on ordinary failures or cancellation. Clear it on access denial. Compute `total` after server-side access restrictions and `matched` after all user predicates. Group summaries and optional measure statistics (`count`, `sum`, `mean`, `min`, `max`) cover every match. A selected row must satisfy the same projection and predicates. The optional `vizintent/query-sqlite` provider runs the reads for one page in one transaction. The host supplies authorization on every request. See the [access and PII roadmap](docs/ACCESS-PLAN.md).
 
 ## Conversation contract
 

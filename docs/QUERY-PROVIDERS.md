@@ -1,6 +1,10 @@
 # Query providers
 
-[Open the million-order demo](https://triunalabs.github.io/vizintent/#explorer/queries) · [Local Data Explorer](DATA-EXPLORER.md) · [Access and PII roadmap](ACCESS-PLAN.md)
+[Open the million-order demo](https://triunalabs.github.io/vizintent/#explorer/queries) · [Local Data Explorer](DATA-EXPLORER.md) · [Access and PII guide](ACCESS-PLAN.md)
+
+## Apply an access policy
+
+Use the [role and PII guide](ACCESS-PLAN.md) and [interactive demo](https://triunalabs.github.io/vizintent/#explorer/access). Pass `access` to `createDataProvider` or `sqliteProvider` on the server. `createAccessProvider` takes a trusted adapter for another database. It checks returned rows against the authorized scope. The adapter must enforce that scope in storage, including totals and groups.
 
 ## Pick a provider
 
@@ -20,7 +24,7 @@ The public playground generates 1,000,000 synthetic orders in a browser worker, 
 For HTTP and a real SQLite database, run the following on Node 22.13+.
 
 ```sh
-npx --yes --package=vizintent@0.15.0 vizintent-query
+npx --yes --package=vizintent@0.16.0 vizintent-query
 ```
 
 Open `http://127.0.0.1:4190/` after setup. Pass `--port 4191` to use another port. The CLI builds and indexes a temporary database from `sampleOrder(id)` in `vizintent/examples/orders`. It accepts same-origin browser requests on loopback, with up to four active requests. Stop it with Ctrl+C. It attempts to remove its temporary directory on normal exit. This synthetic demo has no user accounts. Keep it local.
@@ -59,7 +63,7 @@ export function ordersHandler({verifySession, file}) {
 
 `verifySession` belongs to the host. Derive access from authenticated server state on every request. The resolver receives the original request before its body is read. Return `null` to deny. Do not consume the body in the resolver. Apply transport protection, origin and CSRF checks for your authentication model, rate limits and concurrency limits in your application. Use a least-privilege reporting view. Keep raw identifiers and sensitive columns outside that view where possible.
 
-The provider combines all `scope` equalities with AND **before** computing the source count. Scope columns can be omitted from `columns`. Omitting `scope` grants access to the entire configured source. An explicitly empty object is rejected. For complex policies use a restricted database view or a custom provider that enforces the same rules across every operation. The handler cannot infer whether a custom provider included unauthorized data.
+The provider combines all `scope` equalities with AND **before** computing the source count. Scope columns can be omitted from `columns`. Without either `scope` or `access`, the entire configured source is available. An explicitly empty object is rejected. For complex policies use a restricted database view or a custom provider that enforces the same rules across every operation. The handler cannot infer whether a custom provider included unauthorized data.
 
 ## Query a page
 
@@ -91,7 +95,7 @@ The client accepts an HTTPS or loopback URL. Relative paths work in browsers. No
 | `pending()`, `cancel()`, `snapshot()` | Inspect activity, cancel work or read a copy of the last accepted page. Before the first success the snapshot is undefined. |
 | `save()`, `restore(query)`, `reset()` | Copy the desired query, submit a full query or rerun initial settings. Search strings, paths and keys can be sensitive. |
 
-A session has one active request. A superseded or canceled promise rejects with `AbortError`. Handle this in the event that launched it. The default deadline is 30 seconds, configurable from 1 to 300,000 ms. A timeout rejects with `TimeoutError`. A rejected query preserves the last accepted result. Late responses cannot overwrite it. Each independent view should use its own session. Discard the entire session and clear its display on a change of identity, permission or tenant.
+A session has one active request. A superseded or canceled promise rejects with `AbortError`. Handle this in the event that launched it. The default deadline is 30 seconds, configurable from 1 to 300,000 ms. A timeout rejects with `TimeoutError`. Ordinary errors preserve the last accepted result. Access denials and HTTP 401/403 clear the page and query. Call `session.clear()` to cancel pending work and drop the page and initial query. Late responses cannot overwrite it. Each independent view should use its own session. Discard the entire session and clear its display on a change of identity, permission or tenant.
 
 ```js
 async function search(text) {

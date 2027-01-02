@@ -1,3 +1,4 @@
+import { type DataAccess } from './access-policy.mjs';
 import { z } from 'zod';
 declare const scalar: z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>;
 export declare const dataQuerySchema: z.ZodObject<{
@@ -24,6 +25,8 @@ export type DataValue = z.infer<typeof scalar>;
 export type DataRow = Record<string, DataValue | null>;
 type Column<T> = Extract<keyof T, string>;
 export interface DataConfig<T extends object> {
+    /** Omit only for trusted, unrestricted input. */
+    access?: DataAccess;
     key: Column<T>;
     /** Only these scalar columns can be queried or returned. Include the key. */
     columns: readonly Column<T>[];
@@ -65,12 +68,16 @@ export interface DataPage {
 }
 /** An application can implement this same contract with server-side aggregation. */
 export interface DataProvider {
+    assertAccess?(): void;
+    exportPage?(query: DataQuery, signal?: AbortSignal): DataRow[] | Promise<DataRow[]>;
     query(query: DataQuery, signal?: AbortSignal): DataPage | Promise<DataPage>;
 }
 export declare function dataQuery(patch?: Partial<DataQuery>): DataQuery;
 /** Cache just the most recent filtered population and ordering, never every page. */
 export declare function createDataProvider<T extends object>(records: readonly T[], config: DataConfig<NoInfer<T>>): {
-    query: (input: DataQuery, signal?: AbortSignal) => DataPage;
+    query: (q: DataQuery, signal?: AbortSignal) => DataPage;
+    exportPage: (q: DataQuery, signal?: AbortSignal) => DataRow[];
+    assertAccess: () => void | undefined;
 };
 /** Local controller. Changing the population or sort starts at page one. */
 export declare function createDataExplorer<T extends object>(records: readonly T[], config: DataConfig<NoInfer<T>>): {
@@ -93,6 +100,7 @@ export declare function createDataExplorer<T extends object>(records: readonly T
     };
     restore: (input: DataQuery) => DataPage;
     update: (patch: Partial<DataQuery>) => DataPage;
+    exportPage: () => DataRow[];
     reset: () => DataPage;
     page: (page: number) => DataPage;
     pageSize: (pageSize: number) => DataPage;

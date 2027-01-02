@@ -146,3 +146,17 @@ diagramExample('architecture','poster')
 // @ts-expect-error links use an explicit vocabulary
 const badLink:DiagramOptions={links:[{from:'a',to:'b',kind:'surprise'}]}
 void badLink
+
+import {createAccessProvider, type AccessPolicy,type DataAccess,type AccessIdentity} from 'vizintent/access'
+const policy:AccessPolicy={dataset:'accounts',tenant:'tenant',revision:'1',
+  fields:{id:'public',phone:'pii'},roles:{analyst:{columns:['id','phone'],actions:['read'],masks:{phone:'last4'}}}}
+const actor:AccessIdentity={dataset:'accounts',tenant:'north',role:'analyst'}
+const access:DataAccess={policy,resolve:()=>actor,audit:event=>console.log(event.decision)}
+const scoped=createDataExplorer([{tenant:'north',id:1,phone:'2025550182'}],{key:'id',columns:['id','phone'],access})
+scoped.exportPage().map(r=>r.phone)
+sqliteProvider({...config,access})
+createAccessProvider({key:'id',columns:['id'],access},async plan=>{throw Error(plan.key)})
+queries.clear()
+// @ts-expect-error the resolver is synchronous
+const badAccess:DataAccess={policy,resolve:async()=>actor}
+void badAccess

@@ -1,0 +1,77 @@
+#accessPanel{display:block;margin-block:25px 42px;font-variant-numeric:tabular-nums}
+#accessPanel button:disabled{cursor:default;background:#f3f5f3;color:#64716b}
+.ac-controls{display:grid;grid-template-columns:1fr 1.25fr 1.4fr auto auto;align-items:end;gap:12px;margin:20px 0 12px}
+.ac-controls label{display:grid;gap:5px;font-size:.825rem;font-weight:650;color:#40554f;min-width:0}
+.ac-controls select{font-weight:530;min-width:0;color:var(--ink);padding-block:0;height:40px;min-height:40px}
+#acProbe{background:var(--dark);color:white}
+#acProbe:hover{background:#0b3c32}
+#acProbe:disabled{background:#edf0ed;color:#53655e}
+#acStatus{background:#e0f2e9;color:#165541;border-radius:9px;padding:10px 15px;font-size:.88rem;font-weight:640}
+#acStatus.ac-deny{background:#fbe8db;color:#853718}
+.ac-top{display:grid;grid-template-columns:1fr 1.16fr;gap:16px;margin-block:16px}
+.ac-top>section,.ac-result{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+.ac-top>section{padding:18px 22px}
+.ac-sub{font-weight:690;letter-spacing:-.025em}
+.ac-summary p,.ac-chart small,.ac-note,.ac-bottom,.ac-lock p,.ac-detail dt{color:var(--muted);font-size:.84rem}
+.ac-stats{display:flex;gap:clamp(15px,3vw,52px);margin:12px 0 16px;flex-wrap:wrap}
+.ac-stats strong,.ac-stats span{display:block}
+.ac-stats strong{color:var(--dark);font-size:1.68rem;line-height:1.3;letter-spacing:-.04em}
+.ac-stats span{color:var(--muted);font-size:.8rem}
+.ac-heading,.ac-tools,.ac-bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ac-heading{justify-content:space-between;margin-bottom:8px}
+.ac-chart button,#accessPanel table button{border:0;background:transparent;padding:0;color:var(--green);min-height:30px}
+.ac-chart .ac-bar{display:grid;grid-template-columns:80px 1fr 30px;width:100%;text-align:left;gap:10px;color:var(--ink);font-weight:530}
+.ac-track{display:block;height:13px;background:#f0f4f2;border-radius:4px}
+.ac-track span{display:block;height:100%;background:#16816b;border-radius:4px}
+.ac-bar:hover .ac-track span,.ac-bar:focus-visible .ac-track span{background:var(--dark)}
+.ac-bar b{text-align:right}
+.ac-tools,.ac-bottom{padding:14px 20px}
+.ac-tools h2,.ac-bottom span:first-child{margin-right:auto}
+.ac-tools input{border:1px solid #cdd7d3;min-height:40px;border-radius:9px;padding:0 12px;font-size:.88rem;max-width:100%}
+.ac-tools input::placeholder{color:var(--muted)}
+.ac-scroll{overflow:auto}
+.ac-scroll table{table-layout:auto}
+.ac-scroll td,.ac-scroll th{font-size:.85rem;padding:7px 15px}
+.ac-scroll th{background:#f2f6f3;height:44px}
+#accessPanel table button:hover{text-decoration:underline;text-underline-offset:3px}
+.ac-scroll td{color:#31453e}
+.ac-scroll td:last-child{font-weight:620}
+.ac-bottom{border-top:1px solid var(--line)}
+.ac-detail{padding:14px 20px;background:#eef7f3;overflow-wrap:anywhere}
+.ac-detail dl{display:flex;flex-wrap:wrap;margin:0;gap:16px 36px}
+.ac-detail dd{margin:0;font-weight:620}
+.ac-lock{padding:40px;text-align:center}
+.ac-lock h2{font-size:1.25rem;margin-bottom:6px}
+#acPolicy{margin:16px 0 12px;font-size:.9rem}
+#acPolicy summary{cursor:pointer;color:var(--green);font-weight:650}
+#acPolicy pre{background:white;padding:14px;overflow:auto;font-size:.82rem;max-height:330px}
+.ac-note a{color:var(--green);text-decoration:underline}
+@media(max-width:1030px){
+ .ac-controls{grid-template-columns:repeat(3,1fr)}
+ .ac-top{grid-template-columns:1fr 1fr}
+ .ac-top>section{padding:16px}
+ .ac-stats{gap:18px}
+ .ac-stats strong{font-size:1.35rem}
+}
+@media(max-width:760px){
+ .ac-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ac-controls label:nth-child(3){grid-column:1/-1}
+ .ac-top{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ac-stats{gap:22px;margin:9px 0;justify-content:space-between}
+ .ac-tools,.ac-bottom{padding:14px}
+ .ac-bottom span:first-child,.ac-tools h2{width:100%}
+ .ac-tools label{width:100%}
+ .ac-tools input{width:100%}
+ .ac-controls select,.ac-controls button,.ac-bottom button{padding-inline:8px;font-size:.82rem}
+ .ac-controls select{padding-right:32px}
+ .ac-bottom{gap:8px}
+ .ac-heading{gap:5px}
+ #accessPanel .ac-bar{min-height:36px}
+ .ac-lock{padding:24px 14px}
+}
+@media(max-width:390px){
+ .ac-controls{grid-template-columns:minmax(0,1fr)}
+ .ac-stats{gap:12px}
+ .ac-stats strong{font-size:1.2rem}
+ .dx-tabs a{padding-inline:5px;font-size:.77rem}
+}
